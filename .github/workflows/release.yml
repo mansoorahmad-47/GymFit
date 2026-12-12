@@ -1,0 +1,72 @@
+name: Release
+
+# Push a tag like v1.2.0 to publish a new version:
+#   git tag v1.2.0 && git push origin v1.2.0
+# The workflow builds a signed APK, attaches it to a GitHub Release, and the
+# app (GitHub build) notices it, downloads it and installs it as an update.
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Read version from tag
+        run: echo "VERSION_NAME=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+
+      - name: Restore signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::Repository secret KEYSTORE_BASE64 is missing. See README > Releasing."
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
+          echo "SIGNING_STORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+
+      - name: Build signed APK (GitHub) and AAB (Google Play)
+        env:
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon testGithubReleaseUnitTest assembleGithubRelease bundlePlayRelease
+
+      - name: Collect outputs
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/github/release/app-github-release.apk "dist/GymFit-${VERSION_NAME}.apk"
+          cp app/build/outputs/bundle/playRelease/app-play-release.aab "dist/GymFit-${VERSION_NAME}-play.aab"
+          ls -la dist
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "dist/GymFit-${VERSION_NAME}.apk" \
+            --title "GymFit ${VERSION_NAME}" \
+            --generate-notes \
+            --verify-tag
+
+      - name: Keep the Play Store bundle as a build artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: gymfit-${{ env.VERSION_NAME }}-play-aab
+          path: dist/*.aab
+          retention-days: 90

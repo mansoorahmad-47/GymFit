@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">GymFit</string>
+    <string name="channel_updates">App updates</string>
+    <string name="channel_updates_desc">New GymFit versions and update progress</string>
+</resources>

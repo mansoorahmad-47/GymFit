@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GymFit – animation &amp; body map preview</title>
+<!--
+  Developer tool. Renders app/src/main/assets/animations.json and bodymap.json with the
+  same math the Android app uses (anim/PoseSolver.kt, anim/FigureRenderer.kt, bodymap/*).
+  Serve the repo root over HTTP, e.g.:  python -m http.server 8765
+  then open http://localhost:8765/tools/animation-preview.html
+-->
+<style>
+  body { background:#0f1216; color:#d7dde4; font:13px system-ui, sans-serif; margin:0; padding:12px; }
+  h1 { font-size:16px; margin:0 0 8px; }
+  .bar { display:flex; gap:12px; align-items:center; margin-bottom:10px; flex-wrap:wrap; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(var(--cw,300px), 1fr)); gap:10px; }
+  .card { background:#171b21; border:1px solid #262c35; border-radius:10px; padding:6px; }
+  .card h3 { margin:2px 4px 4px; font-size:12px; color:#ffb199; font-weight:600; }
+  canvas { display:block; background:#12161b; border-radius:6px; }
+  .strip { display:flex; gap:3px; }
+  .bm { display:flex; gap:24px; }
+  .err { color:#ff6b6b; }
+</style>
+</head>
+<body>
+<h1>GymFit preview</h1>
+<div class="bar">
+  <label>Mode <select id="mode"><option value="strip">Filmstrip (start · mid · end)</option><option value="live">Live</option><option value="body">Body map</option></select></label>
+  <label>Filter <input id="filter" placeholder="animation id"></label>
+  <label>Equipment <select id="equip">
+    <option value="auto">auto (from exercises.json)</option>
+    <option>barbell</option><option>dumbbell</option><option>cable</option><option>machine</option><option>bodyweight</option><option>smith</option>
+  </select></label>
+  <span id="status"></span>
+</div>
+<div id="out" class="grid"></div>
+<script>
+// ======================= Engine (mirror of PoseSolver.kt) =======================
+const FLOOR = 89;
+const L = { torso: 26, neck: 3.2, headR: 5.4, upperArm: 15, forearm: 13.5, thigh: 21, shin: 20.5,
+            shoulderInset: 2.2, shoulderHalf: 7.0, hipHalf: 4.2 };
+const DEPTH = [-1.1, -0.8];
+const rad = d => d * Math.PI / 180;
+const dirOf = (a, mirror) => { const r = rad(a); return [mirror ? -Math.sin(r) : Math.sin(r), Math.cos(r)]; };
+const add = (a, b) => [a[0] + b[0], a[1] + b[1]];
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
+const mul = (a, s) => [a[0] * s, a[1] * s];
+const lerp = (a, b, t) => a + (b - a) * t;
+const lerp2 = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t)];
+const len = v => Math.hypot(v[0], v[1]);
+const norm = v => { const l = len(v) || 1; return [v[0] / l, v[1] / l]; };
+const ease = x => 0.5 - 0.5 * Math.cos(Math.PI * Math.max(0, Math.min(1, x)));
+
+function parseLimb(spec, isLeg) {
+  if (Array.isArray(spec)) return { ik: false, a: [spec[0], spec[1], spec[2] ?? 90], s: [1, 1] };
+  if (spec.ik) return { ik: true, t: spec.ik.slice(), bend: spec.bend ?? 1, a: [0, 0, spec.foot ?? 90], s: (spec.s || [1, 1]).slice() };
+  const a = spec.a; return { ik: false, a: [a[0], a[1], a[2] ?? 90], s: (spec.s || [1, 1]).slice() };
+}
+function deriveFar(n, view, hip, torso) {
+  const c = JSON.parse(JSON.stringify(n));
+  if (!c.ik) return c;
+  if (view === 'side') { c.t = add(c.t, DEPTH); }
+  else { c.t = reflect(c.t, hip, dirOf(torso, false)); c.bend = -c.bend; }
+  return c;
+}
+function reflect(p, origin, axis) { const v = sub(p, origin), k = 2 * (v[0] * axis[0] + v[1] * axis[1]); return add(origin, sub(mul(axis, k), v)); }
+function parseFrame(f, view) {
+  const p = { hip: f.hip.slice(), torso: f.torso ?? 180, ts: f.ts ?? 1 };
+  p.head = f.head ?? p.torso;
+  p.armN = parseLimb(f.armN, false);
+  p.armF = f.armF ? parseLimb(f.armF, false) : deriveFar(p.armN, view, p.hip, p.torso);
+  p.legN = parseLimb(f.legN, true);
+  p.legF = f.legF ? parseLimb(f.legF, true) : deriveFar(p.legN, view, p.hip, p.torso);
+  return p;
+}
+function lerpLimb(a, b, t) {
+  return { ik: a.ik, t: a.ik ? lerp2(a.t, b.t, t) : null, bend: a.bend,
+           a: a.a.map((v, i) => lerp(v, b.a[i], t)), s: a.s.map((v, i) => lerp(v, b.s[i], t)) };
+}
+function lerpPose(a, b, t) {
+  return { hip: lerp2(a.hip, b.hip, t), torso: lerp(a.torso, b.torso, t), head: lerp(a.head, b.head, t), ts: lerp(a.ts, b.ts, t),
+           armN: lerpLimb(a.armN, b.armN, t), armF: lerpLimb(a.armF, b.armF, t),
+           legN: lerpLimb(a.legN, b.legN, t), legF: lerpLimb(a.legF, b.legF, t) };
+}
+function ik2(root, target, l1, l2, bend) {
+  const d0 = sub(target, root);
+  let d = len(d0);
+  d = Math.max(Math.abs(l1 - l2) + 0.01, Math.min(l1 + l2 - 0.001, d));
+  const base = Math.atan2(d0[1], d0[0]);
+  const cosA = (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d);
+  const A = Math.acos(Math.max(-1, Math.min(1, cosA)));
+  const ang = base + bend * A;
+  const mid = add(root, [Math.cos(ang) * l1, Math.sin(ang) * l1]);
+  const end = add(root, [Math.cos(base) * d, Math.sin(base) * d]);
+  return [mid, end];
+}
+// side view: absolute angles. front/back view: angles relative to the torso tilt, N side mirrored.
+function limbDir(a, side, view, tilt) { return view === 'side' ? dirOf(a, false) : dirOf(side === 'N' ? tilt - a : tilt + a, false); }
+function solveLimb(root, spec, l1, l2, side, view, tilt) {
+  if (spec.ik) return ik2(root, spec.t, l1 * spec.s[0], l2 * spec.s[1], spec.bend);
+  const mid = add(root, mul(limbDir(spec.a[0], side, view, tilt), l1 * spec.s[0]));
+  const end = add(mid, mul(limbDir(spec.a[1], side, view, tilt), l2 * spec.s[1]));
+  return [mid, end];
+}
+function solve(p, view) {
+  const J = { view };
+  const td = dirOf(p.torso, false);
+  const tl = L.torso * p.ts;
+  J.td = td; J.hip = p.hip;
+  J.neck = add(p.hip, mul(td, tl));
+  const sc = add(p.hip, mul(td, tl - L.shoulderInset * p.ts));
+  J.head = add(J.neck, mul(dirOf(p.head, false), L.neck + L.headR));
+  J.headDir = dirOf(p.head, false);
+  J.front = [-td[1], td[0]];   // anterior normal of the torso (side view)
+  if (view === 'side') {
+    J.shoulderN = sc; J.shoulderF = add(sc, DEPTH); J.hipN = p.hip; J.hipF = add(p.hip, DEPTH);
+  } else {
+    const perp = [-td[1], td[0]];
+    J.perp = perp;
+    J.shoulderN = sub(sc, mul(perp, L.shoulderHalf)); J.shoulderF = add(sc, mul(perp, L.shoulderHalf));
+    J.hipN = sub(p.hip, mul(perp, L.hipHalf)); J.hipF = add(p.hip, mul(perp, L.hipHalf));
+  }
+  const tilt = p.torso - 180;
+  [J.elbowN, J.handN] = solveLimb(J.shoulderN, p.armN, L.upperArm, L.forearm, 'N', view, tilt);
+  [J.elbowF, J.handF] = solveLimb(J.shoulderF, p.armF, L.upperArm, L.forearm, 'F', view, tilt);
+  [J.kneeN, J.ankleN] = solveLimb(J.hipN, p.legN, L.thigh, L.shin, 'N', view, tilt);
+  [J.kneeF, J.ankleF] = solveLimb(J.hipF, p.legF, L.thigh, L.shin, 'F', view, tilt);
+  J.footN = p.legN.a[2]; J.footF = p.legF.a[2];
+  return J;
+}
+function parseAnim(a) {
+  const view = a.view || 'side';
+  return { ...a, view, frames: a.frames.map(f => parseFrame(f, view)) };
+}
+function poseAt(anim, ms) {
+  const f = anim.frames;
+  if (f.length === 1) return f[0];
+  if (anim.loop === 'cycle') {
+    const seg = anim.segment || 900, n = f.length, T = seg * n;
+    const t = ((ms % T) + T) % T, i = Math.floor(t / seg), u = ease((t - i * seg) / seg);
+    return lerpPose(f[i], f[(i + 1) % n], u);
+  }
+  const [c, h1, e, h2] = anim.tempo || [1000, 350, 1400, 350];
+  const T = c + h1 + e + h2, t = ((ms % T) + T) % T;
+  let u;
+  if (t < c) u = ease(t / c); else if (t < c + h1) u = 1; else if (t < c + h1 + e) u = 1 - ease((t - c - h1) / e); else u = 0;
+  return poseAtProgress(anim, u);
+}
+function poseAtProgress(anim, u) {
+  const f = anim.frames; if (f.length === 1) return f[0];
+  const x = u * (f.length - 1), i = Math.min(Math.floor(x), f.length - 2);
+  return lerpPose(f[i], f[i + 1], x - i);
+}
+
+// ======================= Renderer (mirror of FigureRenderer.kt) =======================
+const C = { body: '#c9d1d9', bodyFar: '#7d8794', primary: '#ff5a3c', secondary: '#ffb020', metal: '#9aa5b1', metalDark: '#5d6773',
+            plate: '#3b4350', pad: '#46505e', floor: '#3a424d', cable: '#c0c8d0' };
+const R = { torsoHip: 4.6, torsoChest: 5.1, torsoNeck: 3.4, neck: 1.9, upperArm: 2.35, forearm: 1.95, hand: 1.7, thigh: 3.5, knee: 2.7, shin: 2.5, foot: 1.35 };
+
+// Side-view muscle overlays: seg, side (+1 anterior, -1 posterior, 0 centre), fraction range, offset & radius factors
+const SIDE_OV = {
+  chest:      [['torso', 1, .58, .9, .5, .55]],
+  abs:        [['torso', 1, .1, .52, .55, .45]],
+  obliques:   [['torso', 0, .12, .5, 0, .42]],
+  lats:       [['torso', -1, .42, .86, .45, .55]],
+  upper_back: [['torso', -1, .7, .97, .45, .52]],
+  traps:      [['torso', -1, .9, 1.06, .35, .5]],
+  lower_back: [['torso', -1, .04, .42, .5, .45]],
+  biceps:     [['upperArm', 1, .18, .88, .42, .62]],
+  triceps:    [['upperArm', -1, .12, .88, .42, .62]],
+  forearms:   [['forearm', 0, .06, .7, 0, .8]],
+  quads:      [['thigh', 1, .12, .9, .38, .66]],
+  hamstrings: [['thigh', -1, .2, .92, .4, .6]],
+  glutes:     [['thigh', -1, -.06, .2, .5, .78]],
+  adductors:  [['thigh', 0, .1, .55, 0, .45]],
+  abductors:  [['thigh', 0, -.04, .22, 0, .62]],
+  calves:     [['shin', -1, .08, .55, .45, .7]],
+};
+const JOINT_OV = { front_delts: 1, side_delts: 0, rear_delts: -1 };
+
+function seg(J, name, side) {
+  const s = side;  // 'N' | 'F'
+  switch (name) {
+    case 'torso': return [J.hip, J.neck, R.torsoChest];
+    case 'upperArm': return [J['shoulder' + s], J['elbow' + s], R.upperArm];
+    case 'forearm': return [J['elbow' + s], J['hand' + s], R.forearm];
+    case 'thigh': return [J['hip' + s], J['knee' + s], R.thigh];
+    case 'shin': return [J['knee' + s], J['ankle' + s], R.shin];
+  }
+}
+function anteriorOf(name, a, b) {
+  const d = norm(sub(b, a));
+  return name === 'torso' ? [-d[1], d[0]] : [d[1], -d[0]];
+}
+function capsule(ctx, a, b, r1, r2, color) {
+  ctx.fillStyle = color;
+  const d = norm(sub(b, a)), n = [-d[1], d[0]];
+  ctx.beginPath();
+  ctx.moveTo(a[0] + n[0] * r1, a[1] + n[1] * r1);
+  ctx.lineTo(b[0] + n[0] * r2, b[1] + n[1] * r2);
+  ctx.lineTo(b[0] - n[0] * r2, b[1] - n[1] * r2);
+  ctx.lineTo(a[0] - n[0] * r1, a[1] - n[1] * r1);
+  ctx.closePath(); ctx.fill();
+  circle(ctx, a, r1, color); circle(ctx, b, r2, color);
+}
+function circle(ctx, p, r, color) { ctx.fillStyle = color; ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, Math.PI * 2); ctx.fill(); }
+function line(ctx, a, b, w, color) { ctx.strokeStyle = color; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
+
+function muscleColor(m, hl) { if (hl.primary.includes(m)) return C.primary; if (hl.secondary.includes(m)) return C.secondary; return null; }
+
+function drawSideOverlays(ctx, J, segName, side, hl, alpha) {
+  ctx.globalAlpha = alpha;
+  for (const m in SIDE_OV) {
+    const col = muscleColor(m, hl); if (!col) continue;
+    for (const [sname, dirSign, f0, f1, off, rf] of SIDE_OV[m]) {
+      if (sname !== segName) continue;
+      const [a, b, r] = seg(J, sname, side);
+      const ant = anteriorOf(sname, a, b);
+      const o = mul(ant, dirSign * off * r);
+      const p0 = add(lerp2(a, b, f0), o), p1 = add(lerp2(a, b, f1), o);
+      capsule(ctx, p0, p1, r * rf, r * rf, col);
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+function drawJointOverlays(ctx, J, side, hl, alpha) {
+  ctx.globalAlpha = alpha;
+  const sh = J['shoulder' + side], el = J['elbow' + side];
+  const d = norm(sub(el, sh)); const ant = [d[1], -d[0]];
+  for (const m in JOINT_OV) {
+    const col = muscleColor(m, hl); if (!col) continue;
+    const p = add(add(sh, mul(d, 1.4)), mul(ant, JOINT_OV[m] * 1.5));
+    circle(ctx, p, 2.6, col);
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawFoot(ctx, J, side, col) {
+  const ank = J['ankle' + side];
+  if (J.view === 'side') {
+    const fd = dirOf(J['foot' + side], false), fdown = [-fd[1], fd[0]];
+    const heel = add(add(ank, mul(fd, -1.8)), mul(fdown, 1.35));
+    const toe = add(add(ank, mul(fd, 6.2)), mul(fdown, 1.35));
+    capsule(ctx, heel, toe, R.foot, R.foot * 0.85, col);
+  } else {
+    const s = side === 'N' ? -1 : 1;
+    capsule(ctx, ank, add(ank, [s * 1.2, 1.6]), R.foot * 1.15, R.foot * 1.1, col);
+  }
+}
+function drawLeg(ctx, J, side, col, hl, alpha) {
+  capsule(ctx, J['hip' + side], J['knee' + side], R.thigh, R.knee, col);
+  capsule(ctx, J['knee' + side], J['ankle' + side], R.knee * 0.95, R.shin * 0.72, col);
+  drawFoot(ctx, J, side, col);
+  if (J.view === 'side') { ['thigh', 'shin'].forEach(s => drawSideOverlays(ctx, J, s, side, hl, alpha)); }
+  else drawFrontLimbOverlays(ctx, J, side, 'leg', hl, alpha);
+}
+function drawArm(ctx, J, side, col, hl, alpha) {
+  capsule(ctx, J['shoulder' + side], J['elbow' + side], R.upperArm * 1.08, R.upperArm * 0.9, col);
+  capsule(ctx, J['elbow' + side], J['hand' + side], R.forearm, R.forearm * 0.8, col);
+  circle(ctx, J['hand' + side], R.hand, col);
+  if (J.view === 'side') { ['upperArm', 'forearm'].forEach(s => drawSideOverlays(ctx, J, s, side, hl, alpha)); drawJointOverlays(ctx, J, side, hl, alpha); }
+  else drawFrontLimbOverlays(ctx, J, side, 'arm', hl, alpha);
+}
+// Front/back view limb overlays: whole-segment tint
+const FRONT_LIMB = { arm: { upper: ['biceps', 'triceps'], fore: ['forearms'] }, leg: { upper: ['quads', 'hamstrings', 'adductors', 'abductors'], lower: ['calves'] } };
+function drawFrontLimbOverlays(ctx, J, side, kind, hl, alpha) {
+  const back = J.view === 'back';
+  ctx.globalAlpha = alpha;
+  if (kind === 'arm') {
+    const sh = J['shoulder' + side], el = J['elbow' + side], hd = J['hand' + side];
+    const upperM = back ? 'triceps' : 'biceps';
+    let c = muscleColor(upperM, hl); if (c) capsule(ctx, lerp2(sh, el, .25), lerp2(sh, el, .85), R.upperArm * .7, R.upperArm * .6, c);
+    c = muscleColor('forearms', hl); if (c) capsule(ctx, lerp2(el, hd, .08), lerp2(el, hd, .7), R.forearm * .75, R.forearm * .6, c);
+    const delt = back ? ['rear_delts', 'side_delts'] : ['front_delts', 'side_delts'];
+    for (const m of delt) { c = muscleColor(m, hl); if (c) { circle(ctx, add(sh, mul(norm(sub(el, sh)), 1.2)), 2.9, c); break; } }
+  } else {
+    const hp = J['hip' + side], kn = J['knee' + side], an = J['ankle' + side];
+    const upperM = back ? ['hamstrings', 'adductors'] : ['quads', 'adductors'];
+    for (const m of upperM) { const c = muscleColor(m, hl); if (c) { capsule(ctx, lerp2(hp, kn, .15), lerp2(hp, kn, .88), R.thigh * .68, R.thigh * .55, c); break; } }
+    const ab = muscleColor('abductors', hl); if (ab) { const s = side === 'N' ? -1 : 1; capsule(ctx, add(hp, [s * 2, 0]), add(lerp2(hp, kn, .35), [s * 1.6, 0]), 1.8, 1.4, ab); }
+    const c = muscleColor('calves', hl); if (c) capsule(ctx, lerp2(kn, an, .1), lerp2(kn, an, .55), R.shin * .8, R.shin * .6, c);
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawTorsoSide(ctx, J, col, hl) {
+  const chest = lerp2(J.hip, J.neck, .72);
+  capsule(ctx, J.hip, chest, R.torsoHip, R.torsoChest, col);
+  capsule(ctx, chest, J.neck, R.torsoChest, R.torsoNeck, col);
+  drawSideOverlays(ctx, J, 'torso', 'N', hl, 1);
+}
+function torsoOutline(J) {
+  // front/back: left & right contour points along the torso
+  const fr = [[0, 5.6], [.35, 5.0], [.72, 7.4], [.9, 8.1], [1, 3.6]];
+  const tl = len(sub(J.neck, J.hip));
+  const pts = [];
+  for (const [f, w] of fr) pts.push(add(add(J.hip, mul(J.td, f * tl)), mul(J.perp, -w)));
+  for (let i = fr.length - 1; i >= 0; i--) { const [f, w] = fr[i]; pts.push(add(add(J.hip, mul(J.td, f * tl)), mul(J.perp, w))); }
+  return pts;
+}
+function smoothPoly(ctx, pts) {
+  const n = pts.length; ctx.beginPath();
+  for (let i = 0; i < n; i++) {
+    const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
+    if (i === 0) ctx.moveTo(p1[0], p1[1]);
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    ctx.bezierCurveTo(c1[0], c1[1], c2[0], c2[1], p2[0], p2[1]);
+  }
+  ctx.closePath();
+}
+// Front/back torso overlay ellipses in torso-local coords: u across (-1..1 of half width ~7), v along (0 hip .. 1 neck)
+const FRONT_TORSO = {
+  chest: [[-.45, .78, 3.3, 2.6], [.45, .78, 3.3, 2.6]],
+  abs: [[0, .36, 2.4, 5.2]],
+  obliques: [[-.68, .3, 1.6, 3.6], [.68, .3, 1.6, 3.6]],
+  lats: [[-.82, .62, 1.6, 4.2], [.82, .62, 1.6, 4.2]],
+  traps: [[0, .99, 4.2, 1.6]],
+};
+const BACK_TORSO = {
+  traps: [[0, .9, 3.6, 3.2]],
+  upper_back: [[-.42, .74, 2.4, 2.8], [.42, .74, 2.4, 2.8]],
+  lats: [[-.62, .55, 2.4, 4.6], [.62, .55, 2.4, 4.6]],
+  lower_back: [[-.2, .2, 1.4, 4.0], [.2, .2, 1.4, 4.0]],
+  glutes: [[-.4, -.06, 3.1, 3.0], [.4, -.06, 3.1, 3.0]],
+};
+function drawTorsoFront(ctx, J, col, hl) {
+  ctx.fillStyle = col; smoothPoly(ctx, torsoOutline(J)); ctx.fill();
+  const tl = len(sub(J.neck, J.hip));
+  const map = J.view === 'back' ? BACK_TORSO : FRONT_TORSO;
+  const ang = Math.atan2(J.td[1], J.td[0]) + Math.PI / 2;
+  for (const m in map) {
+    const c = muscleColor(m, hl); if (!c) continue;
+    for (const [u, v, ru, rv] of map[m]) {
+      const p = add(add(J.hip, mul(J.td, v * tl)), mul(J.perp, u * 7));
+      ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(p[0], p[1], ru, rv * Math.max(.45, J.ts || 1), ang, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+}
+function drawHead(ctx, J, col) {
+  capsule(ctx, lerp2(J.hip, J.neck, .9), add(J.neck, mul(J.headDir, 2.6)), R.neck, R.neck, col);
+  circle(ctx, J.head, L.headR, col);
+  if (J.view === 'side') { // nose hint so facing direction is readable
+    const fwd = [-J.headDir[1], J.headDir[0]];
+    circle(ctx, add(J.head, mul(fwd, L.headR - 0.6)), 1.1, col);
+  }
+}
+
+// ---------- props & implements ----------
+function drawProp(ctx, p) {
+  switch (p.type) {
+    case 'bench': {
+      const y = p.y, x1 = p.x1, x2 = p.x2;
+      line(ctx, [x1 + 3, y + 1.5], [x1 + 3, FLOOR], 1.4, C.metalDark); line(ctx, [x2 - 3, y + 1.5], [x2 - 3, FLOOR], 1.4, C.metalDark);
+      line(ctx, [x1, y + 1.4], [x2, y + 1.4], 2.8, C.pad); break;
+    }
+    case 'pad': line(ctx, p.p1, p.p2, p.w || 2.8, C.pad); break;
+    case 'post': line(ctx, p.p1, p.p2, p.w || 1.3, p.dark ? C.metalDark : C.metal); break;
+    case 'bar': circle(ctx, p.p, p.r || 1.3, C.metal); break;
+    case 'disc': circle(ctx, p.p, p.r || 2, p.dark ? C.metalDark : C.pad); break;
+    case 'box': ctx.fillStyle = p.dark ? C.metalDark : C.pad; ctx.fillRect(p.x, p.y, p.w, p.h); break;
+    case 'stack': {
+      const x = p.x, top = p.top ?? 10;
+      line(ctx, [x - 2.6, top], [x - 2.6, FLOOR], 1.1, C.metalDark); line(ctx, [x + 2.6, top], [x + 2.6, FLOOR], 1.1, C.metalDark);
+      line(ctx, [x - 4, top], [x + 4, top], 1.4, C.metalDark);
+      ctx.fillStyle = C.plate; for (let i = 0; i < 6; i++) ctx.fillRect(x - 2.3, FLOOR - 3 - i * 2.2, 4.6, 1.8);
+      break;
+    }
+  }
+}
+function implementPos(anim, J, which) {
+  const g = anim.grip || 'hands';
+  switch (g) {
+    case 'back': return add(add(J.shoulderN, mul(J.front, -2.6)), mul(J.td, 0.9));
+    case 'chest': return lerp2(J.handN, J.handF, 0.5);
+    case 'hips': return add(J.hip, mul(J.front, 6.5));
+    default: return J['hand' + which];
+  }
+}
+function drawBarbellSide(ctx, p, small) {
+  circle(ctx, p, small ? 6 : 9, C.plate); circle(ctx, p, small ? 4.2 : 6.8, '#4a5361'); circle(ctx, p, 1.1, C.metal);
+}
+function drawImplementBack(ctx, anim, J, equip) {
+  const g = anim.grip || 'hands', side = J.view === 'side';
+  if (g === 'none' || equip === 'bodyweight') return;
+  if (equip === 'cable' && anim.cable) {
+    const aN = anim.cable, aF = anim.cableF || (side ? add(aN, DEPTH) : reflect(aN, J.hip, J.td));
+    const hands = g === 'handN' ? ['N'] : ['N', 'F'];
+    for (const s of hands) { const a = s === 'N' ? aN : aF; line(ctx, a, J['hand' + s], 0.5, C.cable); circle(ctx, a, 1.6, C.metalDark); }
+  }
+  if (equip === 'machine' && anim.pivot && (g === 'hands' || g === 'handN')) {
+    const ps = side ? [['N', anim.pivot]] : [['N', anim.pivot], ['F', anim.pivotF || reflect(anim.pivot, J.hip, J.td)]];
+    for (const [s, pv] of ps) { line(ctx, pv, J['hand' + s], 2.0, C.metalDark); circle(ctx, pv, 1.8, C.metal); }
+  }
+  if (side && (equip === 'dumbbell' || equip === 'kettlebell') && g === 'hands') drawDumbbellSide(ctx, J.handF, true);
+}
+function drawDumbbellSide(ctx, p, far) {
+  circle(ctx, p, 3.3, far ? '#2c323b' : C.plate); circle(ctx, p, 1.0, C.metal);
+}
+function drawImplementFront(ctx, anim, J, equip) {
+  const g = anim.grip || 'hands', side = J.view === 'side';
+  if (g === 'none') return;
+  if (g === 'feet') { // leg-press platform under the soles
+    for (const s of ['F', 'N']) {
+      const fd = dirOf(J['foot' + s], false), fdown = [-fd[1], fd[0]], ank = J['ankle' + s];
+      line(ctx, add(add(ank, mul(fd, -5)), mul(fdown, 3.2)), add(add(ank, mul(fd, 11)), mul(fdown, 3.2)), 2.2, C.metalDark);
+    }
+    if (anim.pivot) line(ctx, anim.pivot, add(J.ankleN, mul(dirOf(J.footN, false), 3)), 1.6, C.metal);
+    return;
+  }
+  if (g === 'ankles' || g === 'knees' || g === 'shoulders') {
+    const sides = side ? ['N'] : ['N', 'F'];
+    for (const s of sides) {
+      let pt;
+      if (g === 'ankles') { const kn = J['knee' + s], an = J['ankle' + s]; const d = norm(sub(an, kn)); const ant = [d[1], -d[0]]; pt = add(lerp2(kn, an, .88), mul(ant, (anim.pad === 'back' ? -1 : 1) * 3.6)); }
+      else if (g === 'knees') { const hp = J['hip' + s], kn = J['knee' + s]; const d = norm(sub(kn, hp)); pt = side ? add(lerp2(hp, kn, .85), [0, -4.2]) : add(kn, mul([s === 'N' ? -1 : 1, 0], anim.pad === 'inner' ? -3.2 : 3.4)); }
+      else { pt = add(J['shoulder' + s], mul(J.td, 3.2)); }
+      if (anim.pivot) { const pv = s === 'N' || side ? anim.pivot : (anim.pivotF || reflect(anim.pivot, J.hip, J.td)); line(ctx, pv, pt, 1.8, C.metalDark); circle(ctx, pv, 1.6, C.metal); }
+      circle(ctx, pt, 2.4, C.pad);
+    }
+    return;
+  }
+  if (equip === 'bodyweight') return;
+  const pos = implementPos(anim, J, 'N');
+  if (equip === 'barbell' || equip === 'ez_bar' || equip === 'smith') {
+    if (side) {
+      if (equip === 'smith') { line(ctx, [pos[0] + 1.2, 4], [pos[0] + 1.2, FLOOR], 1.0, C.metalDark); }
+      drawBarbellSide(ctx, pos, equip === 'ez_bar');
+    } else {
+      const a = g === 'hands' ? J.handN : add(pos, mul(J.perp, -6)), b = g === 'hands' ? J.handF : add(pos, mul(J.perp, 6));
+      const d = norm(sub(b, a)), n = [-d[1], d[0]];
+      const e1 = sub(a, mul(d, 9)), e2 = add(b, mul(d, 9));
+      line(ctx, e1, e2, 1.1, C.metal);
+      for (const e of [e1, e2]) { line(ctx, add(e, mul(n, -6.5)), add(e, mul(n, 6.5)), 2.6, C.plate); }
+      if (equip === 'smith') { line(ctx, [e1[0] + 1, 4], [e1[0] + 1, FLOOR], 1, C.metalDark); line(ctx, [e2[0] - 1, 4], [e2[0] - 1, FLOOR], 1, C.metalDark); }
+    }
+  } else if (equip === 'dumbbell' || equip === 'kettlebell') {
+    if (g === 'chest') { // goblet: vertical dumbbell at chest
+      line(ctx, add(pos, [0, -3]), add(pos, [0, 3]), 1.2, C.metal); line(ctx, add(pos, [-2.6, -3.4]), add(pos, [2.6, -3.4]), 2.2, C.plate); line(ctx, add(pos, [-2.6, 3.4]), add(pos, [2.6, 3.4]), 2.2, C.plate);
+    } else if (side) drawDumbbellSide(ctx, J.handN, false);
+    else {
+      const sides = g === 'handN' ? ['N'] : ['N', 'F'];
+      for (const s of sides) {
+        const h = J['hand' + s], d = norm(sub(h, J['elbow' + s])), n = [-d[1], d[0]];
+        line(ctx, add(h, mul(n, -3)), add(h, mul(n, 3)), 1.0, C.metal);
+        line(ctx, add(add(h, mul(n, -3.2)), mul(d, -2)), add(add(h, mul(n, -3.2)), mul(d, 2)), 2.0, C.plate);
+        line(ctx, add(add(h, mul(n, 3.2)), mul(d, -2)), add(add(h, mul(n, 3.2)), mul(d, 2)), 2.0, C.plate);
+      }
+    }
+  } else if (equip === 'cable' || equip === 'machine') {
+    if (!side && anim.handle === 'bar') { const d = norm(sub(J.handF, J.handN)); line(ctx, sub(J.handN, mul(d, 4)), add(J.handF, mul(d, 4)), 1.3, C.metal); }
+    const sides = (side || g === 'handN') ? ['N'] : ['N', 'F'];
+    for (const s of sides) circle(ctx, J['hand' + s], 1.4, C.metalDark);
+  } else if (equip === 'ab_wheel') {
+    const p = lerp2(J.handN, J.handF, .5); circle(ctx, add(p, [0, 1.2]), 3.6, C.plate); circle(ctx, add(p, [0, 1.2]), 1.0, C.metal);
+  }
+}
+
+function render(ctx, anim, pose, equip, hl, size) {
+  const J = solve(pose, anim.view);
+  const box = anim.box || [0, 0, 100];
+  ctx.save(); ctx.scale(size / box[2], size / box[2]); ctx.translate(-box[0], -box[1]);
+  if (anim.floor !== false) line(ctx, [box[0] + 2, FLOOR + 0.8], [box[0] + box[2] - 2, FLOOR + 0.8], 1.2, C.floor);
+  (anim.props || []).filter(p => !p.front).forEach(p => drawProp(ctx, p));
+  drawImplementBack(ctx, anim, J, equip);
+  if (J.view === 'side') {
+    drawArm(ctx, J, 'F', C.bodyFar, hl, .7);
+    drawLeg(ctx, J, 'F', C.bodyFar, hl, .7);
+    drawTorsoSide(ctx, J, C.body, hl);
+    drawHead(ctx, J, C.body);
+    drawLeg(ctx, J, 'N', C.body, hl, 1);
+    if ((anim.grip || 'hands') === 'hands' && ['barbell', 'ez_bar', 'smith'].includes(equip)) drawImplementFront(ctx, anim, J, equip);
+    (anim.props || []).filter(p => p.front).forEach(p => drawProp(ctx, p));
+    drawArm(ctx, J, 'N', C.body, hl, 1);
+    if (!((anim.grip || 'hands') === 'hands' && ['barbell', 'ez_bar', 'smith'].includes(equip))) drawImplementFront(ctx, anim, J, equip);
+  } else {
+    drawLeg(ctx, J, 'N', C.body, hl, 1); drawLeg(ctx, J, 'F', C.body, hl, 1);
+    drawTorsoFront(ctx, J, C.body, hl);
+    drawHead(ctx, J, C.body);
+    (anim.props || []).filter(p => p.front).forEach(p => drawProp(ctx, p));
+    drawArm(ctx, J, 'N', C.body, hl, 1); drawArm(ctx, J, 'F', C.body, hl, 1);
+    drawImplementFront(ctx, anim, J, equip);
+  }
+  ctx.restore();
+}
+
+// ======================= Page =======================
+let ANIMS = {}, EX = [], BODY = null;
+const out = document.getElementById('out'), status = document.getElementById('status');
+async function load() {
+  try {
+    const [a, e, b] = await Promise.all([
+      fetch('../app/src/main/assets/animations.json').then(r => r.json()),
+      fetch('../app/src/main/assets/exercises.json').then(r => r.json()),
+      fetch('../app/src/main/assets/bodymap.json').then(r => r.ok ? r.json() : null).catch(() => null)]);
+    for (const k in a.animations) ANIMS[k] = parseAnim(a.animations[k]);
+    EX = e.exercises; BODY = b;
+    status.textContent = Object.keys(ANIMS).length + ' animations, ' + EX.length + ' exercises';
+    const missing = [...new Set(EX.map(x => x.animation))].filter(id => !ANIMS[id]);
+    if (missing.length) status.innerHTML += ' <span class="err">missing: ' + missing.join(', ') + '</span>';
+  } catch (err) { status.innerHTML = '<span class="err">' + err + '</span>'; }
+  draw();
+}
+function exFor(id) { return EX.find(x => x.animation === id); }
+let raf = null;
+function draw() {
+  cancelAnimationFrame(raf); out.innerHTML = '';
+  const mode = document.getElementById('mode').value, filter = document.getElementById('filter').value.trim();
+  if (mode === 'body') { out.className = ''; drawBody(); return; }
+  out.className = 'grid';
+  const lives = [];
+  for (const id in ANIMS) {
+    if (filter && !filter.split('|').some(f => id.includes(f))) continue;
+    const anim = ANIMS[id], ex = exFor(id);
+    const eqSel = document.getElementById('equip').value;
+    const equip = eqSel === 'auto' ? (ex ? ex.equipment : 'bodyweight') : eqSel;
+    const hl = { primary: ex ? ex.primary : [], secondary: ex ? ex.secondary : [] };
+    const card = document.createElement('div'); card.className = 'card';
+    card.innerHTML = `<h3>${id} · ${anim.view} · ${equip}</h3>`;
+    const strip = document.createElement('div'); strip.className = 'strip'; card.appendChild(strip);
+    if (mode === 'strip') {
+      const us = anim.loop === 'cycle' ? anim.frames.map((_, i) => i) : [0, 0.5, 1];
+      for (const u of us) {
+        const cv = document.createElement('canvas'); const S = +(qs.get('size') || 96); cv.width = S * 2; cv.height = S * 2; cv.style.width = S + 'px'; cv.style.height = S + 'px';
+        const pose = anim.loop === 'cycle' ? anim.frames[u] : poseAtProgress(anim, u);
+        render(cv.getContext('2d'), anim, pose, equip, hl, S * 2); strip.appendChild(cv);
+      }
+    } else {
+      const cv = document.createElement('canvas'); const S = 280; cv.width = S * 2; cv.height = S * 2; cv.style.width = S + 'px'; cv.style.height = S + 'px';
+      strip.appendChild(cv); lives.push([cv, anim, equip, hl]);
+    }
+    out.appendChild(card);
+  }
+  if (lives.length) {
+    const t0 = performance.now();
+    const loop = now => { for (const [cv, anim, equip, hl] of lives) { const ctx = cv.getContext('2d'); ctx.clearRect(0, 0, cv.width, cv.height); render(ctx, anim, poseAt(anim, now - t0), equip, hl, cv.width); } raf = requestAnimationFrame(loop); };
+    raf = requestAnimationFrame(loop);
+  }
+}
+// ---------- body map ----------
+const PALETTE = ['#ff5a3c', '#ffb020', '#2ec4b6', '#7c5cff', '#4cc9f0', '#f72585', '#90be6d', '#f9844a', '#43aa8b', '#e9c46a', '#b5179e', '#577590', '#06d6a0', '#ef476f', '#118ab2', '#ffd166', '#8338ec', '#fb5607', '#3a86ff'];
+function drawBody() {
+  if (!BODY) { out.innerHTML = '<p class="err">bodymap.json not found</p>'; return; }
+  const wrap = document.createElement('div'); wrap.className = 'bm'; out.appendChild(wrap);
+  const muscles = [...new Set([...BODY.front.regions, ...BODY.back.regions].map(r => r.muscle))];
+  for (const v of ['front', 'back']) {
+    const cv = document.createElement('canvas'); const W = BODY.width, H = BODY.height, k = 1.6;
+    cv.width = W * k * 2; cv.height = H * k * 2; cv.style.width = W * k + 'px'; cv.style.height = H * k + 'px';
+    const ctx = cv.getContext('2d'); ctx.scale(k * 2, k * 2);
+    const mirror = pts => pts.map(([x, y]) => [W - x, y]);
+    ctx.fillStyle = '#2a3038';
+    for (const pts of [BODY.outline, mirror(BODY.outline)]) { smoothPoly(ctx, pts); ctx.fill(); }
+    for (const r of BODY[v].regions) {
+      ctx.fillStyle = PALETTE[muscles.indexOf(r.muscle) % PALETTE.length];
+      for (const pts of [r.pts, mirror(r.pts)]) { smoothPoly(ctx, pts); ctx.fill(); ctx.strokeStyle = '#0f1216'; ctx.lineWidth = .8; ctx.stroke(); }
+    }
+    const box = document.createElement('div'); box.innerHTML = '<h3>' + v + '</h3>'; box.appendChild(cv); wrap.appendChild(box);
+  }
+  const leg = document.createElement('div'); leg.innerHTML = muscles.map((m, i) => `<div><span style="display:inline-block;width:12px;height:12px;background:${PALETTE[i % PALETTE.length]}"></span> ${m}</div>`).join('');
+  wrap.appendChild(leg);
+}
+['mode', 'filter', 'equip'].forEach(id => document.getElementById(id).addEventListener('input', draw));
+const qs = new URLSearchParams(location.search);
+if (qs.get('size')) document.documentElement.style.setProperty('--cw', (qs.get('size') * 3 + 30) + 'px');
+if (qs.get('mode')) document.getElementById('mode').value = qs.get('mode');
+if (qs.get('filter')) document.getElementById('filter').value = qs.get('filter');
+load();
+</script>
+</body>
+</html>

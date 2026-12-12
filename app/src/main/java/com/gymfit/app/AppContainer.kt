@@ -1,0 +1,39 @@
+package com.gymfit.app
+
+import android.content.Context
+import androidx.compose.runtime.staticCompositionLocalOf
+import com.gymfit.app.ai.AiClient
+import com.gymfit.app.ai.AiCoach
+import com.gymfit.app.anim.AnimationRepository
+import com.gymfit.app.bodymap.BodyMapRepository
+import com.gymfit.app.data.catalog.ExerciseCatalog
+import com.gymfit.app.data.plans.PlanRepository
+import com.gymfit.app.data.settings.SettingsRepository
+import com.gymfit.app.update.AppUpdater
+import com.gymfit.app.update.FlavorModule
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import okhttp3.OkHttpClient
+import java.util.concurrent.TimeUnit
+
+/** App-wide singletons (manual dependency injection). */
+class AppContainer(context: Context) {
+    val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    val http: OkHttpClient = OkHttpClient.Builder()
+        .connectTimeout(20, TimeUnit.SECONDS)
+        .readTimeout(60, TimeUnit.SECONDS)
+        .build()
+
+    val catalog = ExerciseCatalog(context)
+    val animations = AnimationRepository(context)
+    val bodyMap = BodyMapRepository(context)
+    val settings = SettingsRepository(context)
+    val plans = PlanRepository(context, catalog)
+    val aiClient = AiClient(http)
+    val coach = AiCoach(aiClient, settings, catalog)
+    val updater: AppUpdater = FlavorModule.createUpdater(context, settings, http, appScope)
+}
+
+val LocalAppContainer = staticCompositionLocalOf<AppContainer> { error("AppContainer not provided") }

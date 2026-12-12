@@ -1,0 +1,9 @@
+# Keep Unix line endings for the Gradle wrapper script so it runs on Linux CI.
+gradlew text eol=lf
+*.bat text eol=crlf
+*.kt text eol=lf
+*.kts text eol=lf
+*.json text eol=lf
+*.yml text eol=lf
+*.jar binary
+*.png binary

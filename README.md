@@ -1,0 +1,209 @@
+# GymFit
+
+An Android gym companion: build Push Pull Legs (or other) training plans, choose the
+exercises and machines for every day, watch an animated demo of each movement with the
+worked muscles highlighted, find substitutes for any exercise, and let ChatGPT, Claude or
+Gemini design a plan for you.
+
+## Features (v1)
+
+- **Training methods:** Push Pull Legs (6-day A/B and 3-day), Upper / Lower, Single muscle
+  ("bro split"), Arnold split, Full body and Custom.
+- **Plan editor:** separate days (Push A, Pull A, Legs A, Push B, …). You can add, remove,
+  reorder or swap exercises, edit sets, reps, rest and notes, and add or rename days.
+  You can also start from the recommended picks for a method.
+- **82 exercises and machines** with step-by-step instructions, tips, common mistakes and
+  typical sets and reps.
+- **Animated demonstrations.** A procedurally animated figure shows the full rep at a
+  realistic tempo, using the equipment for that exercise (barbell, dumbbells, cables,
+  machines, bench…). It can play slower, and the primary muscles are shown in red and
+  secondary muscles in amber.
+- **Muscle maps:** front and back anatomy views that highlight the targeted muscles. You
+  can also tap any muscle to see every exercise that trains it.
+- **Substitutes:** "can be replaced by" suggestions for every exercise, ranked by
+  movement pattern and shared muscles. One tap swaps an exercise in your plan.
+- **AI coach.** The plan builder takes your goal, level, equipment, time, priorities and
+  injuries, and the AI selects the exercises from the app's catalog. There's also a coach
+  chat with "Create plan from this chat". It works with OpenAI, Anthropic, Google Gemini
+  or any OpenAI-compatible API, using your own API key.
+- **In-app updates (GitHub build).** The app checks GitHub Releases, notifies you,
+  downloads the new APK in the background, verifies it, and installs it **over** the
+  existing app, so your plans are kept.
+- Light, dark and Material You themes, and offline-first storage (nothing leaves the
+  phone except AI requests you make).
+
+## Project layout
+
+```
+app/src/main/assets/        exercises.json, animations.json, bodymap.json (all app content)
+app/src/main/java/…/anim/   pose solver + Canvas renderer for the exercise animations
+app/src/main/java/…/bodymap body-map loading, drawing and tap hit-testing
+app/src/main/java/…/ai/     AI client (OpenAI / Anthropic / Gemini / compatible) + coach prompts
+app/src/main/java/…/data/   catalog, workout methods, plans (DataStore), settings
+app/src/main/java/…/ui/     Jetpack Compose screens
+app/src/github/             self-updater (GitHub Releases + PackageInstaller)
+app/src/play/               Google Play build: no self-updater
+tools/animation-preview.html  browser preview of animations and body map (for editing content)
+```
+
+Stack: Kotlin 2.5, Jetpack Compose (Material 3), Navigation Compose, DataStore,
+WorkManager, OkHttp and kotlinx.serialization. There's no Room, no Firebase and no analytics.
+
+## Build
+
+Requirements: JDK 21 and the Android SDK with **platform 37.2** (Compose 1.13 needs it).
+Android Studio installs both automatically.
+
+```powershell
+./gradlew assembleGithubDebug      # debug APK with the updater (update checks only)
+./gradlew assemblePlayDebug        # debug APK of the Play build
+./gradlew testGithubDebugUnitTest  # data consistency + version tests
+```
+
+There are two **product flavors**:
+
+| Flavor   | Output | Self-update | Use |
+|----------|--------|-------------|-----|
+| `github` | APK    | yes         | GitHub Releases (sideloaded) |
+| `play`   | AAB    | no          | Google Play (Play forbids apps updating themselves) |
+
+Debug builds use the application id suffix `.debug`, so they install next to the release
+app. They can check for updates but can't install them.
+
+## Before your first public release (do this once)
+
+1. **Pick the application id** in `gradle.properties` (`gymfit.applicationId`). Use a
+   domain you control, for example `io.yourname.gymfit`. Never change it after
+   release: Android treats a different id as a different app, and both updates and Play
+   Store listings depend on it.
+2. **Create the signing key.** Every release must be signed with the *same* key, or
+   Android refuses to install the update over the existing app.
+   ```powershell
+   keytool -genkeypair -v -keystore gymfit-release.jks -keyalg RSA -keysize 4096 -validity 10000 -alias gymfit
+   ```
+   Back up the `.jks` file and its passwords somewhere safe, such as a password manager.
+   If you lose it, existing users can't update anymore. `*.jks` and
+   `keystore.properties` are git-ignored, so never commit them.
+3. **Add repository secrets** (GitHub → Settings → Secrets and variables → Actions):
+
+   | Secret | Value |
+   |--------|-------|
+   | `KEYSTORE_BASE64` | the keystore as base64 (command below) |
+   | `SIGNING_STORE_PASSWORD` | keystore password |
+   | `SIGNING_KEY_ALIAS` | `gymfit` (the alias above) |
+   | `SIGNING_KEY_PASSWORD` | key password |
+
+   ```powershell
+   [Convert]::ToBase64String([IO.File]::ReadAllBytes("gymfit-release.jks")) | Set-Clipboard
+   ```
+4. **Make the repository public.** The app reads releases through the public GitHub API
+   without a token.
+5. (Optional) For local signed builds, create `keystore.properties` in the project root:
+   ```properties
+   storeFile=gymfit-release.jks
+   storePassword=…
+   keyAlias=gymfit
+   keyPassword=…
+   ```
+
+## Releasing a new version
+
+```powershell
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+The **Release** workflow then:
+
+- sets `versionName` from the tag and computes `versionCode` from it
+  (`1.2.3` → `1002003`, so versions must always go up);
+- sets the update repository to the GitHub repo it runs in, with no configuration needed;
+- builds and signs the GitHub APK and the Play AAB, runs the tests, publishes a GitHub
+  Release with `GymFit-<version>.apk` attached, and keeps the AAB as a workflow artifact
+  for uploading to Play.
+
+Users install the first APK manually from the Releases page. Android asks them to allow
+"install unknown apps" for their browser or file manager.
+
+## How in-app updates work (GitHub build)
+
+1. Every ~12 hours, and when the app is opened at least 6 hours after the last check, it
+   reads `GET /repos/<owner>/<repo>/releases/latest`. Drafts, pre-releases and
+   releases without an APK are ignored.
+2. If the tag is newer than the installed version, the user gets a notification. If
+   "Download & install automatically" is on (the default), the APK downloads in the
+   background, on Wi-Fi only unless changed in Settings.
+3. The download is verified against the SHA-256 digest GitHub publishes for release
+   assets. The package name must match, the version code must be higher, and the
+   signing certificate must match the installed app.
+4. It installs with Android's `PackageInstaller` as an **update to the same app**, and data
+   is kept:
+   - On Android 12+, the app can update itself **without a confirmation dialog**. It
+     waits until GymFit isn't on screen, so it never closes the app mid-workout.
+   - On older versions, or the first time, Android shows its own install confirmation
+     and asks to allow "install unknown apps" for GymFit. A notification takes the user
+     there.
+5. After the update, a notification confirms the new version.
+
+Users can also check manually, skip a version, or turn off automatic download in
+**Settings → App updates**.
+
+## Google Play
+
+- Upload the AAB from the `play` flavor (`./gradlew bundlePlayRelease`, or the AAB
+  artifact of the Release workflow). The Play build has no self-updater and no
+  `REQUEST_INSTALL_PACKAGES` permission, as Play policy requires.
+- Play App Signing: you can let Google manage the app signing key, or upload your own
+  (`gymfit-release.jks`). If you upload your own, sideloaded GitHub APKs and Play installs
+  share the same signature.
+- You'll need a privacy policy and the Data safety form. GymFit stores plans and settings
+  on the device only. The only data sent off the device is AI coach messages, sent to the
+  AI provider the user configured with their own key. There's no analytics or tracking.
+- Keep `targetSdk` current (Play raises the minimum every year; it's 36 now).
+
+## AI coach
+
+In **Settings → AI coach**, add a key for one or more providers, pick a model (or tap
+**Load models**), then **Save & test**.
+
+| Provider | Get a key | Notes |
+|----------|-----------|-------|
+| ChatGPT (OpenAI) | platform.openai.com/api-keys | Chat Completions API, JSON mode for plans |
+| Claude (Anthropic) | console.anthropic.com/settings/keys | Messages API |
+| Gemini (Google) | aistudio.google.com/apikey | `generateContent`, JSON output for plans |
+| OpenAI-compatible | OpenRouter, Groq, Together, … | set the base URL, e.g. `https://openrouter.ai/api/v1` |
+
+Keys are encrypted with the Android Keystore and excluded from backups. Requests go
+directly from the phone to the provider, and the provider bills usage to the user's
+account. The coach is only given the app's exercise catalog, so every exercise it picks
+has an animation and a muscle map. Unknown exercises are dropped and listed.
+
+## Editing content
+
+All exercises, animations and the body map are JSON files in `app/src/main/assets/`.
+
+- `exercises.json` holds name, equipment, primary and secondary muscles, movement
+  `pattern` (used for substitutes), `animation` id, typical sets/reps/rest,
+  instructions, tips, mistakes and curated `substitutes`.
+- `animations.json` holds keyframes for a 2D figure: forward-kinematics angles or
+  two-bone IK targets, tempo, props (bench, pads, cable stacks…) and how the equipment is
+  held. The format is documented at the top of `app/src/main/java/com/gymfit/app/anim/AnimationModel.kt`.
+- `bodymap.json` holds the anatomy polygons for the left half of the body (mirrored at
+  runtime) for the front and back views.
+
+To preview changes in a browser (same math as the app):
+
+```powershell
+python -m http.server 8765
+```
+
+Then open <http://localhost:8765/tools/animation-preview.html> (`?mode=body` for the body
+map, `?filter=squat|lunge` to filter).
+
+`./gradlew testGithubDebugUnitTest` checks that every exercise points to a valid
+animation, valid muscles and valid substitutes, and that every animation solves to valid
+poses.
+
+## Disclaimer
+
+Exercise guidance in the app is general information and not medical advice.

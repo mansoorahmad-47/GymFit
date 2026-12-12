@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+ backup rules. Plans are backed up; settings (which hold
+     encrypted AI keys bound to this device's keystore) and downloaded update
+     APKs are not. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="file" path="datastore/settings.json" />
+        <exclude domain="file" path="updates/" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="file" path="datastore/settings.json" />
+        <exclude domain="file" path="updates/" />
+    </device-transfer>
+</data-extraction-rules>
