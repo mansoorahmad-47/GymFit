@@ -4,7 +4,6 @@ package com.gymfit.app.ui.coach
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -32,8 +31,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -54,7 +51,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -70,13 +66,13 @@ import com.gymfit.app.ai.GeneratedPlan
 import com.gymfit.app.data.methods.WorkoutMethods
 import com.gymfit.app.data.model.Equipment
 import com.gymfit.app.data.model.Muscle
-import com.gymfit.app.data.settings.AppSettings
 import com.gymfit.app.ui.AppNavigator
 import com.gymfit.app.ui.components.EmptyState
 import com.gymfit.app.ui.components.IntSlider
+import com.gymfit.app.ui.components.ModelChip
+import com.gymfit.app.ui.components.ModelPickerSheet
 import com.gymfit.app.ui.components.SectionHeader
 import com.gymfit.app.ui.navigation.SettingsRoute
-import kotlinx.coroutines.launch
 
 @Composable
 fun CoachScreen(nav: AppNavigator) {
@@ -87,12 +83,26 @@ fun CoachScreen(nav: AppNavigator) {
     val configured = AiProvider.entries.filter { s.hasKey(it) }
     val provider = s.provider?.takeIf { it in configured } ?: configured.firstOrNull()
     var mode by rememberSaveable { mutableIntStateOf(0) }
+    var pickingModel by remember { mutableStateOf(false) }
+
+    // Keys saved before model lists existed: fetch the list once so a default gets chosen.
+    LaunchedEffect(provider) {
+        if (provider != null && s.aiModelLists[provider.id].isNullOrEmpty()) {
+            try {
+                container.coach.refreshModels(provider)
+            } catch (_: Exception) {
+                // The picker shows the error if the user opens it.
+            }
+        }
+    }
 
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text("AI Coach") },
-                actions = { if (provider != null) ProviderSwitcher(s, provider, configured) },
+                actions = {
+                    if (provider != null) ModelChip(s, provider, onClick = { pickingModel = true }, modifier = Modifier.padding(end = 8.dp))
+                },
             )
         },
     ) { padding ->
@@ -116,28 +126,13 @@ fun CoachScreen(nav: AppNavigator) {
             if (mode == 0) PlanBuilder(vm, nav) else Chat(vm, onPlanReady = { mode = 0 })
         }
     }
-}
 
-@Composable
-private fun ProviderSwitcher(s: AppSettings, current: AiProvider, configured: List<AiProvider>) {
-    val container = LocalAppContainer.current
-    val scope = rememberCoroutineScope()
-    var open by remember { mutableStateOf(false) }
-    Box {
-        AssistChip(
-            onClick = { open = configured.size > 1 },
-            label = { Text(current.shortLabel + " · " + s.modelFor(current).ifBlank { "no model" }, maxLines = 1) },
-            leadingIcon = { Icon(Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp)) },
-            modifier = Modifier.widthIn(max = 220.dp).padding(end = 8.dp),
+    if (pickingModel) {
+        ModelPickerSheet(
+            providers = configured,
+            onDismiss = { pickingModel = false },
+            onConnectAnother = { nav.tab(SettingsRoute) },
         )
-        DropdownMenu(open, { open = false }) {
-            configured.forEach { p ->
-                DropdownMenuItem(text = { Text(p.label) }, onClick = {
-                    open = false
-                    scope.launch { container.settings.update { it.copy(aiProvider = p.id) } }
-                })
-            }
-        }
     }
 }
 

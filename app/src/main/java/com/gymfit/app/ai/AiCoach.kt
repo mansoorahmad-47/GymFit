@@ -70,6 +70,21 @@ class AiCoach(
         return AiConfig(p, key, s.modelFor(p), s.customBaseUrl)
     }
 
+    /**
+     * Fetches the models [provider]'s key can use and remembers them. If no model was
+     * chosen yet, picks a sensible default so the user never has to type a model id.
+     */
+    suspend fun refreshModels(provider: AiProvider): List<String> {
+        val key = settings.apiKey(provider) ?: throw AiException("Save your ${provider.shortLabel} API key first.")
+        val list = client.listModels(provider, key, settings.current().customBaseUrl)
+        settings.update { s ->
+            val chosen = s.aiModels[provider.id].orEmpty()
+            val models = if (chosen.isBlank() && list.isNotEmpty()) s.aiModels + (provider.id to defaultModel(provider, list)) else s.aiModels
+            s.copy(aiModelLists = s.aiModelLists + (provider.id to list), aiModels = models)
+        }
+        return list
+    }
+
     /** Sends a tiny request to check that the key and model work. */
     suspend fun test(provider: AiProvider): String =
         client.complete(config(provider), "You are a connectivity check.", listOf(ChatMessage(ChatMessage.Role.USER, "Reply with the single word OK.")), maxTokens = 2000)
@@ -193,6 +208,17 @@ class AiCoach(
     }
 
     companion object {
+        private val SPECIAL_PURPOSE = listOf(
+            "audio", "realtime", "tts", "transcribe", "image", "vision", "embed", "moderation",
+            "search", "instruct", "preview", "exp", "guard", "whisper", "dall",
+        )
+
+        /** The provider's recommended model if available, else the first general-purpose one. */
+        fun defaultModel(provider: AiProvider, available: List<String>): String =
+            (listOf(provider.defaultModel) + provider.suggestedModels).firstOrNull { it.isNotBlank() && it in available }
+                ?: available.firstOrNull { id -> SPECIAL_PURPOSE.none { id.contains(it, ignoreCase = true) } }
+                ?: available.first()
+
         val GOALS = listOf("Build muscle", "Get stronger", "Lose fat", "General fitness")
         val LEVELS = listOf("Beginner", "Intermediate", "Advanced")
 

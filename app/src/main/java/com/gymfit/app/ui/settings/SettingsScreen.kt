@@ -8,7 +8,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -32,7 +31,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -69,6 +67,7 @@ import com.gymfit.app.data.settings.AppSettings
 import com.gymfit.app.data.settings.ThemeMode
 import com.gymfit.app.ui.AppNavigator
 import com.gymfit.app.ui.components.InfoTag
+import com.gymfit.app.ui.components.ModelPickerSheet
 import com.gymfit.app.ui.components.SectionHeader
 import kotlinx.coroutines.launch
 
@@ -204,9 +203,8 @@ private fun ProviderCard(
     val keyState = rememberTextFieldState()
     val key = keyState.text.toString().trim()
     var showKey by remember { mutableStateOf(false) }
-    var model by remember(provider, settings.aiModels[provider.id]) { mutableStateOf(settings.modelFor(provider)) }
     var baseUrl by remember(settings.customBaseUrl) { mutableStateOf(settings.customBaseUrl) }
-    var loadedModels by remember(provider) { mutableStateOf<List<String>>(emptyList()) }
+    var picking by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<Pair<Boolean, String>?>(null) }
 
@@ -273,17 +271,15 @@ private fun ProviderCard(
                         Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
                     }
                 }
-                OutlinedTextField(
-                    model, { model = it.trim() },
-                    label = { Text("Model") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                val suggestions = (loadedModels.ifEmpty { provider.suggestedModels }).take(24)
-                if (suggestions.isNotEmpty()) {
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        suggestions.forEach { m -> FilterChip(selected = m == model, onClick = { model = m }, label = { Text(m) }) }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Model", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(
+                            settings.modelFor(provider).ifBlank { if (hasKey) "Not chosen yet" else "Picked for you when you save your key" },
+                            style = MaterialTheme.typography.bodyLarge,
+                        )
                     }
+                    OutlinedButton(enabled = hasKey && !busy, onClick = { picking = true }) { Text("Change") }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Button(enabled = !busy && (key.isNotBlank() || hasKey), onClick = {
@@ -295,23 +291,31 @@ private fun ProviderCard(
                                 )
                             }
                             if (key.isNotBlank()) container.settings.setApiKey(provider, key)
-                            container.settings.setModel(provider, model)
                             keyState.clearText()
-                            val reply = container.coach.test(provider)
-                            "Saved. Connection works (\"$reply\")."
+                            // Fetch the models this key can use; picks a default if none is chosen yet.
+                            val listProblem = try {
+                                container.coach.refreshModels(provider)
+                                null
+                            } catch (e: Exception) {
+                                e.message?.substringBefore("\n\n")
+                            }
+                            val model = container.settings.current().modelFor(provider)
+                            if (model.isBlank()) {
+                                picking = true
+                                "Key saved. Now choose a model" + (listProblem?.let { " (couldn't load the list: $it)" } ?: "") + "."
+                            } else {
+                                val reply = container.coach.test(provider)
+                                "Connected to $model (\"$reply\")."
+                            }
                         }
                     }) { Text("Save & test") }
-                    OutlinedButton(enabled = !busy && (key.isNotBlank() || hasKey), onClick = {
-                        run {
-                            val k = key.ifBlank { container.settings.apiKey(provider).orEmpty() }
-                            loadedModels = container.aiClient.listModels(provider, k, baseUrl)
-                            if (loadedModels.isEmpty()) "No models found." else "Loaded ${loadedModels.size} models. Tap one to use it."
-                        }
-                    }) { Text("Load models") }
                     if (busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
                 }
                 message?.let { (ok, text) ->
                     Text(text, style = MaterialTheme.typography.bodySmall, color = if (ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
+                }
+                if (picking) {
+                    ModelPickerSheet(listOf(provider), onDismiss = { picking = false }, switchProvider = false)
                 }
                 if (hasKey) {
                     TextButton(onClick = {

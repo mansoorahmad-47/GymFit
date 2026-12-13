@@ -67,7 +67,7 @@ class AiClient(baseHttp: OkHttpClient) {
         maxTokens: Int = 16000,
     ): String = withContext(Dispatchers.IO) {
         if (config.apiKey.isBlank()) throw AiException("Add your ${config.provider.shortLabel} API key in Settings first.")
-        if (config.model.isBlank()) throw AiException("Choose a model for ${config.provider.shortLabel} in Settings.")
+        if (config.model.isBlank()) throw AiException("Choose a ${config.provider.shortLabel} model: tap the model name at the top of AI Coach.")
         when (config.provider) {
             AiProvider.OPENAI -> openAi(config, OPENAI_BASE, system, messages, jsonOutput, maxTokens, official = true)
             AiProvider.CUSTOM -> openAi(config, customBase(config), system, messages, jsonOutput, maxTokens, official = false)
