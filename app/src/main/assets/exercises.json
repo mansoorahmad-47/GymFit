@@ -585,6 +585,455 @@
       ]
     },
     {
+      "id": "flat_chest_press_machine",
+      "name": "Flat Chest Press Machine",
+      "equipment": "machine",
+      "category": "push",
+      "mechanic": "compound",
+      "level": "beginner",
+      "primary": [
+        "chest"
+      ],
+      "secondary": [
+        "front_delts",
+        "triceps"
+      ],
+      "pattern": "horizontal_press",
+      "animation": "bench_press",
+      "sets": 3,
+      "reps": "8-12",
+      "rest": 90,
+      "description": "A lying chest press on a plate-loaded or selectorized machine with handles that move on a fixed path. It builds the chest with a stable setup and no spotter.",
+      "instructions": [
+        "Adjust the bench or seat so the handles start level with your mid-chest.",
+        "Lie back with your head, upper back and hips on the pad, feet flat on the floor, and grip the handles.",
+        "Press the handles up and forward until your arms are nearly straight over your chest.",
+        "Lower slowly until you feel a stretch across your chest.",
+        "Breathe out as you press and keep your shoulder blades pulled back into the pad."
+      ],
+      "tips": [
+        "Keep your wrists straight over your elbows.",
+        "Stop just short of locking your elbows.",
+        "Control the return for about two seconds."
+      ],
+      "mistakes": [
+        "Lifting the hips off the bench",
+        "Flaring the elbows straight out to the sides",
+        "Bouncing the handles at the bottom"
+      ],
+      "substitutes": [
+        "machine_chest_press",
+        "dumbbell_bench_press",
+        "smith_machine_bench_press",
+        "barbell_bench_press",
+        "incline_push_up"
+      ]
+    },
+    {
+      "id": "incline_chest_press_machine",
+      "name": "Incline Chest Press Machine",
+      "equipment": "machine",
+      "category": "push",
+      "mechanic": "compound",
+      "level": "beginner",
+      "primary": [
+        "chest"
+      ],
+      "secondary": [
+        "front_delts",
+        "triceps"
+      ],
+      "pattern": "incline_press",
+      "animation": "incline_press_machine",
+      "sets": 3,
+      "reps": "8-12",
+      "rest": 90,
+      "description": "A seated press on a machine with a reclined back pad. The upward angle shifts more work to the upper chest.",
+      "instructions": [
+        "Set the seat so the handles start beside your upper chest.",
+        "Sit with your back flat on the reclined pad, feet on the floor, and grip the handles.",
+        "Press the handles up and forward until your arms are nearly straight.",
+        "Return slowly until you feel a stretch in your upper chest.",
+        "Exhale as you press and keep your shoulders down and back."
+      ],
+      "tips": [
+        "Keep your back and head against the pad.",
+        "Do not lock out your elbows at the top.",
+        "Lower the weight with control."
+      ],
+      "mistakes": [
+        "Setting the seat so low the handles pull your shoulders forward",
+        "Shrugging the shoulders toward the ears",
+        "Arching the lower back off the pad"
+      ],
+      "substitutes": [
+        "incline_dumbbell_press",
+        "smith_machine_incline_press",
+        "incline_barbell_bench_press",
+        "decline_push_up",
+        "assisted_dip_machine"
+      ]
+    },
+    {
+      "id": "decline_chest_press_machine",
+      "name": "Decline Chest Press Machine",
+      "equipment": "machine",
+      "category": "push",
+      "mechanic": "compound",
+      "level": "beginner",
+      "primary": [
+        "chest"
+      ],
+      "secondary": [
+        "triceps",
+        "front_delts"
+      ],
+      "pattern": "decline_press",
+      "animation": "decline_press",
+      "sets": 3,
+      "reps": "8-12",
+      "rest": 90,
+      "description": "A chest press machine where the handles move on a downward path toward the lower chest. It puts more focus on the lower part of the chest.",
+      "instructions": [
+        "Adjust the seat so the handles start level with your lower chest.",
+        "Sit with your back firmly against the pad, feet secure, and grip the handles.",
+        "Press the handles forward and down until your arms are nearly straight.",
+        "Return slowly until you feel a stretch across your chest.",
+        "Exhale as you press and keep your shoulders back."
+      ],
+      "tips": [
+        "Keep your shoulder blades pinned back.",
+        "Press with your chest, not by shrugging.",
+        "Stop before your elbows lock."
+      ],
+      "mistakes": [
+        "Letting the shoulders roll forward",
+        "Using a seat height that starts the handles too high",
+        "Dropping the weight on the way back"
+      ],
+      "substitutes": [
+        "decline_bench_press",
+        "assisted_dip_machine",
+        "flat_chest_press_machine",
+        "incline_chest_press_machine",
+        "dumbbell_bench_press"
+      ]
+    },
+    {
+      "id": "assisted_dip_machine",
+      "name": "Assisted Dip Machine",
+      "equipment": "machine",
+      "category": "push",
+      "mechanic": "compound",
+      "level": "beginner",
+      "primary": [
+        "chest"
+      ],
+      "secondary": [
+        "triceps",
+        "front_delts"
+      ],
+      "pattern": "dip",
+      "animation": "dip",
+      "sets": 3,
+      "reps": "8-12",
+      "rest": 90,
+      "description": "A dip done on a counterweight machine that lifts part of your body weight. It helps you build the strength to do full bodyweight dips.",
+      "instructions": [
+        "Choose a weight on the stack. More weight means more help.",
+        "Kneel on the pad or stand on the platform and grip the handles with straight arms.",
+        "Lean your torso slightly forward and keep your chest up.",
+        "Lower yourself until your elbows are bent to about 90 degrees, then press back up to straight arms.",
+        "Breathe in on the way down and out as you push up."
+      ],
+      "tips": [
+        "Lean forward a little to hit the chest more.",
+        "Lower the help as you get stronger.",
+        "Keep your shoulders down and away from your ears."
+      ],
+      "mistakes": [
+        "Dropping too low and straining the shoulders",
+        "Shrugging the shoulders up",
+        "Swinging the legs to get up"
+      ],
+      "substitutes": [
+        "chest_dip",
+        "seated_dip_machine",
+        "decline_chest_press_machine",
+        "flat_chest_press_machine",
+        "dumbbell_bench_press"
+      ]
+    },
+    {
+      "id": "low_to_high_cable_fly",
+      "name": "Low-to-High Cable Fly",
+      "equipment": "cable",
+      "category": "push",
+      "mechanic": "isolation",
+      "level": "intermediate",
+      "primary": [
+        "chest"
+      ],
+      "secondary": [
+        "front_delts"
+      ],
+      "pattern": "chest_fly",
+      "animation": "cable_fly_low",
+      "sets": 3,
+      "reps": "12-15",
+      "rest": 60,
+      "description": "A cable fly where the handles start low and sweep up and together in front of you. It trains the upper chest through a smooth arc.",
+      "instructions": [
+        "Set both pulleys low and hold a handle in each hand.",
+        "Stand in a split stance with your chest up and a slight bend in your elbows.",
+        "Sweep your hands up and together until they meet at about upper-chest height.",
+        "Lower the handles back down along the same arc until you feel a stretch in your chest.",
+        "Breathe out as you lift and keep the elbow bend the same all the way."
+      ],
+      "tips": [
+        "Think of hugging a big tree.",
+        "Squeeze your chest at the top.",
+        "Keep your body still and let your chest do the work."
+      ],
+      "mistakes": [
+        "Bending and straightening the elbows like a press",
+        "Using your shoulders to swing the weight up",
+        "Leaning back to lift the handles"
+      ],
+      "substitutes": [
+        "cable_crossover",
+        "dumbbell_fly",
+        "pec_deck",
+        "assisted_dip_machine",
+        "barbell_bench_press"
+      ]
+    },
+    {
+      "id": "wide_push_up",
+      "name": "Wide Push-Up",
+      "equipment": "bodyweight",
+      "category": "push",
+      "mechanic": "compound",
+      "level": "beginner",
+      "primary": [
+        "chest"
+      ],
+      "secondary": [
+        "front_delts",
+        "triceps"
+      ],
+      "pattern": "horizontal_press",
+      "animation": "push_up",
+      "sets": 3,
+      "reps": "10-20",
+      "rest": 60,
+      "description": "A push-up with your hands wider than your shoulders. It shifts more of the work to the chest and less to the triceps.",
+      "instructions": [
+        "Place your hands on the floor clearly wider than your shoulders and extend your legs behind you.",
+        "Brace your abs and squeeze your glutes so your body is one straight line.",
+        "Lower your chest toward the floor, with elbows bent and pointing out about 45 to 60 degrees.",
+        "Press the floor away until your arms are straight.",
+        "Exhale as you push up."
+      ],
+      "tips": [
+        "Keep your head in line with your spine.",
+        "Do not go so wide that your shoulders feel pinched.",
+        "Drop to your knees if you cannot keep a straight body."
+      ],
+      "mistakes": [
+        "Sagging hips",
+        "Hands placed too far out",
+        "Stopping short of the chest touching the floor"
+      ],
+      "substitutes": [
+        "incline_push_up",
+        "knee_push_up",
+        "push_up",
+        "archer_push_up",
+        "dumbbell_bench_press"
+      ]
+    },
+    {
+      "id": "decline_push_up",
+      "name": "Decline Push-Up",
+      "equipment": "bodyweight",
+      "category": "push",
+      "mechanic": "compound",
+      "level": "intermediate",
+      "primary": [
+        "chest"
+      ],
+      "secondary": [
+        "front_delts",
+        "triceps"
+      ],
+      "pattern": "incline_press",
+      "animation": "decline_push_up",
+      "sets": 3,
+      "reps": "8-15",
+      "rest": 60,
+      "description": "A push-up with your feet raised on a step, chair or couch. It shifts more load onto the upper chest and shoulders.",
+      "instructions": [
+        "Place your feet on a stable step, chair or couch and your hands on the floor slightly wider than your shoulders.",
+        "Brace your abs and glutes so your body forms a straight line from head to heels.",
+        "Lower your chest toward the floor with your elbows about 45 degrees from your sides.",
+        "Press the floor away until your arms are straight.",
+        "Exhale as you push up."
+      ],
+      "tips": [
+        "Make sure the support cannot slide.",
+        "The higher your feet, the harder it gets.",
+        "Keep your head in line with your spine."
+      ],
+      "mistakes": [
+        "Letting the hips sag",
+        "Flaring the elbows straight out",
+        "Using an unstable surface"
+      ],
+      "substitutes": [
+        "incline_barbell_bench_press",
+        "incline_chest_press_machine",
+        "incline_dumbbell_press",
+        "smith_machine_incline_press",
+        "chest_dip"
+      ]
+    },
+    {
+      "id": "incline_push_up",
+      "name": "Incline Push-Up",
+      "equipment": "bodyweight",
+      "category": "push",
+      "mechanic": "compound",
+      "level": "beginner",
+      "primary": [
+        "chest"
+      ],
+      "secondary": [
+        "front_delts",
+        "triceps"
+      ],
+      "pattern": "horizontal_press",
+      "animation": "incline_push_up",
+      "sets": 3,
+      "reps": "10-20",
+      "rest": 60,
+      "description": "A push-up with your hands on a raised surface such as a table, bench, counter or wall. It is easier than a floor push-up and good for learning the movement.",
+      "instructions": [
+        "Place your hands on a sturdy raised surface, slightly wider than your shoulders, and step your feet back.",
+        "Brace your abs and glutes so your body is a straight line from head to heels.",
+        "Lower your chest toward the surface with your elbows about 45 degrees from your sides.",
+        "Press away until your arms are straight.",
+        "Exhale as you push up."
+      ],
+      "tips": [
+        "Use a lower surface to make it harder.",
+        "Make sure the surface cannot slide or tip.",
+        "Keep your body straight, not piked."
+      ],
+      "mistakes": [
+        "Sagging hips",
+        "Flaring the elbows straight out",
+        "Not lowering the chest all the way to the surface"
+      ],
+      "substitutes": [
+        "knee_push_up",
+        "push_up",
+        "wide_push_up",
+        "archer_push_up",
+        "dumbbell_bench_press"
+      ]
+    },
+    {
+      "id": "knee_push_up",
+      "name": "Knee Push-Up",
+      "equipment": "bodyweight",
+      "category": "push",
+      "mechanic": "compound",
+      "level": "beginner",
+      "primary": [
+        "chest"
+      ],
+      "secondary": [
+        "front_delts",
+        "triceps"
+      ],
+      "pattern": "horizontal_press",
+      "animation": "knee_push_up",
+      "sets": 3,
+      "reps": "10-15",
+      "rest": 60,
+      "description": "A beginner push-up done from your knees. It lets you build chest and arm strength with less body weight to lift.",
+      "instructions": [
+        "Kneel on the floor, with a mat or towel under your knees if needed, and place your hands slightly wider than your shoulders.",
+        "Walk your knees back until your body forms a straight line from knees to head.",
+        "Brace your abs and squeeze your glutes.",
+        "Lower your chest toward the floor with your elbows about 45 degrees from your sides.",
+        "Press up until your arms are straight and exhale as you push."
+      ],
+      "tips": [
+        "Keep the line from knees to head straight.",
+        "Move to a full push-up when you can do 15 or more good reps.",
+        "Keep your head in line with your spine."
+      ],
+      "mistakes": [
+        "Sticking the hips back toward the heels",
+        "Sagging the lower back",
+        "Doing half reps"
+      ],
+      "substitutes": [
+        "incline_push_up",
+        "push_up",
+        "wide_push_up",
+        "archer_push_up",
+        "dumbbell_bench_press"
+      ]
+    },
+    {
+      "id": "archer_push_up",
+      "name": "Archer Push-Up",
+      "equipment": "bodyweight",
+      "category": "push",
+      "mechanic": "compound",
+      "level": "advanced",
+      "primary": [
+        "chest"
+      ],
+      "secondary": [
+        "triceps",
+        "front_delts"
+      ],
+      "pattern": "horizontal_press",
+      "animation": "push_up",
+      "sets": 3,
+      "reps": "5-10 each side",
+      "rest": 90,
+      "description": "An advanced push-up with a very wide hand position. You lower toward one hand while the other arm stays straight, so one side does most of the work.",
+      "instructions": [
+        "Place your hands on the floor much wider than your shoulders and extend your legs behind you.",
+        "Brace your abs and glutes into a straight line.",
+        "Bend one elbow and lower your chest toward that hand while the other arm stays straight out to the side.",
+        "Press back up through the bent arm until your chest is centered.",
+        "Repeat to the other side, and exhale as you push up."
+      ],
+      "tips": [
+        "Keep the straight arm long and relaxed.",
+        "Move slowly to stay in control.",
+        "Start on your knees or with an incline if it is too hard."
+      ],
+      "mistakes": [
+        "Twisting the hips",
+        "Bending both arms equally",
+        "Rushing the reps"
+      ],
+      "substitutes": [
+        "incline_push_up",
+        "knee_push_up",
+        "push_up",
+        "wide_push_up",
+        "barbell_bench_press"
+      ]
+    },
+    {
       "id": "barbell_overhead_press",
       "name": "Barbell Overhead Press",
       "equipment": "barbell",
@@ -942,6 +1391,140 @@
         "seated_dumbbell_shoulder_press",
         "machine_shoulder_press",
         "barbell_overhead_press"
+      ]
+    },
+    {
+      "id": "smith_machine_shoulder_press",
+      "name": "Smith Machine Shoulder Press",
+      "equipment": "smith",
+      "category": "push",
+      "mechanic": "compound",
+      "level": "beginner",
+      "primary": [
+        "front_delts"
+      ],
+      "secondary": [
+        "side_delts",
+        "triceps"
+      ],
+      "pattern": "vertical_press",
+      "animation": "shoulder_press_seated",
+      "sets": 3,
+      "reps": "8-12",
+      "rest": 90,
+      "description": "A seated overhead press with the bar on a fixed Smith machine track. It builds the shoulders and triceps with a steady bar path.",
+      "instructions": [
+        "Place an upright bench inside the machine so the bar lines up just in front of your face.",
+        "Sit with your back on the pad, feet flat, and grip the bar slightly wider than your shoulders.",
+        "Unrack the bar and lower it to about chin height.",
+        "Press the bar straight up until your arms are nearly straight overhead.",
+        "Breathe out as you press and keep your core tight."
+      ],
+      "tips": [
+        "Keep your wrists stacked over your elbows.",
+        "Do not lock out hard at the top.",
+        "Rack the bar by twisting your wrists back when you finish."
+      ],
+      "mistakes": [
+        "Arching the lower back",
+        "Placing the bench so the bar drifts behind the head",
+        "Lowering the bar too fast"
+      ],
+      "substitutes": [
+        "machine_shoulder_press",
+        "seated_dumbbell_shoulder_press",
+        "arnold_press",
+        "barbell_overhead_press",
+        "pike_push_up"
+      ]
+    },
+    {
+      "id": "cable_front_raise",
+      "name": "Cable Front Raise",
+      "equipment": "cable",
+      "category": "push",
+      "mechanic": "isolation",
+      "level": "beginner",
+      "primary": [
+        "front_delts"
+      ],
+      "secondary": [
+        "chest"
+      ],
+      "pattern": "front_raise",
+      "animation": "front_raise",
+      "sets": 3,
+      "reps": "12-15",
+      "rest": 60,
+      "description": "A straight-arm raise using a low cable and a handle or rope. It works the front of the shoulders with steady tension.",
+      "instructions": [
+        "Set the pulley low and attach a straight handle or rope.",
+        "Stand facing away from the stack, holding the handle in front of your thighs with a slight bend in your elbows.",
+        "Raise the handle in front of you until your arms reach shoulder height.",
+        "Lower the handle slowly back to your thighs without resting.",
+        "Breathe out as you lift and keep your torso still."
+      ],
+      "tips": [
+        "Take a small step forward to keep the cable tight.",
+        "Stop at shoulder height.",
+        "Use a light weight and move smoothly."
+      ],
+      "mistakes": [
+        "Swinging the body to lift the weight",
+        "Raising the arms above shoulder height",
+        "Letting the weight stack rest between reps"
+      ],
+      "substitutes": [
+        "dumbbell_front_raise",
+        "machine_shoulder_press",
+        "seated_dumbbell_shoulder_press",
+        "smith_machine_shoulder_press",
+        "arnold_press"
+      ]
+    },
+    {
+      "id": "pike_push_up",
+      "name": "Pike Push-Up",
+      "equipment": "bodyweight",
+      "category": "push",
+      "mechanic": "compound",
+      "level": "intermediate",
+      "primary": [
+        "front_delts"
+      ],
+      "secondary": [
+        "triceps",
+        "side_delts"
+      ],
+      "pattern": "vertical_press",
+      "animation": "pike_push_up",
+      "sets": 3,
+      "reps": "6-12",
+      "rest": 75,
+      "description": "A bodyweight shoulder press. Your hips are high in an upside-down V and you lower your head toward the floor between your hands.",
+      "instructions": [
+        "Start on your hands and feet, then walk your feet in and lift your hips high so your body forms an upside-down V.",
+        "Place your hands slightly wider than your shoulders with your head between your arms.",
+        "Brace your core and keep your legs nearly straight.",
+        "Bend your elbows and lower the top of your head toward the floor between your hands.",
+        "Press back up until your arms are straight and exhale as you push."
+      ],
+      "tips": [
+        "Keep your hips high the whole time.",
+        "Walk your feet closer to make it harder.",
+        "Use a controlled lowering."
+      ],
+      "mistakes": [
+        "Dropping the hips into a regular push-up",
+        "Flaring the elbows wide",
+        "Cutting the range short"
+      ],
+      "substitutes": [
+        "arnold_press",
+        "barbell_overhead_press",
+        "machine_shoulder_press",
+        "seated_dumbbell_shoulder_press",
+        "smith_machine_shoulder_press"
       ]
     },
     {
@@ -1336,6 +1919,183 @@
         "overhead_cable_tricep_extension",
         "dumbbell_overhead_tricep_extension",
         "skull_crusher"
+      ]
+    },
+    {
+      "id": "seated_dip_machine",
+      "name": "Seated Dip Machine",
+      "equipment": "machine",
+      "category": "push",
+      "mechanic": "compound",
+      "level": "beginner",
+      "primary": [
+        "triceps"
+      ],
+      "secondary": [
+        "chest",
+        "front_delts"
+      ],
+      "pattern": "dip",
+      "animation": "seated_dip_machine",
+      "sets": 3,
+      "reps": "10-12",
+      "rest": 75,
+      "description": "A seated machine that copies the dip. You press the handles down beside your hips, which builds the triceps with help from the chest and shoulders.",
+      "instructions": [
+        "Adjust the seat so the handles sit beside your hips when your arms are bent.",
+        "Sit upright with your back on the pad and grip the handles, elbows close to your sides.",
+        "Press the handles down until your arms are straight.",
+        "Let the handles rise slowly until your elbows are bent to about 90 degrees.",
+        "Breathe out as you press and keep your shoulders away from your ears."
+      ],
+      "tips": [
+        "Keep your elbows pointing back, close to your body.",
+        "Squeeze your triceps at the bottom.",
+        "Do not let the handles rise so far that your shoulders feel strained."
+      ],
+      "mistakes": [
+        "Shrugging the shoulders up",
+        "Flaring the elbows out wide",
+        "Lifting the hips off the seat"
+      ],
+      "substitutes": [
+        "bench_dip",
+        "tricep_dip",
+        "assisted_dip_machine",
+        "triceps_extension_machine",
+        "close_grip_bench_press"
+      ]
+    },
+    {
+      "id": "triceps_extension_machine",
+      "name": "Triceps Extension Machine",
+      "equipment": "machine",
+      "category": "push",
+      "mechanic": "isolation",
+      "level": "beginner",
+      "primary": [
+        "triceps"
+      ],
+      "secondary": [],
+      "pattern": "elbow_extension",
+      "animation": "triceps_extension_machine",
+      "sets": 3,
+      "reps": "10-12",
+      "rest": 60,
+      "description": "A seated machine where your upper arms rest on an angled pad while you extend your elbows. It isolates the triceps.",
+      "instructions": [
+        "Adjust the seat so your upper arms rest on the pad and your elbows line up with the machine's pivot.",
+        "Sit tall with your back on the pad and grip the handles.",
+        "Push the handles down and forward until your arms are straight.",
+        "Squeeze your triceps, then return slowly until your elbows are bent.",
+        "Breathe out as you push and keep your upper arms still on the pad."
+      ],
+      "tips": [
+        "Keep your elbows in place.",
+        "Do not lock your elbows hard at the bottom.",
+        "Control the return."
+      ],
+      "mistakes": [
+        "Lifting the elbows off the pad",
+        "Using the shoulders to push the weight",
+        "Letting the handles snap back"
+      ],
+      "substitutes": [
+        "dumbbell_kickback",
+        "rope_tricep_pushdown",
+        "tricep_pushdown",
+        "skull_crusher",
+        "seated_dip_machine"
+      ]
+    },
+    {
+      "id": "diamond_push_up",
+      "name": "Diamond Push-Up",
+      "equipment": "bodyweight",
+      "category": "push",
+      "mechanic": "compound",
+      "level": "intermediate",
+      "primary": [
+        "triceps"
+      ],
+      "secondary": [
+        "chest",
+        "front_delts"
+      ],
+      "pattern": "horizontal_press",
+      "animation": "push_up",
+      "sets": 3,
+      "reps": "8-15",
+      "rest": 60,
+      "description": "A close-grip push-up with your hands together under your chest. It puts the focus on the triceps and also works the chest.",
+      "instructions": [
+        "Place your hands together under your chest so your thumbs and index fingers form a diamond.",
+        "Extend your legs behind you and brace your abs and glutes into a straight line.",
+        "Lower your chest toward your hands, keeping your elbows close to your sides.",
+        "Press up until your arms are straight.",
+        "Exhale as you push up."
+      ],
+      "tips": [
+        "Drop to your knees if the full version is too hard.",
+        "Keep your elbows tucked in.",
+        "If your wrists hurt, use a narrow grip instead of a full diamond."
+      ],
+      "mistakes": [
+        "Flaring the elbows out",
+        "Sagging the hips",
+        "Letting the head drop forward"
+      ],
+      "substitutes": [
+        "close_grip_bench_press",
+        "incline_push_up",
+        "knee_push_up",
+        "push_up",
+        "wide_push_up"
+      ]
+    },
+    {
+      "id": "bench_dip",
+      "name": "Bench Dip",
+      "equipment": "bodyweight",
+      "category": "push",
+      "mechanic": "compound",
+      "level": "beginner",
+      "primary": [
+        "triceps"
+      ],
+      "secondary": [
+        "chest",
+        "front_delts"
+      ],
+      "pattern": "dip",
+      "animation": "bench_dip",
+      "sets": 3,
+      "reps": "10-15",
+      "rest": 60,
+      "description": "A dip done with your hands on a bench or sturdy chair behind you. It trains the triceps using only your body weight.",
+      "instructions": [
+        "Sit on the edge of a sturdy bench or chair and place your hands beside your hips, gripping the edge.",
+        "Slide your hips off the edge and extend your legs out in front of you.",
+        "Straighten your arms to hold your body up, with your shoulders down and back.",
+        "Bend your elbows to lower your hips toward the floor until your elbows reach about 90 degrees.",
+        "Press back up until your arms are straight and exhale as you push."
+      ],
+      "tips": [
+        "Keep your hips close to the bench.",
+        "Bend your knees to make it easier.",
+        "Keep your elbows pointing back, not out."
+      ],
+      "mistakes": [
+        "Lowering too deep and straining the shoulders",
+        "Letting the shoulders roll forward",
+        "Using a chair that can slide"
+      ],
+      "substitutes": [
+        "tricep_dip",
+        "seated_dip_machine",
+        "chest_dip",
+        "diamond_push_up",
+        "assisted_dip_machine"
       ]
     },
     {
@@ -1939,6 +2699,188 @@
       ]
     },
     {
+      "id": "low_row_machine",
+      "name": "Low Row Machine",
+      "equipment": "machine",
+      "category": "pull",
+      "mechanic": "compound",
+      "level": "beginner",
+      "primary": [
+        "upper_back"
+      ],
+      "secondary": [
+        "lats",
+        "biceps",
+        "rear_delts"
+      ],
+      "pattern": "horizontal_pull",
+      "animation": "seated_row",
+      "sets": 3,
+      "reps": "10-12",
+      "rest": 90,
+      "description": "A seated row machine with a chest pad and handles at the front. You pull the handles to your waist to build the middle back.",
+      "instructions": [
+        "Adjust the seat so the chest pad sits against your upper chest and the handles are within easy reach.",
+        "Sit tall, place your feet on the platform, and grip the handles with straight arms.",
+        "Pull the handles back toward your waist, keeping your elbows close to your body.",
+        "Squeeze your shoulder blades together at the end.",
+        "Return slowly to straight arms and breathe out as you pull."
+      ],
+      "tips": [
+        "Keep your chest on the pad.",
+        "Pull your elbows past your ribs.",
+        "Hold the squeeze for a second."
+      ],
+      "mistakes": [
+        "Shrugging the shoulders up",
+        "Rocking the torso back and forth",
+        "Stopping the pull before the shoulder blades move"
+      ],
+      "substitutes": [
+        "machine_row",
+        "chest_supported_t_bar_row",
+        "chest_supported_dumbbell_row",
+        "one_arm_dumbbell_row",
+        "seated_cable_row"
+      ]
+    },
+    {
+      "id": "chest_supported_t_bar_row",
+      "name": "Chest-Supported T-Bar Row",
+      "equipment": "machine",
+      "category": "pull",
+      "mechanic": "compound",
+      "level": "intermediate",
+      "primary": [
+        "upper_back"
+      ],
+      "secondary": [
+        "lats",
+        "biceps",
+        "rear_delts"
+      ],
+      "pattern": "horizontal_pull",
+      "animation": "chest_supported_row",
+      "sets": 3,
+      "reps": "8-12",
+      "rest": 90,
+      "description": "A T-bar row where you lie face down on an inclined chest pad. The support takes pressure off your lower back so you can focus on your upper back.",
+      "instructions": [
+        "Adjust the chest pad so your chest sits on it and your arms hang down to the handles.",
+        "Lie face down on the pad with your feet braced and grip the handles.",
+        "Pull the handles up toward your chest, driving your elbows back and close to your body.",
+        "Squeeze your shoulder blades together at the top.",
+        "Lower slowly until your arms are straight, breathing out as you pull."
+      ],
+      "tips": [
+        "Keep your chest on the pad the whole set.",
+        "Think about pulling your elbows back, not your hands up.",
+        "Keep your neck relaxed and in line with your spine."
+      ],
+      "mistakes": [
+        "Lifting the chest off the pad",
+        "Shrugging the shoulders to the ears",
+        "Jerking the weight up"
+      ],
+      "substitutes": [
+        "low_row_machine",
+        "machine_row",
+        "barbell_row",
+        "chest_supported_dumbbell_row",
+        "one_arm_dumbbell_row"
+      ]
+    },
+    {
+      "id": "reverse_snow_angel",
+      "name": "Reverse Snow Angel",
+      "equipment": "bodyweight",
+      "category": "pull",
+      "mechanic": "isolation",
+      "level": "beginner",
+      "primary": [
+        "upper_back"
+      ],
+      "secondary": [
+        "rear_delts",
+        "lower_back"
+      ],
+      "pattern": "rear_delt",
+      "animation": "snow_angel",
+      "sets": 3,
+      "reps": "10-12",
+      "rest": 45,
+      "description": "A floor move where you sweep your straight arms from your hips to overhead while lying on your stomach. It works the upper back and shoulder blades.",
+      "instructions": [
+        "Lie face down with your arms by your sides, palms facing down, and your forehead near the floor.",
+        "Lift your chest slightly and your hands just off the floor.",
+        "Squeeze your shoulder blades together and keep your arms straight.",
+        "Sweep your arms in a wide arc out to the sides and up overhead, then back to your hips.",
+        "Keep a steady, slow pace and breathe normally."
+      ],
+      "tips": [
+        "Keep your hands off the floor the whole time.",
+        "Keep your neck long and look at the floor.",
+        "Move slowly to keep tension on your back."
+      ],
+      "mistakes": [
+        "Lifting the chest too high",
+        "Bending the elbows",
+        "Rushing the sweep"
+      ],
+      "substitutes": [
+        "prone_y_t_w",
+        "inverted_row",
+        "bent_over_reverse_fly",
+        "face_pull",
+        "reverse_pec_deck"
+      ]
+    },
+    {
+      "id": "prone_y_t_w",
+      "name": "Prone Y-T-W Raise",
+      "equipment": "bodyweight",
+      "category": "pull",
+      "mechanic": "isolation",
+      "level": "beginner",
+      "primary": [
+        "upper_back"
+      ],
+      "secondary": [
+        "rear_delts",
+        "traps"
+      ],
+      "pattern": "rear_delt",
+      "animation": "prone_ytw",
+      "sets": 3,
+      "reps": "8 of each letter",
+      "rest": 45,
+      "description": "A floor sequence where you lift your arms into a Y, then a T, then a W while lying face down. It trains the muscles that pull your shoulder blades back.",
+      "instructions": [
+        "Lie face down with your arms stretched overhead in a Y shape and your forehead near the floor.",
+        "Squeeze your shoulder blades down and back.",
+        "Lift your arms off the floor in the Y and hold for a second.",
+        "Lower and lift into a T with arms straight out to the sides, then into a W with your elbows bent and your shoulder blades squeezed.",
+        "Lower and repeat the sequence, breathing steadily."
+      ],
+      "tips": [
+        "Use no weight at first.",
+        "Keep your thumbs pointing up.",
+        "Keep your neck long."
+      ],
+      "mistakes": [
+        "Shrugging the shoulders up to the ears",
+        "Lifting the chest and arching the lower back",
+        "Using momentum"
+      ],
+      "substitutes": [
+        "reverse_snow_angel",
+        "inverted_row",
+        "face_pull",
+        "reverse_pec_deck",
+        "bent_over_reverse_fly"
+      ]
+    },
+    {
       "id": "straight_arm_pulldown",
       "name": "Straight-Arm Cable Pulldown",
       "equipment": "cable",
@@ -1980,6 +2922,186 @@
         "pull_up",
         "seated_cable_row",
         "assisted_pull_up"
+      ]
+    },
+    {
+      "id": "machine_lat_pulldown",
+      "name": "Machine Lat Pulldown",
+      "equipment": "machine",
+      "category": "pull",
+      "mechanic": "compound",
+      "level": "beginner",
+      "primary": [
+        "lats"
+      ],
+      "secondary": [
+        "biceps",
+        "upper_back"
+      ],
+      "pattern": "vertical_pull",
+      "animation": "lat_pulldown",
+      "sets": 3,
+      "reps": "8-12",
+      "rest": 90,
+      "description": "A pulldown machine with separate handles for each arm and thigh pads to hold you in place. It builds the lats and lets each side work on its own.",
+      "instructions": [
+        "Adjust the seat so the thigh pads hold you firmly and you can reach the handles with straight arms.",
+        "Sit tall with your chest up and grip the handles.",
+        "Pull the handles down and back toward your upper chest, driving your elbows to your sides.",
+        "Squeeze your lats at the bottom.",
+        "Let the handles rise slowly until your arms are straight, and breathe out as you pull."
+      ],
+      "tips": [
+        "Think of pulling your elbows into your back pockets.",
+        "Keep your chest up.",
+        "Let your shoulders stretch up at the top."
+      ],
+      "mistakes": [
+        "Leaning far back to swing the weight",
+        "Pulling with the hands instead of the elbows",
+        "Cutting the stretch short at the top"
+      ],
+      "substitutes": [
+        "assisted_pull_up",
+        "high_row_machine",
+        "close_grip_lat_pulldown",
+        "lat_pulldown",
+        "pull_up"
+      ]
+    },
+    {
+      "id": "high_row_machine",
+      "name": "High Row Machine",
+      "equipment": "machine",
+      "category": "pull",
+      "mechanic": "compound",
+      "level": "beginner",
+      "primary": [
+        "lats"
+      ],
+      "secondary": [
+        "upper_back",
+        "biceps"
+      ],
+      "pattern": "vertical_pull",
+      "animation": "high_row",
+      "sets": 3,
+      "reps": "10-12",
+      "rest": 90,
+      "description": "A row machine with handles above and in front of you. You pull down and back, which targets the lats and upper back.",
+      "instructions": [
+        "Adjust the seat so the handles are just above your reach and the chest pad fits snugly.",
+        "Sit tall with your chest against the pad and grip the handles.",
+        "Pull the handles down and back at an angle toward your lower chest and ribs.",
+        "Squeeze your shoulder blades together and down.",
+        "Return slowly until your arms are straight, breathing out as you pull."
+      ],
+      "tips": [
+        "Lead with your elbows.",
+        "Keep your shoulders away from your ears.",
+        "Pause briefly at the squeeze."
+      ],
+      "mistakes": [
+        "Shrugging the shoulders as you pull",
+        "Leaning back to cheat the weight",
+        "Letting the handles snap back up"
+      ],
+      "substitutes": [
+        "assisted_pull_up",
+        "machine_lat_pulldown",
+        "close_grip_lat_pulldown",
+        "lat_pulldown",
+        "pull_up"
+      ]
+    },
+    {
+      "id": "pullover_machine",
+      "name": "Pullover Machine",
+      "equipment": "machine",
+      "category": "pull",
+      "mechanic": "isolation",
+      "level": "beginner",
+      "primary": [
+        "lats"
+      ],
+      "secondary": [
+        "chest",
+        "triceps"
+      ],
+      "pattern": "shoulder_extension",
+      "animation": "pullover_machine",
+      "sets": 3,
+      "reps": "10-15",
+      "rest": 75,
+      "description": "A seated machine where you sweep your arms from overhead down to your stomach. It works the lats through a long arc.",
+      "instructions": [
+        "Adjust the seat so your shoulders line up with the machine's pivot.",
+        "Sit back and place your elbows or upper arms on the pads above your head.",
+        "Push down and in with your arms in an arc until the bar or pads reach your stomach.",
+        "Let your arms rise slowly back overhead until you feel a stretch in your lats.",
+        "Breathe out as you sweep down and keep your ribs down."
+      ],
+      "tips": [
+        "Keep your back against the pad.",
+        "Focus on pushing with your elbows.",
+        "Do not let your lower back arch at the top."
+      ],
+      "mistakes": [
+        "Using the hands to push instead of the elbows",
+        "Arching the lower back",
+        "Letting the weight pull the shoulders up too far"
+      ],
+      "substitutes": [
+        "straight_arm_pulldown",
+        "assisted_pull_up",
+        "high_row_machine",
+        "machine_lat_pulldown",
+        "chest_supported_dumbbell_row"
+      ]
+    },
+    {
+      "id": "single_arm_cable_row",
+      "name": "Single-Arm Cable Row",
+      "equipment": "cable",
+      "category": "pull",
+      "mechanic": "compound",
+      "level": "beginner",
+      "primary": [
+        "lats"
+      ],
+      "secondary": [
+        "upper_back",
+        "biceps"
+      ],
+      "pattern": "horizontal_pull",
+      "animation": "seated_row",
+      "sets": 3,
+      "reps": "10-12 each",
+      "rest": 75,
+      "description": "A one-arm row using a D-handle on a cable. It builds the lats and lets you fix strength gaps between sides.",
+      "instructions": [
+        "Set the pulley at mid or low height and attach a D-handle.",
+        "Sit or kneel facing the stack with your chest up and grip the handle with one hand, arm straight.",
+        "Pull the handle back to your hip, driving your elbow past your side.",
+        "Squeeze your back at the end, then let your arm straighten slowly.",
+        "Breathe out as you pull, finish your reps, then switch sides."
+      ],
+      "tips": [
+        "Keep your hips and shoulders square.",
+        "Let your shoulder reach forward a little at the start.",
+        "Do the same reps on both sides."
+      ],
+      "mistakes": [
+        "Twisting the torso to pull the weight",
+        "Pulling the elbow out wide",
+        "Shrugging the shoulder up"
+      ],
+      "substitutes": [
+        "seated_cable_row",
+        "chest_supported_dumbbell_row",
+        "machine_row",
+        "one_arm_dumbbell_row",
+        "barbell_row"
       ]
     },
     {
@@ -2117,6 +3239,50 @@
       ]
     },
     {
+      "id": "cable_rear_delt_fly",
+      "name": "Cable Rear Delt Fly",
+      "equipment": "cable",
+      "category": "pull",
+      "mechanic": "isolation",
+      "level": "intermediate",
+      "primary": [
+        "rear_delts"
+      ],
+      "secondary": [
+        "upper_back"
+      ],
+      "pattern": "rear_delt",
+      "animation": "reverse_fly_cable",
+      "sets": 3,
+      "reps": "12-15",
+      "rest": 60,
+      "description": "A reverse cable crossover where you pull the handles out and back to the sides. It builds the rear shoulders and helps your posture.",
+      "instructions": [
+        "Set both pulleys at shoulder height and cross the cables, so your right hand holds the left cable and your left hand holds the right.",
+        "Stand in the middle with your arms out in front and a slight bend in your elbows.",
+        "Pull the handles out and back in a wide arc until your arms form a T.",
+        "Return slowly to the start with your arms crossing in front again.",
+        "Breathe out as you pull and keep your chest tall."
+      ],
+      "tips": [
+        "Lead with your elbows, not your hands.",
+        "Squeeze your shoulder blades gently at the back.",
+        "Keep your elbow bend the same throughout."
+      ],
+      "mistakes": [
+        "Pulling with the arms bent like a row",
+        "Leaning back to move the weight",
+        "Using a weight that is too heavy"
+      ],
+      "substitutes": [
+        "face_pull",
+        "bent_over_reverse_fly",
+        "reverse_pec_deck",
+        "prone_y_t_w",
+        "reverse_snow_angel"
+      ]
+    },
+    {
       "id": "dumbbell_shrug",
       "name": "Dumbbell Shrug",
       "equipment": "dumbbell",
@@ -2205,6 +3371,45 @@
       ]
     },
     {
+      "id": "smith_machine_shrug",
+      "name": "Smith Machine Shrug",
+      "equipment": "smith",
+      "category": "pull",
+      "mechanic": "isolation",
+      "level": "beginner",
+      "primary": [
+        "traps"
+      ],
+      "secondary": [],
+      "pattern": "shrug",
+      "animation": "shrug",
+      "sets": 3,
+      "reps": "12-15",
+      "rest": 60,
+      "description": "A shrug using the Smith machine bar, which moves on a fixed vertical track. It builds the upper traps with a very stable setup.",
+      "instructions": [
+        "Set the bar at about thigh height and load it with weight.",
+        "Stand close to the bar, grip it slightly wider than shoulder width, and unrack it with straight arms.",
+        "Stand tall with your shoulders relaxed and your arms straight.",
+        "Shrug your shoulders straight up toward your ears, pause, then lower them slowly.",
+        "Breathe out as you shrug and keep your head still."
+      ],
+      "tips": [
+        "Pause for a second at the top.",
+        "Keep your arms straight and let your traps do the lifting.",
+        "Use straps if your grip gives out first."
+      ],
+      "mistakes": [
+        "Rolling the shoulders in circles",
+        "Bending the elbows to lift the bar",
+        "Pushing the head forward"
+      ],
+      "substitutes": [
+        "barbell_shrug",
+        "dumbbell_shrug"
+      ]
+    },
+    {
       "id": "back_extension",
       "name": "Back Extension (Hyperextension)",
       "equipment": "bodyweight",
@@ -2247,6 +3452,141 @@
         "glute_bridge",
         "barbell_hip_thrust",
         "deadlift"
+      ]
+    },
+    {
+      "id": "back_extension_machine",
+      "name": "Back Extension Machine",
+      "equipment": "machine",
+      "category": "pull",
+      "mechanic": "isolation",
+      "level": "beginner",
+      "primary": [
+        "lower_back"
+      ],
+      "secondary": [
+        "glutes",
+        "hamstrings"
+      ],
+      "pattern": "hip_hinge",
+      "animation": "seated_back_extension",
+      "sets": 3,
+      "reps": "12-15",
+      "rest": 60,
+      "description": "A seated machine that trains the lower back by extending your torso against resistance. It strengthens the lower back and also works the glutes and hamstrings.",
+      "instructions": [
+        "Adjust the seat and foot rest so the back pad sits across your upper back.",
+        "Sit with your feet secured and your torso leaning slightly forward, arms crossed over your chest.",
+        "Push back against the pad until your torso is upright.",
+        "Return slowly to the starting lean without letting the weight drop.",
+        "Breathe out as you extend and keep the movement smooth."
+      ],
+      "tips": [
+        "Stop when you are upright, not past it.",
+        "Squeeze your glutes at the top.",
+        "Start light to protect your back."
+      ],
+      "mistakes": [
+        "Leaning back past upright",
+        "Jerking the weight with momentum",
+        "Using a range of motion that is too deep"
+      ],
+      "substitutes": [
+        "back_extension",
+        "superman",
+        "deadlift",
+        "cable_pull_through",
+        "dumbbell_romanian_deadlift"
+      ]
+    },
+    {
+      "id": "superman",
+      "name": "Superman",
+      "equipment": "bodyweight",
+      "category": "pull",
+      "mechanic": "isolation",
+      "level": "beginner",
+      "primary": [
+        "lower_back"
+      ],
+      "secondary": [
+        "glutes",
+        "upper_back"
+      ],
+      "pattern": "hip_hinge",
+      "animation": "superman",
+      "sets": 3,
+      "reps": "12-15",
+      "rest": 45,
+      "description": "A floor move where you lift your arms, chest and legs together while lying on your stomach. It strengthens the lower back and glutes.",
+      "instructions": [
+        "Lie face down on the floor with your arms stretched out in front of you and your legs straight.",
+        "Look at the floor to keep your neck in line with your spine.",
+        "Squeeze your glutes and your back muscles.",
+        "Lift your arms, chest and legs a few inches off the floor together and hold for 1 to 2 seconds.",
+        "Lower slowly under control and breathe steadily throughout."
+      ],
+      "tips": [
+        "Lift only as high as feels comfortable.",
+        "Keep your neck long.",
+        "Move slowly and do not bounce."
+      ],
+      "mistakes": [
+        "Craning the neck up",
+        "Lifting too high and cramping the lower back",
+        "Rocking and using momentum"
+      ],
+      "substitutes": [
+        "back_extension",
+        "back_extension_machine",
+        "bird_dog",
+        "deadlift",
+        "single_leg_rdl_bodyweight"
+      ]
+    },
+    {
+      "id": "bird_dog",
+      "name": "Bird Dog",
+      "equipment": "bodyweight",
+      "category": "core",
+      "mechanic": "isolation",
+      "level": "beginner",
+      "primary": [
+        "lower_back"
+      ],
+      "secondary": [
+        "glutes",
+        "abs"
+      ],
+      "pattern": "anti_extension",
+      "animation": "bird_dog",
+      "sets": 3,
+      "reps": "10 each side",
+      "rest": 45,
+      "description": "A balance and core move on hands and knees. You reach one arm and the opposite leg out together to build a steady spine and strong glutes.",
+      "instructions": [
+        "Start on your hands and knees with your hands under your shoulders and your knees under your hips.",
+        "Brace your abs and keep your back flat.",
+        "Reach one arm forward and the opposite leg back until both are level with your body.",
+        "Hold for 2 seconds without letting your hips twist.",
+        "Return under control and switch sides, breathing steadily."
+      ],
+      "tips": [
+        "Imagine a glass of water on your lower back.",
+        "Move slowly and do not swing.",
+        "Reach long instead of lifting high."
+      ],
+      "mistakes": [
+        "Arching the lower back",
+        "Rotating the hips open",
+        "Lifting the leg too high"
+      ],
+      "substitutes": [
+        "plank",
+        "dead_bug",
+        "mountain_climber",
+        "hollow_body_hold",
+        "back_extension"
       ]
     },
     {
@@ -2554,6 +3894,137 @@
         "dumbbell_curl",
         "barbell_curl",
         "incline_dumbbell_curl"
+      ]
+    },
+    {
+      "id": "machine_bicep_curl",
+      "name": "Biceps Curl Machine",
+      "equipment": "machine",
+      "category": "pull",
+      "mechanic": "isolation",
+      "level": "beginner",
+      "primary": [
+        "biceps"
+      ],
+      "secondary": [
+        "forearms"
+      ],
+      "pattern": "elbow_flexion",
+      "animation": "preacher_curl",
+      "sets": 3,
+      "reps": "10-12",
+      "rest": 60,
+      "description": "A seated curl on a machine where your upper arms rest on an angled pad. It isolates the biceps and keeps the movement strict.",
+      "instructions": [
+        "Adjust the seat so your upper arms lie flat on the pad with your armpits near the top.",
+        "Sit tall and grip the handles with your palms facing up.",
+        "Curl the handles up toward your shoulders without lifting your elbows.",
+        "Squeeze your biceps at the top.",
+        "Lower slowly until your arms are almost straight, breathing out as you curl."
+      ],
+      "tips": [
+        "Keep your upper arms on the pad.",
+        "Do not swing your body.",
+        "Take two to three seconds to lower."
+      ],
+      "mistakes": [
+        "Lifting the elbows off the pad",
+        "Using momentum to curl the weight",
+        "Dropping the weight on the way down"
+      ],
+      "substitutes": [
+        "machine_preacher_curl",
+        "barbell_curl",
+        "cable_curl",
+        "dumbbell_curl",
+        "ez_bar_curl"
+      ]
+    },
+    {
+      "id": "cable_hammer_curl",
+      "name": "Cable Rope Hammer Curl",
+      "equipment": "cable",
+      "category": "pull",
+      "mechanic": "isolation",
+      "level": "beginner",
+      "primary": [
+        "biceps",
+        "forearms"
+      ],
+      "secondary": [],
+      "pattern": "elbow_flexion",
+      "animation": "curl",
+      "sets": 3,
+      "reps": "10-12",
+      "rest": 60,
+      "description": "A curl using a rope on a low cable with your thumbs pointing up. It builds the biceps and the forearms.",
+      "instructions": [
+        "Set the pulley to the lowest position and attach a rope.",
+        "Stand facing the stack, grip the rope with your palms facing in, and keep your elbows at your sides.",
+        "Curl the rope up toward your shoulders, keeping your thumbs pointing up.",
+        "Squeeze at the top, then lower the rope slowly.",
+        "Breathe out as you curl and keep your upper arms still."
+      ],
+      "tips": [
+        "Keep your elbows pinned to your sides.",
+        "Spread the rope ends a little at the top.",
+        "Control the lowering phase."
+      ],
+      "mistakes": [
+        "Swinging the body to lift the rope",
+        "Letting the elbows drift forward",
+        "Letting the weight stack rest at the bottom"
+      ],
+      "substitutes": [
+        "hammer_curl",
+        "cable_curl",
+        "barbell_curl",
+        "dumbbell_curl",
+        "ez_bar_curl"
+      ]
+    },
+    {
+      "id": "ez_bar_curl",
+      "name": "EZ-Bar Curl",
+      "equipment": "ez_bar",
+      "category": "pull",
+      "mechanic": "isolation",
+      "level": "beginner",
+      "primary": [
+        "biceps"
+      ],
+      "secondary": [
+        "forearms"
+      ],
+      "pattern": "elbow_flexion",
+      "animation": "curl",
+      "sets": 3,
+      "reps": "8-12",
+      "rest": 60,
+      "description": "A standing curl with an EZ bar, which has a bend that lets your wrists sit at a more natural angle. It builds the biceps and is easier on the wrists than a straight bar.",
+      "instructions": [
+        "Hold the EZ bar on the angled grips with your palms facing up.",
+        "Stand tall with your feet hip-width apart, arms straight, and elbows at your sides.",
+        "Curl the bar up toward your shoulders without moving your elbows.",
+        "Squeeze your biceps at the top.",
+        "Lower slowly until your arms are straight, breathing out as you curl."
+      ],
+      "tips": [
+        "Keep your elbows by your sides.",
+        "Keep your wrists straight.",
+        "Keep your core tight and do not lean back."
+      ],
+      "mistakes": [
+        "Swinging the body to lift the bar",
+        "Letting the elbows move forward",
+        "Dropping the bar quickly on the way down"
+      ],
+      "substitutes": [
+        "preacher_curl",
+        "barbell_curl",
+        "cable_curl",
+        "dumbbell_curl",
+        "machine_bicep_curl"
       ]
     },
     {
@@ -3147,6 +4618,185 @@
       ]
     },
     {
+      "id": "standing_leg_curl",
+      "name": "Standing Leg Curl",
+      "equipment": "machine",
+      "category": "legs",
+      "mechanic": "isolation",
+      "level": "beginner",
+      "primary": [
+        "hamstrings"
+      ],
+      "secondary": [
+        "calves"
+      ],
+      "pattern": "knee_flexion",
+      "animation": "standing_leg_curl",
+      "sets": 3,
+      "reps": "10-12 each",
+      "rest": 60,
+      "description": "A one-leg curl done standing at a machine. It works the hamstrings one side at a time.",
+      "instructions": [
+        "Adjust the machine so the pad sits behind your ankle and your knee lines up with the pivot.",
+        "Stand tall facing the machine, hold the handles, and keep your standing leg slightly bent.",
+        "Curl your heel up toward your glute by bending your knee.",
+        "Squeeze your hamstring at the top, then lower slowly.",
+        "Breathe out as you curl, finish your reps, then switch legs."
+      ],
+      "tips": [
+        "Keep your hips square and still.",
+        "Do not let your knee swing forward.",
+        "Do the same reps on both legs."
+      ],
+      "mistakes": [
+        "Arching the lower back",
+        "Swinging the leg to move the weight",
+        "Dropping the leg quickly on the way down"
+      ],
+      "substitutes": [
+        "lying_leg_curl",
+        "seated_leg_curl",
+        "nordic_hamstring_curl",
+        "dumbbell_romanian_deadlift",
+        "butt_kicks"
+      ]
+    },
+    {
+      "id": "single_leg_rdl_bodyweight",
+      "name": "Single-Leg Romanian Deadlift",
+      "equipment": "bodyweight",
+      "category": "legs",
+      "mechanic": "compound",
+      "level": "intermediate",
+      "primary": [
+        "hamstrings",
+        "glutes"
+      ],
+      "secondary": [
+        "lower_back"
+      ],
+      "pattern": "hip_hinge",
+      "animation": "single_leg_rdl",
+      "sets": 3,
+      "reps": "10 each",
+      "rest": 60,
+      "description": "A standing hip hinge on one leg while the other leg lifts behind you. It builds hamstring and glute strength and improves balance.",
+      "instructions": [
+        "Stand tall on one foot with a soft bend in the knee. Hold a wall or chair lightly if needed.",
+        "Brace your core and keep your chest up and your back flat.",
+        "Hinge forward at the hips as your free leg lifts straight behind you, until your body is nearly parallel to the floor.",
+        "Squeeze your glute and hamstring to bring your torso back up and your leg down. Switch sides after your reps.",
+        "Breathe in as you lower and out as you stand. Keep your hips square to the floor."
+      ],
+      "tips": [
+        "Fix your eyes on a spot on the floor to stay balanced.",
+        "Reach your arms toward the floor as you hinge.",
+        "Think of pushing your hips back, not bending at the waist."
+      ],
+      "mistakes": [
+        "Rounding the back",
+        "Opening the hips to the side",
+        "Bending the standing knee too much"
+      ],
+      "substitutes": [
+        "dumbbell_romanian_deadlift",
+        "romanian_deadlift",
+        "deadlift",
+        "cable_pull_through",
+        "back_extension"
+      ]
+    },
+    {
+      "id": "nordic_hamstring_curl",
+      "name": "Nordic Hamstring Curl",
+      "equipment": "bodyweight",
+      "category": "legs",
+      "mechanic": "isolation",
+      "level": "advanced",
+      "primary": [
+        "hamstrings"
+      ],
+      "secondary": [
+        "glutes",
+        "calves"
+      ],
+      "pattern": "knee_flexion",
+      "animation": "nordic_curl",
+      "sets": 3,
+      "reps": "3-6",
+      "rest": 120,
+      "description": "A kneeling move where you lower your straight body forward as slowly as you can. It is one of the hardest and most effective hamstring exercises.",
+      "instructions": [
+        "Kneel on a soft surface and anchor your ankles under a heavy couch or have a partner hold them down.",
+        "Keep your body straight from your knees to your head, with your hands ready in front of you.",
+        "Keeping your hips extended, lean forward and lower your body as slowly as you can.",
+        "When you can no longer hold, catch yourself with your hands, then push off the floor to help pull yourself back up.",
+        "Breathe steadily and keep your core and glutes tight the whole time."
+      ],
+      "tips": [
+        "Start with a short range and go lower each week.",
+        "Use your hands as little as possible to push back up.",
+        "Pad your knees with a folded towel or mat."
+      ],
+      "mistakes": [
+        "Bending at the hips",
+        "Dropping fast instead of lowering slowly",
+        "Using an anchor that is not secure"
+      ],
+      "substitutes": [
+        "lying_leg_curl",
+        "seated_leg_curl",
+        "standing_leg_curl",
+        "butt_kicks",
+        "single_leg_rdl_bodyweight"
+      ]
+    },
+    {
+      "id": "butt_kicks",
+      "name": "Butt Kicks",
+      "equipment": "bodyweight",
+      "category": "legs",
+      "mechanic": "compound",
+      "level": "beginner",
+      "primary": [
+        "hamstrings"
+      ],
+      "secondary": [
+        "calves",
+        "quads"
+      ],
+      "pattern": "conditioning",
+      "animation": "butt_kicks",
+      "sets": 3,
+      "reps": "30 sec",
+      "rest": 30,
+      "description": "A jog on the spot where you kick your heels up toward your glutes. It warms up the hamstrings and gets your heart rate up.",
+      "instructions": [
+        "Stand tall with your feet hip-width apart and your arms bent at your sides.",
+        "Keep your chest up and your core lightly braced.",
+        "Jog on the spot and kick one heel up toward your glute with each step.",
+        "Keep your thighs pointing down and swing your arms as you jog.",
+        "Keep a quick, steady pace for the set time. Breathe in a smooth rhythm."
+      ],
+      "tips": [
+        "Stay on the balls of your feet.",
+        "Keep your knees pointing down toward the floor.",
+        "Start slow, then speed up as you warm up."
+      ],
+      "mistakes": [
+        "Leaning forward at the waist",
+        "Letting the knees drift forward",
+        "Landing flat and heavy"
+      ],
+      "substitutes": [
+        "high_knees",
+        "jumping_jack",
+        "inchworm",
+        "plank_jack",
+        "bear_crawl"
+      ]
+    },
+    {
       "id": "barbell_hip_thrust",
       "name": "Barbell Hip Thrust",
       "equipment": "barbell",
@@ -3364,6 +5014,139 @@
       ]
     },
     {
+      "id": "fire_hydrant",
+      "name": "Fire Hydrant",
+      "equipment": "bodyweight",
+      "category": "legs",
+      "mechanic": "isolation",
+      "level": "beginner",
+      "primary": [
+        "abductors"
+      ],
+      "secondary": [
+        "glutes"
+      ],
+      "pattern": "hip_abduction",
+      "animation": "fire_hydrant",
+      "sets": 3,
+      "reps": "15 each",
+      "rest": 45,
+      "description": "A hands-and-knees move where you lift one bent knee out to the side, like a dog at a fire hydrant. It works the outer hips and glutes.",
+      "instructions": [
+        "Start on your hands and knees with your hands under your shoulders and your knees under your hips.",
+        "Keep your back flat and your core braced.",
+        "Keeping your knee bent, lift one knee out to the side up to hip height.",
+        "Pause briefly at the top, then lower the knee back to the start with control.",
+        "Breathe out as you lift. Finish all reps on one side, then switch legs."
+      ],
+      "tips": [
+        "Shift your weight slightly away from the lifting leg, but keep your body still.",
+        "Move slowly and squeeze at the top.",
+        "Keep your knee bend the same the whole time."
+      ],
+      "mistakes": [
+        "Tipping the body to the side",
+        "Rounding or sagging the back",
+        "Lifting the knee too high"
+      ],
+      "substitutes": [
+        "clamshell",
+        "side_lying_leg_raise",
+        "hip_abduction_machine",
+        "jumping_jack",
+        "lateral_lunge"
+      ]
+    },
+    {
+      "id": "clamshell",
+      "name": "Clamshell",
+      "equipment": "bodyweight",
+      "category": "legs",
+      "mechanic": "isolation",
+      "level": "beginner",
+      "primary": [
+        "abductors"
+      ],
+      "secondary": [
+        "glutes"
+      ],
+      "pattern": "hip_abduction",
+      "animation": "clamshell",
+      "sets": 3,
+      "reps": "15-20 each",
+      "rest": 45,
+      "description": "A side-lying move where you open the top knee like a clamshell while your feet stay together. It strengthens the outer hips and glutes with very little strain.",
+      "instructions": [
+        "Lie on your side with your head resting on your arm and your hips stacked.",
+        "Bend your knees to about 45 degrees and keep your feet together.",
+        "Keeping your feet touching, lift your top knee as high as you can without rolling backward.",
+        "Pause for a second, then lower the knee slowly. Switch sides after your reps.",
+        "Breathe out as you open. Keep your core lightly braced."
+      ],
+      "tips": [
+        "Rest a hand on your top hip to feel it stay still.",
+        "Squeeze the side of your hip at the top.",
+        "Go slowly in both directions."
+      ],
+      "mistakes": [
+        "Rolling the hips backward",
+        "Pulling the feet apart",
+        "Using a fast, bouncy motion"
+      ],
+      "substitutes": [
+        "fire_hydrant",
+        "side_lying_leg_raise",
+        "hip_abduction_machine",
+        "jumping_jack",
+        "lateral_lunge"
+      ]
+    },
+    {
+      "id": "side_lying_leg_raise",
+      "name": "Side-Lying Leg Raise",
+      "equipment": "bodyweight",
+      "category": "legs",
+      "mechanic": "isolation",
+      "level": "beginner",
+      "primary": [
+        "abductors"
+      ],
+      "secondary": [
+        "glutes",
+        "obliques"
+      ],
+      "pattern": "hip_abduction",
+      "animation": "side_leg_raise",
+      "sets": 3,
+      "reps": "15 each",
+      "rest": 45,
+      "description": "A side-lying move where you raise your top leg straight up and slightly back. It works the outer hip and glute muscles.",
+      "instructions": [
+        "Lie on your side with your legs straight and your hips and shoulders stacked.",
+        "Rest your head on your bottom arm and place your top hand on the floor in front of you.",
+        "Lift your top leg up and slightly back, leading with your heel and keeping your toes pointing forward.",
+        "Pause at the top, then lower the leg slowly. Switch sides after your reps.",
+        "Breathe out as you lift. Keep your core braced so your body does not roll."
+      ],
+      "tips": [
+        "Lift only as high as you can without moving your torso.",
+        "Keep your toes pointing forward, not up.",
+        "Lower more slowly than you lift."
+      ],
+      "mistakes": [
+        "Rolling the hips backward",
+        "Swinging the leg with momentum",
+        "Pointing the toes up toward the ceiling"
+      ],
+      "substitutes": [
+        "clamshell",
+        "fire_hydrant",
+        "hip_abduction_machine",
+        "plank",
+        "jumping_jack"
+      ]
+    },
+    {
       "id": "hip_adduction_machine",
       "name": "Hip Adduction Machine",
       "equipment": "machine",
@@ -3403,6 +5186,51 @@
         "bulgarian_split_squat",
         "leg_press",
         "dumbbell_lunge"
+      ]
+    },
+    {
+      "id": "cossack_squat",
+      "name": "Cossack Squat",
+      "equipment": "bodyweight",
+      "category": "legs",
+      "mechanic": "compound",
+      "level": "intermediate",
+      "primary": [
+        "adductors",
+        "quads"
+      ],
+      "secondary": [
+        "glutes"
+      ],
+      "pattern": "squat",
+      "animation": "cossack_squat",
+      "sets": 3,
+      "reps": "6-10 each",
+      "rest": 75,
+      "description": "A deep side-to-side squat where you sit over one leg while the other stays straight with the toes up. It builds leg strength and hip mobility.",
+      "instructions": [
+        "Stand with your feet much wider than your shoulders and your toes turned slightly out.",
+        "Hold your hands in front of your chest for balance.",
+        "Shift your weight over one leg and bend that knee, sitting your hips back and down.",
+        "Keep the other leg straight with the toes pointing up and the heel on the floor.",
+        "Push back up to the middle, shift to the other side and repeat."
+      ],
+      "tips": [
+        "Go only as deep as you can control.",
+        "Keep your chest up.",
+        "Hold a wall or chair for balance at first."
+      ],
+      "mistakes": [
+        "Letting the bent knee cave inward",
+        "Rounding the back",
+        "Lifting the heel of the bent leg"
+      ],
+      "substitutes": [
+        "sumo_squat",
+        "wall_sit",
+        "bodyweight_squat",
+        "jump_squat",
+        "pistol_squat"
       ]
     },
     {
@@ -3625,6 +5453,137 @@
         "cable_crunch",
         "hanging_leg_raise",
         "ab_wheel_rollout"
+      ]
+    },
+    {
+      "id": "torso_rotation_machine",
+      "name": "Torso Rotation Machine",
+      "equipment": "machine",
+      "category": "core",
+      "mechanic": "isolation",
+      "level": "beginner",
+      "primary": [
+        "obliques"
+      ],
+      "secondary": [
+        "abs"
+      ],
+      "pattern": "rotation",
+      "animation": "russian_twist",
+      "sets": 3,
+      "reps": "12-15 each",
+      "rest": 60,
+      "description": "A seated rotary machine that turns your upper body against resistance. It trains the obliques and the deep core muscles.",
+      "instructions": [
+        "Adjust the seat and pads so your hips are fixed and the machine pivot lines up with your spine.",
+        "Sit tall, hold the handles or press your arms against the pads, and keep your hips square.",
+        "Brace your core and set your feet firmly.",
+        "Rotate your upper body to one side in a slow, steady turn, then pause.",
+        "Return under control, finish your reps, then switch sides."
+      ],
+      "tips": [
+        "Keep your hips still and rotate from the ribs.",
+        "Use a light to moderate weight.",
+        "Go slowly and avoid jerking."
+      ],
+      "mistakes": [
+        "Turning from the hips and legs",
+        "Using too much weight and jerking",
+        "Rushing through the return"
+      ],
+      "substitutes": [
+        "russian_twist",
+        "bicycle_crunch",
+        "heel_taps"
+      ]
+    },
+    {
+      "id": "side_plank",
+      "name": "Side Plank",
+      "equipment": "bodyweight",
+      "category": "core",
+      "mechanic": "isolation",
+      "level": "beginner",
+      "primary": [
+        "obliques"
+      ],
+      "secondary": [
+        "abs",
+        "abductors"
+      ],
+      "pattern": "anti_lateral_flexion",
+      "animation": "side_plank",
+      "sets": 3,
+      "reps": "20-45 sec each",
+      "rest": 45,
+      "description": "A hold on one forearm and the side of your foot, with your body in a straight line. It trains the side abs and the muscles that keep your spine steady.",
+      "instructions": [
+        "Lie on your side with your elbow under your shoulder and your legs straight, feet stacked.",
+        "Rest your top hand on your hip or reach it up toward the ceiling.",
+        "Press into your forearm and lift your hips until your body forms a straight line from head to feet.",
+        "Hold for the target time, then lower with control. Switch sides and repeat.",
+        "Breathe steadily and keep your core and glutes tight."
+      ],
+      "tips": [
+        "Push the floor away with your forearm.",
+        "Drop your bottom knee to the floor for an easier version.",
+        "Stop when your hips start to sag."
+      ],
+      "mistakes": [
+        "Letting the hips sag",
+        "Rolling the chest forward or back",
+        "Holding your breath"
+      ],
+      "substitutes": [
+        "heel_taps",
+        "russian_twist",
+        "bicycle_crunch",
+        "torso_rotation_machine",
+        "bird_dog"
+      ]
+    },
+    {
+      "id": "heel_taps",
+      "name": "Heel Taps",
+      "equipment": "bodyweight",
+      "category": "core",
+      "mechanic": "isolation",
+      "level": "beginner",
+      "primary": [
+        "obliques"
+      ],
+      "secondary": [
+        "abs"
+      ],
+      "pattern": "lateral_flexion",
+      "animation": "crunch",
+      "sets": 3,
+      "reps": "20 each side",
+      "rest": 45,
+      "description": "A lying move where you reach side to side to tap your heels with your shoulders lifted. It works the side abs and obliques.",
+      "instructions": [
+        "Lie on your back with your knees bent and your feet flat on the floor, close to your glutes.",
+        "Lift your head and shoulders slightly off the floor and extend your arms by your sides.",
+        "Side-bend toward your right and reach your right hand toward your right heel.",
+        "Return to the center, then side-bend to the left and reach toward your left heel. Keep alternating.",
+        "Breathe steadily. Keep your shoulders off the floor for the whole set."
+      ],
+      "tips": [
+        "Keep your lower back close to the floor.",
+        "Bend sideways, do not twist.",
+        "Keep your neck relaxed and your chin slightly tucked."
+      ],
+      "mistakes": [
+        "Pulling on the neck",
+        "Letting the shoulders drop to the floor",
+        "Moving too fast to feel the muscles work"
+      ],
+      "substitutes": [
+        "russian_twist",
+        "side_plank",
+        "bicycle_crunch",
+        "torso_rotation_machine",
+        "bird_dog"
       ]
     },
     {
@@ -3929,6 +5888,273 @@
       ]
     },
     {
+      "id": "glute_kickback_machine",
+      "name": "Glute Kickback Machine",
+      "equipment": "machine",
+      "category": "legs",
+      "mechanic": "isolation",
+      "level": "beginner",
+      "primary": [
+        "glutes"
+      ],
+      "secondary": [
+        "hamstrings"
+      ],
+      "pattern": "hip_extension",
+      "animation": "kickback_standing",
+      "sets": 3,
+      "reps": "12-15 each",
+      "rest": 60,
+      "description": "A standing machine where you push one leg back and up against resistance. It isolates the glutes through hip extension.",
+      "instructions": [
+        "Adjust the machine so your chest or forearms rest on the pad and your working foot sits on the plate or ankle pad.",
+        "Stand tall with your standing leg slightly bent and your core braced.",
+        "Push your working leg back and up by extending your hip.",
+        "Squeeze your glute at the top, then return slowly.",
+        "Breathe out as you push, finish your reps, then switch legs."
+      ],
+      "tips": [
+        "Keep your hips square to the machine.",
+        "Move from the hip, not the lower back.",
+        "Pause for a second at the top."
+      ],
+      "mistakes": [
+        "Arching the lower back",
+        "Swinging the leg with momentum",
+        "Twisting the hips open"
+      ],
+      "substitutes": [
+        "cable_glute_kickback",
+        "donkey_kick",
+        "hip_thrust_machine",
+        "leg_press",
+        "cable_pull_through"
+      ]
+    },
+    {
+      "id": "cable_glute_kickback",
+      "name": "Cable Glute Kickback",
+      "equipment": "cable",
+      "category": "legs",
+      "mechanic": "isolation",
+      "level": "beginner",
+      "primary": [
+        "glutes"
+      ],
+      "secondary": [
+        "hamstrings"
+      ],
+      "pattern": "hip_extension",
+      "animation": "kickback_standing",
+      "sets": 3,
+      "reps": "12-15 each",
+      "rest": 60,
+      "description": "A standing cable move that kicks one leg straight back against resistance. It isolates the glutes without loading your spine.",
+      "instructions": [
+        "Clip an ankle strap to a low pulley and fasten it around one ankle.",
+        "Face the machine, hold the frame with both hands and step back with a slight forward lean and a soft standing knee.",
+        "Brace your abs and keep your hips square to the machine.",
+        "Kick the working leg straight back and slightly up, squeezing your glute at the top.",
+        "Return slowly without letting the weight stack touch down, then finish your reps and switch legs."
+      ],
+      "tips": [
+        "Move from the hip, not the lower back.",
+        "Keep your hips level and facing forward.",
+        "Pause for a second at the top of each rep."
+      ],
+      "mistakes": [
+        "Arching the lower back to get the leg higher",
+        "Swinging the leg with momentum",
+        "Twisting the hips open to the side"
+      ],
+      "substitutes": [
+        "glute_kickback_machine",
+        "donkey_kick",
+        "cable_pull_through",
+        "dumbbell_lunge",
+        "hip_thrust_machine"
+      ]
+    },
+    {
+      "id": "hip_thrust_machine",
+      "name": "Hip Thrust Machine",
+      "equipment": "machine",
+      "category": "legs",
+      "mechanic": "compound",
+      "level": "beginner",
+      "primary": [
+        "glutes"
+      ],
+      "secondary": [
+        "hamstrings"
+      ],
+      "pattern": "hip_thrust",
+      "animation": "hip_thrust",
+      "sets": 3,
+      "reps": "8-12",
+      "rest": 90,
+      "description": "A machine version of the hip thrust that drives your hips up against a padded belt or lever. It builds the glutes with a stable setup and easy loading.",
+      "instructions": [
+        "Sit on the floor or seat with your upper back against the back pad and the belt or lever across your hips.",
+        "Plant your feet flat, about hip-width apart, with your knees bent.",
+        "Brace your abs and tuck your chin slightly.",
+        "Drive through your heels and lift your hips until your body is straight from shoulders to knees, then squeeze your glutes.",
+        "Lower your hips under control and exhale as you push up."
+      ],
+      "tips": [
+        "Keep your shins close to vertical at the top.",
+        "Pause for a moment with your glutes squeezed.",
+        "Pick a weight that lets you finish every rep without arching."
+      ],
+      "mistakes": [
+        "Overarching the lower back at the top",
+        "Pushing through the toes instead of the heels",
+        "Cutting the range short and not reaching full hip extension"
+      ],
+      "substitutes": [
+        "barbell_hip_thrust",
+        "glute_bridge",
+        "single_leg_glute_bridge",
+        "glute_kickback_machine",
+        "leg_press"
+      ]
+    },
+    {
+      "id": "cable_pull_through",
+      "name": "Cable Pull-Through",
+      "equipment": "cable",
+      "category": "legs",
+      "mechanic": "compound",
+      "level": "beginner",
+      "primary": [
+        "glutes"
+      ],
+      "secondary": [
+        "hamstrings",
+        "lower_back"
+      ],
+      "pattern": "hip_hinge",
+      "animation": "cable_pull_through",
+      "sets": 3,
+      "reps": "12-15",
+      "rest": 75,
+      "description": "A hip hinge done with a rope on a low pulley between your legs. It teaches the hinge and trains the glutes and hamstrings with little strain on the back.",
+      "instructions": [
+        "Attach a rope to a low pulley and stand facing away from the machine, holding the rope between your legs.",
+        "Walk a few steps forward until the cable is tight, with feet shoulder-width apart and knees slightly bent.",
+        "Push your hips back and let your hands travel between your legs, keeping your back flat.",
+        "Squeeze your glutes and drive your hips forward until you stand tall.",
+        "Hinge back again under control and exhale as you stand."
+      ],
+      "tips": [
+        "Think of it as pushing your hips back, not squatting down.",
+        "Keep your arms loose and let your hips do the work.",
+        "Stop at the top with a glute squeeze, not a lean back."
+      ],
+      "mistakes": [
+        "Squatting instead of hinging",
+        "Rounding the lower back",
+        "Pulling with the arms and leaning back at the top"
+      ],
+      "substitutes": [
+        "dumbbell_romanian_deadlift",
+        "romanian_deadlift",
+        "single_leg_rdl_bodyweight",
+        "deadlift",
+        "cable_glute_kickback"
+      ]
+    },
+    {
+      "id": "curtsy_lunge",
+      "name": "Curtsy Lunge",
+      "equipment": "bodyweight",
+      "category": "legs",
+      "mechanic": "compound",
+      "level": "beginner",
+      "primary": [
+        "glutes",
+        "quads"
+      ],
+      "secondary": [
+        "abductors",
+        "adductors"
+      ],
+      "pattern": "lunge",
+      "animation": "lunge",
+      "sets": 3,
+      "reps": "10 each",
+      "rest": 60,
+      "description": "A lunge where you step one foot diagonally behind and across the other, like a curtsy. It works the glutes, outer hips and quads.",
+      "instructions": [
+        "Stand tall with your feet hip-width apart and your hands in front of your chest.",
+        "Brace your core and keep your chest up.",
+        "Step one foot diagonally behind you and across the other leg.",
+        "Lower your hips until your front thigh is near parallel to the floor.",
+        "Push through your front heel to return to standing, then switch sides."
+      ],
+      "tips": [
+        "Keep your hips square to the front.",
+        "Move slowly and stay balanced.",
+        "Hold a wall or chair if you need support."
+      ],
+      "mistakes": [
+        "Letting the front knee cave inward",
+        "Twisting the torso",
+        "Rushing through the reps"
+      ],
+      "substitutes": [
+        "reverse_lunge",
+        "forward_lunge",
+        "step_up",
+        "walking_lunge",
+        "bodyweight_bulgarian_split_squat"
+      ]
+    },
+    {
+      "id": "donkey_kick",
+      "name": "Donkey Kick",
+      "equipment": "bodyweight",
+      "category": "legs",
+      "mechanic": "isolation",
+      "level": "beginner",
+      "primary": [
+        "glutes"
+      ],
+      "secondary": [
+        "hamstrings"
+      ],
+      "pattern": "hip_extension",
+      "animation": "donkey_kick",
+      "sets": 3,
+      "reps": "15 each",
+      "rest": 45,
+      "description": "A hands-and-knees move where you drive one foot up toward the ceiling with the knee bent. It targets the glutes and needs no equipment.",
+      "instructions": [
+        "Start on your hands and knees with your hands under your shoulders and your knees under your hips.",
+        "Brace your core and keep your back flat.",
+        "Keeping your knee bent at 90 degrees, press the sole of one foot up toward the ceiling.",
+        "Squeeze your glute at the top, then lower your knee back toward the floor without resting.",
+        "Breathe out as you lift. Finish all reps on one side, then switch legs."
+      ],
+      "tips": [
+        "Keep your hips square to the floor.",
+        "Think about pushing your heel to the ceiling.",
+        "Lift only until your thigh is in line with your back."
+      ],
+      "mistakes": [
+        "Arching the lower back",
+        "Twisting the hips open",
+        "Swinging the leg with momentum"
+      ],
+      "substitutes": [
+        "cable_glute_kickback",
+        "glute_kickback_machine",
+        "bodyweight_squat",
+        "forward_lunge",
+        "glute_bridge"
+      ]
+    },
+    {
       "id": "bodyweight_calf_raise",
       "name": "Calf Raise on a Step",
       "equipment": "bodyweight",
@@ -3964,6 +6190,178 @@
       "substitutes": [
         "standing_calf_raise",
         "seated_calf_raise"
+      ]
+    },
+    {
+      "id": "leg_press_calf_raise",
+      "name": "Leg Press Calf Raise",
+      "equipment": "machine",
+      "category": "legs",
+      "mechanic": "isolation",
+      "level": "beginner",
+      "primary": [
+        "calves"
+      ],
+      "secondary": [],
+      "pattern": "calf_raise",
+      "animation": "leg_press_calf_raise",
+      "sets": 4,
+      "reps": "12-20",
+      "rest": 60,
+      "description": "A calf raise done on the leg press machine with your legs straight. It builds the calves with a heavy, stable load.",
+      "instructions": [
+        "Sit in the leg press and place the balls of your feet on the bottom edge of the platform, with your heels hanging off.",
+        "Push the platform out until your legs are straight, with your knees soft, and release the safety.",
+        "Let your heels sink down so your toes come toward you for a deep calf stretch.",
+        "Push through your toes to rise as high as you can.",
+        "Pause at the top, lower slowly, and breathe out as you rise."
+      ],
+      "tips": [
+        "Keep your knees slightly bent, never locked.",
+        "Pause at the top and bottom.",
+        "Move slowly and avoid bouncing."
+      ],
+      "mistakes": [
+        "Bouncing at the bottom",
+        "Locking the knees",
+        "Using a short range of motion"
+      ],
+      "substitutes": [
+        "seated_calf_raise",
+        "standing_calf_raise",
+        "smith_machine_calf_raise",
+        "bodyweight_calf_raise",
+        "single_leg_calf_raise"
+      ]
+    },
+    {
+      "id": "smith_machine_calf_raise",
+      "name": "Smith Machine Calf Raise",
+      "equipment": "smith",
+      "category": "legs",
+      "mechanic": "isolation",
+      "level": "beginner",
+      "primary": [
+        "calves"
+      ],
+      "secondary": [],
+      "pattern": "calf_raise",
+      "animation": "calf_raise",
+      "sets": 4,
+      "reps": "10-15",
+      "rest": 60,
+      "description": "A standing calf raise done under a Smith machine bar. It loads the calves heavily while the machine keeps the bar steady.",
+      "instructions": [
+        "Set the bar to about shoulder height and place a step or plate under the bar.",
+        "Step under the bar so it rests across your upper back, with the balls of your feet on the step.",
+        "Stand tall, twist the bar to unrack it and keep your knees almost straight.",
+        "Lower your heels as far as is comfortable to stretch your calves.",
+        "Rise onto your toes as high as you can, pause, then lower slowly."
+      ],
+      "tips": [
+        "Pause at the bottom and at the top.",
+        "Keep your knees nearly straight throughout.",
+        "Use a full range and a slow lowering."
+      ],
+      "mistakes": [
+        "Bouncing out of the bottom",
+        "Cutting the range short",
+        "Bending the knees to push the weight up"
+      ],
+      "substitutes": [
+        "leg_press_calf_raise",
+        "seated_calf_raise",
+        "standing_calf_raise",
+        "bodyweight_calf_raise",
+        "single_leg_calf_raise"
+      ]
+    },
+    {
+      "id": "single_leg_calf_raise",
+      "name": "Single-Leg Calf Raise",
+      "equipment": "bodyweight",
+      "category": "legs",
+      "mechanic": "isolation",
+      "level": "beginner",
+      "primary": [
+        "calves"
+      ],
+      "secondary": [],
+      "pattern": "calf_raise",
+      "animation": "calf_raise_bw",
+      "sets": 3,
+      "reps": "12-20 each",
+      "rest": 45,
+      "description": "A calf raise on one foot, done off the edge of a step. It builds calf strength and ankle stability.",
+      "instructions": [
+        "Stand on the edge of a step on one foot, with the ball of your foot on the step and your heel hanging off.",
+        "Hold a wall or rail lightly for balance and cross your other foot behind your ankle.",
+        "Rise as high as you can onto your toes.",
+        "Pause at the top, then lower your heel slowly until it drops below the step. Switch feet after your reps.",
+        "Breathe out as you rise. Keep your knee straight and your weight over the big toe."
+      ],
+      "tips": [
+        "Count two seconds up and three seconds down.",
+        "Pause at the bottom to feel the stretch.",
+        "Use the wall for balance only, not to pull yourself up."
+      ],
+      "mistakes": [
+        "Bouncing at the bottom",
+        "Rolling onto the outside of the foot",
+        "Cutting the range short"
+      ],
+      "substitutes": [
+        "bodyweight_calf_raise",
+        "leg_press_calf_raise",
+        "seated_calf_raise",
+        "smith_machine_calf_raise",
+        "standing_calf_raise"
+      ]
+    },
+    {
+      "id": "jumping_jack",
+      "name": "Jumping Jack",
+      "equipment": "bodyweight",
+      "category": "legs",
+      "mechanic": "compound",
+      "level": "beginner",
+      "primary": [
+        "calves"
+      ],
+      "secondary": [
+        "side_delts",
+        "glutes",
+        "abductors"
+      ],
+      "pattern": "conditioning",
+      "animation": "jumping_jack",
+      "sets": 3,
+      "reps": "30-45 sec",
+      "rest": 30,
+      "description": "A classic cardio move where you jump your feet wide while raising your arms overhead. It warms you up and gets your heart rate up.",
+      "instructions": [
+        "Stand tall with your feet together and your arms at your sides.",
+        "Keep your core lightly braced and your shoulders relaxed.",
+        "Jump your feet out wide as you swing your arms out and up overhead.",
+        "Jump your feet back together as your arms come back down to your sides.",
+        "Keep a steady pace for the set time. Breathe in a smooth rhythm and stay on the balls of your feet."
+      ],
+      "tips": [
+        "Land softly with your knees slightly bent.",
+        "Keep the pace steady so you can last the full time.",
+        "Step out one foot at a time for a low-impact version."
+      ],
+      "mistakes": [
+        "Landing on stiff, locked knees",
+        "Letting the arms stay low",
+        "Holding your breath"
+      ],
+      "substitutes": [
+        "plank_jack",
+        "butt_kicks",
+        "high_knees",
+        "burpee",
+        "inchworm"
       ]
     },
     {
@@ -4007,6 +6405,458 @@
         "reverse_lunge",
         "bodyweight_bulgarian_split_squat",
         "dumbbell_lunge"
+      ]
+    },
+    {
+      "id": "pendulum_squat",
+      "name": "Pendulum Squat",
+      "equipment": "machine",
+      "category": "legs",
+      "mechanic": "compound",
+      "level": "intermediate",
+      "primary": [
+        "quads"
+      ],
+      "secondary": [
+        "glutes"
+      ],
+      "pattern": "squat",
+      "animation": "hack_squat",
+      "sets": 3,
+      "reps": "8-12",
+      "rest": 120,
+      "description": "A squat machine where the padded back rest swings in an arc while your feet stay on a fixed platform. It loads the quads hard with less strain on your lower back.",
+      "instructions": [
+        "Step onto the platform and set your shoulders under the pads with your back flat against the pad.",
+        "Place your feet about shoulder-width apart and release the safety handles.",
+        "Bend your knees and sink down as the pad swings back in its arc, keeping your heels on the platform.",
+        "Go as deep as feels comfortable, then push through your whole foot to stand back up.",
+        "Breathe in on the way down and out as you push up."
+      ],
+      "tips": [
+        "Keep your back flat against the pad.",
+        "Push your knees out in line with your toes.",
+        "Do not lock your knees hard at the top."
+      ],
+      "mistakes": [
+        "Letting the heels lift",
+        "Letting the knees cave inward",
+        "Dropping into the bottom too fast"
+      ],
+      "substitutes": [
+        "hack_squat",
+        "belt_squat",
+        "leg_press",
+        "barbell_back_squat",
+        "goblet_squat"
+      ]
+    },
+    {
+      "id": "belt_squat",
+      "name": "Belt Squat",
+      "equipment": "machine",
+      "category": "legs",
+      "mechanic": "compound",
+      "level": "intermediate",
+      "primary": [
+        "quads",
+        "glutes"
+      ],
+      "secondary": [
+        "adductors"
+      ],
+      "pattern": "squat",
+      "animation": "belt_squat",
+      "sets": 3,
+      "reps": "8-12",
+      "rest": 120,
+      "description": "A squat where the weight hangs from a belt around your hips, so your spine does not carry the load. It builds the quads and glutes with less back stress.",
+      "instructions": [
+        "Fasten the belt snugly around your hips and attach it to the machine.",
+        "Stand on the platforms with your feet about shoulder-width apart and hold the handles lightly for balance.",
+        "Stand tall to lift the weight, with your chest up.",
+        "Bend your knees and hips and squat down as deep as you can with a flat back.",
+        "Push through your feet to stand up, breathing out as you rise."
+      ],
+      "tips": [
+        "Keep your chest up and your weight on your whole foot.",
+        "Use the handles for balance only.",
+        "Push your knees out over your toes."
+      ],
+      "mistakes": [
+        "Pulling up on the handles to stand",
+        "Letting the knees collapse inward",
+        "Rounding the lower back at the bottom"
+      ],
+      "substitutes": [
+        "leg_press",
+        "barbell_back_squat",
+        "goblet_squat",
+        "smith_machine_squat",
+        "bodyweight_squat"
+      ]
+    },
+    {
+      "id": "smith_machine_split_squat",
+      "name": "Smith Machine Split Squat",
+      "equipment": "smith",
+      "category": "legs",
+      "mechanic": "compound",
+      "level": "intermediate",
+      "primary": [
+        "quads",
+        "glutes"
+      ],
+      "secondary": [
+        "hamstrings"
+      ],
+      "pattern": "lunge",
+      "animation": "split_squat",
+      "sets": 3,
+      "reps": "8-12 each",
+      "rest": 90,
+      "description": "A split squat with the Smith bar on your upper back. The machine steadies the bar so you can focus on pushing hard through one leg at a time.",
+      "instructions": [
+        "Set the bar to shoulder height and step under it so it rests on your upper back.",
+        "Unrack the bar and step one foot forward and one foot back into a long stance, so your front foot sits slightly ahead of the bar line.",
+        "Stand tall with your torso upright and your core braced.",
+        "Bend both knees and lower straight down until your back knee almost touches the floor.",
+        "Push through your front heel to stand back up, finish your reps, then switch legs."
+      ],
+      "tips": [
+        "Keep your stance fixed and move only up and down.",
+        "Keep your front knee tracking over your toes.",
+        "Keep your weight on the front foot."
+      ],
+      "mistakes": [
+        "Taking too short a stance",
+        "Leaning the torso forward",
+        "Letting the front knee cave inward"
+      ],
+      "substitutes": [
+        "bulgarian_split_squat",
+        "dumbbell_lunge",
+        "bodyweight_bulgarian_split_squat",
+        "forward_lunge",
+        "reverse_lunge"
+      ]
+    },
+    {
+      "id": "forward_lunge",
+      "name": "Forward Lunge",
+      "equipment": "bodyweight",
+      "category": "legs",
+      "mechanic": "compound",
+      "level": "beginner",
+      "primary": [
+        "quads",
+        "glutes"
+      ],
+      "secondary": [
+        "hamstrings"
+      ],
+      "pattern": "lunge",
+      "animation": "lunge",
+      "sets": 3,
+      "reps": "10-12 each",
+      "rest": 60,
+      "description": "A lunge where you step forward and push back to standing. It trains the quads and glutes one leg at a time.",
+      "instructions": [
+        "Stand tall with your feet hip-width apart and your hands on your hips.",
+        "Brace your core and keep your chest up.",
+        "Take a big step forward and lower your hips until both knees bend to about 90 degrees.",
+        "Push through your front heel to return to standing.",
+        "Switch legs and breathe in on the way down."
+      ],
+      "tips": [
+        "Take a long enough step.",
+        "Keep your front knee over your ankle.",
+        "Keep your torso upright."
+      ],
+      "mistakes": [
+        "Taking too short a step",
+        "Letting the front knee cave inward",
+        "Leaning the torso forward"
+      ],
+      "substitutes": [
+        "reverse_lunge",
+        "step_up",
+        "walking_lunge",
+        "curtsy_lunge",
+        "bodyweight_bulgarian_split_squat"
+      ]
+    },
+    {
+      "id": "walking_lunge",
+      "name": "Walking Lunge",
+      "equipment": "bodyweight",
+      "category": "legs",
+      "mechanic": "compound",
+      "level": "beginner",
+      "primary": [
+        "quads",
+        "glutes"
+      ],
+      "secondary": [
+        "hamstrings",
+        "calves"
+      ],
+      "pattern": "lunge",
+      "animation": "lunge",
+      "sets": 3,
+      "reps": "10-12 each",
+      "rest": 75,
+      "description": "A lunge you repeat while stepping forward, with each rep bringing the back foot through to the next step. It trains the legs and balance while you travel.",
+      "instructions": [
+        "Stand tall with your feet together and your hands on your hips.",
+        "Step forward with one leg and lower until both knees bend to about 90 degrees.",
+        "Keep your torso upright and your core braced.",
+        "Push through your front heel and bring your back leg forward into the next step.",
+        "Continue alternating legs and breathe steadily."
+      ],
+      "tips": [
+        "Take steady, even steps.",
+        "Keep your front knee over your ankle.",
+        "Clear enough space to walk."
+      ],
+      "mistakes": [
+        "Taking steps that are too short",
+        "Letting the front knee cave inward",
+        "Leaning the torso forward"
+      ],
+      "substitutes": [
+        "step_up",
+        "forward_lunge",
+        "reverse_lunge",
+        "curtsy_lunge",
+        "bodyweight_bulgarian_split_squat"
+      ]
+    },
+    {
+      "id": "lateral_lunge",
+      "name": "Lateral Lunge",
+      "equipment": "bodyweight",
+      "category": "legs",
+      "mechanic": "compound",
+      "level": "beginner",
+      "primary": [
+        "quads",
+        "adductors"
+      ],
+      "secondary": [
+        "glutes"
+      ],
+      "pattern": "lunge",
+      "animation": "lateral_lunge",
+      "sets": 3,
+      "reps": "8-12 each",
+      "rest": 60,
+      "description": "A side lunge where you step wide and sit back into one hip while the other leg stays straight. It works the quads, glutes and inner thighs.",
+      "instructions": [
+        "Stand tall with your feet together and your hands in front of your chest.",
+        "Take a big step to the side.",
+        "Push your hips back and bend that knee, keeping the other leg straight and both feet flat.",
+        "Lower until your thigh is near parallel to the floor, keeping your chest up.",
+        "Push through your bent leg to return to the middle, then switch sides."
+      ],
+      "tips": [
+        "Keep your toes pointing forward.",
+        "Sit back into the hip.",
+        "Keep your bent-leg knee over your toes."
+      ],
+      "mistakes": [
+        "Rounding the back",
+        "Lifting the heel of the bent leg",
+        "Taking too small a step"
+      ],
+      "substitutes": [
+        "curtsy_lunge",
+        "forward_lunge",
+        "reverse_lunge",
+        "step_up",
+        "walking_lunge"
+      ]
+    },
+    {
+      "id": "sumo_squat",
+      "name": "Bodyweight Sumo Squat",
+      "equipment": "bodyweight",
+      "category": "legs",
+      "mechanic": "compound",
+      "level": "beginner",
+      "primary": [
+        "quads",
+        "adductors"
+      ],
+      "secondary": [
+        "glutes"
+      ],
+      "pattern": "squat",
+      "animation": "sumo_squat",
+      "sets": 3,
+      "reps": "15-20",
+      "rest": 60,
+      "description": "A squat with a very wide stance and your toes turned out. It works the quads and inner thighs while you squat straight down.",
+      "instructions": [
+        "Stand with your feet much wider than your shoulders and your toes turned out about 45 degrees.",
+        "Hold your hands together in front of your chest.",
+        "Brace your core and keep your chest up.",
+        "Bend your knees and lower your hips straight down, with your knees tracking over your toes.",
+        "Push through your whole foot to stand back up and squeeze your glutes at the top."
+      ],
+      "tips": [
+        "Push your knees out in line with your toes.",
+        "Keep your chest tall.",
+        "Go down as far as you can with control."
+      ],
+      "mistakes": [
+        "Letting the knees cave inward",
+        "Leaning the torso forward",
+        "Lifting the heels"
+      ],
+      "substitutes": [
+        "cossack_squat",
+        "wall_sit",
+        "bodyweight_squat",
+        "lateral_lunge",
+        "jump_squat"
+      ]
+    },
+    {
+      "id": "pistol_squat",
+      "name": "Pistol Squat",
+      "equipment": "bodyweight",
+      "category": "legs",
+      "mechanic": "compound",
+      "level": "advanced",
+      "primary": [
+        "quads"
+      ],
+      "secondary": [
+        "glutes",
+        "calves"
+      ],
+      "pattern": "squat",
+      "animation": "pistol_squat",
+      "sets": 3,
+      "reps": "3-8 each",
+      "rest": 90,
+      "description": "A squat on one leg, down to full depth, with the other leg held straight out in front. It builds leg strength, balance and hip and ankle mobility.",
+      "instructions": [
+        "Stand on one foot with your arms out in front for balance. Stand near a wall or pole if you need support.",
+        "Lift your other leg straight out in front of you, just off the floor.",
+        "Sit your hips back and bend your standing knee, lowering as far as you can while keeping your heel flat.",
+        "Pause at the bottom, then press through your whole foot to stand back up. Switch sides after your reps.",
+        "Breathe in on the way down and out as you stand. Keep your chest tall and the free leg straight."
+      ],
+      "tips": [
+        "Sit down onto a low step or box first, then lower the height over time.",
+        "Reach your arms forward as a counterweight.",
+        "Hold a pole or door frame for light help if you need it."
+      ],
+      "mistakes": [
+        "Heel lifting off the floor",
+        "Knee caving inward",
+        "Dropping fast into the bottom"
+      ],
+      "substitutes": [
+        "cossack_squat",
+        "jump_squat",
+        "sumo_squat",
+        "wall_sit",
+        "bodyweight_squat"
+      ]
+    },
+    {
+      "id": "burpee",
+      "name": "Burpee",
+      "equipment": "bodyweight",
+      "category": "legs",
+      "mechanic": "compound",
+      "level": "intermediate",
+      "primary": [
+        "quads"
+      ],
+      "secondary": [
+        "chest",
+        "glutes",
+        "abs",
+        "front_delts"
+      ],
+      "pattern": "conditioning",
+      "animation": "burpee",
+      "sets": 3,
+      "reps": "10-15",
+      "rest": 60,
+      "description": "A full-body move that goes from a squat to a plank and then a jump. It raises your heart rate fast and works your legs, chest and core.",
+      "instructions": [
+        "Stand with your feet shoulder-width apart.",
+        "Squat down and place your hands on the floor in front of you.",
+        "Jump or step your feet back into a high plank. Add a push-up here if you want.",
+        "Jump your feet back in toward your hands, then jump up and reach your arms overhead.",
+        "Land softly and go straight into the next rep. Breathe out on the jump and keep a steady rhythm."
+      ],
+      "tips": [
+        "Step your feet back instead of jumping to make it easier.",
+        "Keep your body straight in the plank.",
+        "Pace yourself so your form stays clean."
+      ],
+      "mistakes": [
+        "Sagging hips in the plank",
+        "Landing hard on stiff legs",
+        "Rushing with sloppy form"
+      ],
+      "substitutes": [
+        "high_knees",
+        "inchworm",
+        "jumping_jack",
+        "bear_crawl",
+        "plank_jack"
+      ]
+    },
+    {
+      "id": "high_knees",
+      "name": "High Knees",
+      "equipment": "bodyweight",
+      "category": "legs",
+      "mechanic": "compound",
+      "level": "beginner",
+      "primary": [
+        "quads"
+      ],
+      "secondary": [
+        "abs",
+        "calves"
+      ],
+      "pattern": "conditioning",
+      "animation": "high_knees",
+      "sets": 3,
+      "reps": "30 sec",
+      "rest": 30,
+      "description": "A running move on the spot where you drive your knees up to hip height. It is a quick cardio exercise that also warms up the legs and core.",
+      "instructions": [
+        "Stand tall with your feet hip-width apart and your arms bent at your sides.",
+        "Brace your core and keep your chest up.",
+        "Run on the spot, driving each knee up to about hip height while you pump your arms.",
+        "Stay on the balls of your feet and switch legs quickly.",
+        "Keep this pace for the set time. Breathe steadily and keep your torso upright."
+      ],
+      "tips": [
+        "Pump your arms in time with your legs.",
+        "Land softly and quietly.",
+        "Slow to a march if you need an easier version."
+      ],
+      "mistakes": [
+        "Leaning back as you lift",
+        "Landing hard on the heels",
+        "Knees staying too low"
+      ],
+      "substitutes": [
+        "burpee",
+        "butt_kicks",
+        "jumping_jack",
+        "step_up",
+        "walking_lunge"
       ]
     },
     {
@@ -4336,6 +7186,399 @@
         "crunch",
         "reverse_crunch",
         "cable_crunch"
+      ]
+    },
+    {
+      "id": "ab_crunch_machine",
+      "name": "Ab Crunch Machine",
+      "equipment": "machine",
+      "category": "core",
+      "mechanic": "isolation",
+      "level": "beginner",
+      "primary": [
+        "abs"
+      ],
+      "secondary": [
+        "obliques"
+      ],
+      "pattern": "spinal_flexion",
+      "animation": "seated_crunch_machine",
+      "sets": 3,
+      "reps": "12-15",
+      "rest": 60,
+      "description": "A seated machine move that curls your upper body toward your hips against resistance. It is a controlled way to train the abs.",
+      "instructions": [
+        "Adjust the seat so the pivot lines up with your waist and sit down with your back on the pad.",
+        "Hold the handles by your shoulders and keep your feet flat or hooked under the pads.",
+        "Brace your core and sit tall.",
+        "Curl your ribs toward your hips, squeezing your abs hard.",
+        "Return slowly until your abs are stretched, and exhale as you crunch."
+      ],
+      "tips": [
+        "Think about shortening the distance between ribs and hips.",
+        "Keep your arms relaxed and let your abs pull.",
+        "Go slowly in both directions."
+      ],
+      "mistakes": [
+        "Pulling with the arms",
+        "Using momentum to swing through the rep",
+        "Moving from the hips instead of curling the spine"
+      ],
+      "substitutes": [
+        "cable_crunch",
+        "crunch",
+        "sit_up",
+        "toe_touch_crunch",
+        "captains_chair_knee_raise"
+      ]
+    },
+    {
+      "id": "captains_chair_knee_raise",
+      "name": "Captain's Chair Knee Raise",
+      "equipment": "machine",
+      "category": "core",
+      "mechanic": "isolation",
+      "level": "beginner",
+      "primary": [
+        "abs"
+      ],
+      "secondary": [],
+      "pattern": "leg_raise",
+      "animation": "captains_chair",
+      "sets": 3,
+      "reps": "10-15",
+      "rest": 60,
+      "description": "A hanging-style move on a vertical knee raise station. You lift your knees to your chest while your back and forearms are supported.",
+      "instructions": [
+        "Step up onto the station and rest your forearms on the pads with your back flat against the back pad.",
+        "Grip the handles and let your legs hang straight down.",
+        "Brace your abs and press your lower back into the pad.",
+        "Raise your knees toward your chest, curling your pelvis up at the top.",
+        "Lower your legs slowly without swinging, and exhale as you lift."
+      ],
+      "tips": [
+        "Curl your hips up, do not just lift your thighs.",
+        "Keep your shoulders down and your back on the pad.",
+        "Pause briefly at the top."
+      ],
+      "mistakes": [
+        "Swinging the legs with momentum",
+        "Letting the lower back arch off the pad",
+        "Dropping the legs quickly"
+      ],
+      "substitutes": [
+        "flutter_kicks",
+        "lying_leg_raise",
+        "reverse_crunch",
+        "ab_crunch_machine",
+        "cable_crunch"
+      ]
+    },
+    {
+      "id": "bear_crawl",
+      "name": "Bear Crawl",
+      "equipment": "bodyweight",
+      "category": "core",
+      "mechanic": "compound",
+      "level": "intermediate",
+      "primary": [
+        "abs"
+      ],
+      "secondary": [
+        "front_delts",
+        "quads"
+      ],
+      "pattern": "conditioning",
+      "animation": "bear_crawl",
+      "sets": 3,
+      "reps": "20-30 sec",
+      "rest": 45,
+      "description": "A crawl on your hands and toes with your knees hovering just off the floor. It builds core strength, shoulder stability and coordination.",
+      "instructions": [
+        "Start on your hands and knees with your hands under your shoulders.",
+        "Tuck your toes and lift your knees about an inch off the floor.",
+        "Keep your back flat and your hips low, then move one hand and the opposite foot forward at the same time.",
+        "Move the other hand and foot to match, and keep crawling forward in small, controlled steps.",
+        "Crawl for the set time or distance. Breathe steadily and keep your knees hovering."
+      ],
+      "tips": [
+        "Take small steps and stay slow.",
+        "Keep your hips level, not high in the air.",
+        "Look at the floor just ahead of your hands."
+      ],
+      "mistakes": [
+        "Hips rising too high",
+        "Knees touching the floor",
+        "Rocking side to side"
+      ],
+      "substitutes": [
+        "inchworm",
+        "plank_jack",
+        "mountain_climber",
+        "burpee",
+        "butt_kicks"
+      ]
+    },
+    {
+      "id": "inchworm",
+      "name": "Inchworm",
+      "equipment": "bodyweight",
+      "category": "core",
+      "mechanic": "compound",
+      "level": "beginner",
+      "primary": [
+        "abs"
+      ],
+      "secondary": [
+        "hamstrings",
+        "front_delts",
+        "chest"
+      ],
+      "pattern": "conditioning",
+      "animation": "inchworm",
+      "sets": 3,
+      "reps": "6-10",
+      "rest": 45,
+      "description": "A move where you walk your hands out to a plank and then walk your feet back to your hands. It warms up the whole body and stretches the hamstrings while it works the core.",
+      "instructions": [
+        "Stand tall with your feet hip-width apart.",
+        "Hinge forward at the hips and place your hands on the floor. Bend your knees a little if you need to.",
+        "Walk your hands forward until you are in a high plank, with your body in a straight line.",
+        "Keep your legs as straight as you can and walk your feet up toward your hands, then stand up.",
+        "Breathe out as you walk out and in as you walk back. Move slowly and stay in control."
+      ],
+      "tips": [
+        "Squeeze your glutes in the plank position.",
+        "Take small steps with your feet.",
+        "Add a push-up at the plank to make it harder."
+      ],
+      "mistakes": [
+        "Letting the hips sag in the plank",
+        "Rushing through the steps",
+        "Rounding the back as you stand"
+      ],
+      "substitutes": [
+        "plank_jack",
+        "bear_crawl",
+        "burpee",
+        "mountain_climber",
+        "plank_shoulder_taps"
+      ]
+    },
+    {
+      "id": "v_up",
+      "name": "V-Up",
+      "equipment": "bodyweight",
+      "category": "core",
+      "mechanic": "isolation",
+      "level": "intermediate",
+      "primary": [
+        "abs"
+      ],
+      "secondary": [],
+      "pattern": "spinal_flexion",
+      "animation": "v_up",
+      "sets": 3,
+      "reps": "8-15",
+      "rest": 45,
+      "description": "A core move where you lift your straight legs and torso at the same time so your hands meet your feet. It works the abs through a full range.",
+      "instructions": [
+        "Lie flat on your back with your legs straight and your arms stretched overhead.",
+        "Brace your core and press your lower back into the floor.",
+        "Lift your legs and torso at the same time, reaching your hands toward your feet to form a V.",
+        "Touch your hands to your feet if you can, then lower slowly back to the floor.",
+        "Breathe out as you lift and in as you lower. Keep your legs as straight as you can."
+      ],
+      "tips": [
+        "Bend your knees a little to make it easier.",
+        "Reach long through your arms and legs.",
+        "Lower slowly to get the most from each rep."
+      ],
+      "mistakes": [
+        "Swinging the arms to build momentum",
+        "Dropping the legs and torso fast",
+        "Bending the knees too much"
+      ],
+      "substitutes": [
+        "crunch",
+        "sit_up",
+        "toe_touch_crunch",
+        "ab_crunch_machine",
+        "cable_crunch"
+      ]
+    },
+    {
+      "id": "toe_touch_crunch",
+      "name": "Toe-Touch Crunch",
+      "equipment": "bodyweight",
+      "category": "core",
+      "mechanic": "isolation",
+      "level": "beginner",
+      "primary": [
+        "abs"
+      ],
+      "secondary": [],
+      "pattern": "spinal_flexion",
+      "animation": "toe_touch",
+      "sets": 3,
+      "reps": "12-20",
+      "rest": 45,
+      "description": "A crunch with your legs pointing straight up, as you reach your hands toward your toes. It works the upper abs with a short, focused movement.",
+      "instructions": [
+        "Lie on your back with your legs straight up toward the ceiling. Cross your ankles or keep them together.",
+        "Reach your arms up toward your toes.",
+        "Brace your core and lift your shoulder blades off the floor, reaching your hands toward your toes.",
+        "Squeeze your abs at the top, then lower your shoulders back to the floor slowly.",
+        "Breathe out as you crunch and in as you lower. Keep your legs still."
+      ],
+      "tips": [
+        "Lift with your abs, not by pulling on your neck.",
+        "Keep your legs as still as you can.",
+        "Bend your knees a little if your hamstrings are tight."
+      ],
+      "mistakes": [
+        "Swinging the legs",
+        "Jerking up with momentum",
+        "Dropping back down fast"
+      ],
+      "substitutes": [
+        "crunch",
+        "sit_up",
+        "v_up",
+        "ab_crunch_machine",
+        "cable_crunch"
+      ]
+    },
+    {
+      "id": "plank_shoulder_taps",
+      "name": "Plank Shoulder Taps",
+      "equipment": "bodyweight",
+      "category": "core",
+      "mechanic": "isolation",
+      "level": "beginner",
+      "primary": [
+        "abs"
+      ],
+      "secondary": [
+        "obliques",
+        "front_delts"
+      ],
+      "pattern": "anti_rotation",
+      "animation": "shoulder_taps",
+      "sets": 3,
+      "reps": "10-20 each side",
+      "rest": 45,
+      "description": "A high plank where you lift one hand to tap the opposite shoulder. It builds core stability and teaches your hips to stay still.",
+      "instructions": [
+        "Start in a high plank with your hands under your shoulders and your feet wider than hip-width apart.",
+        "Squeeze your glutes and brace your abs so your body is in a straight line.",
+        "Lift one hand and tap it to the opposite shoulder, without letting your hips rock.",
+        "Place your hand back on the floor and repeat with the other hand.",
+        "Keep a slow, steady pace and breathe evenly. Switch hands each rep."
+      ],
+      "tips": [
+        "Keep your feet wider to stay steady.",
+        "Imagine a glass of water on your lower back.",
+        "Slow down if your hips start to sway."
+      ],
+      "mistakes": [
+        "Rocking the hips side to side",
+        "Sagging in the lower back",
+        "Rushing the taps"
+      ],
+      "substitutes": [
+        "mountain_climber",
+        "crunch",
+        "dead_bug",
+        "flutter_kicks",
+        "inchworm"
+      ]
+    },
+    {
+      "id": "plank_jack",
+      "name": "Plank Jack",
+      "equipment": "bodyweight",
+      "category": "core",
+      "mechanic": "compound",
+      "level": "beginner",
+      "primary": [
+        "abs"
+      ],
+      "secondary": [
+        "abductors",
+        "front_delts"
+      ],
+      "pattern": "conditioning",
+      "animation": "plank",
+      "sets": 3,
+      "reps": "20-30 sec",
+      "rest": 45,
+      "description": "A high plank where you jump your feet wide and back together, like a jumping jack. It mixes core work with cardio.",
+      "instructions": [
+        "Start in a high plank with your hands under your shoulders and your feet together.",
+        "Squeeze your glutes and brace your abs so your body is in a straight line.",
+        "Jump your feet out wide, keeping your hips level.",
+        "Jump your feet back together right away and repeat at a steady pace.",
+        "Go for the set time. Breathe evenly and land softly on the balls of your feet."
+      ],
+      "tips": [
+        "Step your feet out and in one at a time for a lower-impact version.",
+        "Keep your shoulders over your hands.",
+        "Land quietly."
+      ],
+      "mistakes": [
+        "Hips piking up",
+        "Letting the lower back sag",
+        "Bouncing the hips up and down"
+      ],
+      "substitutes": [
+        "inchworm",
+        "bear_crawl",
+        "jumping_jack",
+        "mountain_climber",
+        "plank_shoulder_taps"
+      ]
+    },
+    {
+      "id": "scissor_kicks",
+      "name": "Scissor Kicks",
+      "equipment": "bodyweight",
+      "category": "core",
+      "mechanic": "isolation",
+      "level": "beginner",
+      "primary": [
+        "abs"
+      ],
+      "secondary": [],
+      "pattern": "leg_raise",
+      "animation": "flutter_kicks",
+      "sets": 3,
+      "reps": "20-30 sec",
+      "rest": 45,
+      "description": "A lying move where your legs stay straight and low and cross over each other. It works the lower abs and hip flexors.",
+      "instructions": [
+        "Lie flat on your back with your legs straight and your hands under your hips or by your sides.",
+        "Brace your core and press your lower back into the floor.",
+        "Lift both legs a few inches off the floor.",
+        "Cross one leg over the other, then switch and cross the other leg over, in a steady scissor motion.",
+        "Keep going for the set time. Breathe steadily and keep your lower back flat."
+      ],
+      "tips": [
+        "Raise your legs higher to make it easier.",
+        "Keep your movements small and controlled.",
+        "Tuck your hands under your hips for support."
+      ],
+      "mistakes": [
+        "Lower back arching off the floor",
+        "Letting the legs drop too low",
+        "Holding your breath"
+      ],
+      "substitutes": [
+        "flutter_kicks",
+        "lying_leg_raise",
+        "reverse_crunch",
+        "hanging_leg_raise",
+        "captains_chair_knee_raise"
       ]
     }
   ]

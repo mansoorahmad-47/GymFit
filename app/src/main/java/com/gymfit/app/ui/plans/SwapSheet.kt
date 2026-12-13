@@ -51,9 +51,12 @@ private val FREE_OPTIONS: List<Pair<String, Set<Equipment>?>> = listOf(
     "Nothing (bodyweight)" to setOf(Equipment.BODYWEIGHT, Equipment.AB_WHEEL),
 )
 
-/** "What's free right now?" swap: alternatives filtered by the equipment that is available. */
+/**
+ * "What's free right now?" swap: alternatives filtered by the equipment that is available.
+ * Exercises already on the day ([inDay], exercise ids) are never offered, so a day can't end up with one twice.
+ */
 @Composable
-fun SwapSheet(planId: String, dayId: String, entry: PlanExercise, nav: AppNavigator, onDismiss: () -> Unit) {
+fun SwapSheet(planId: String, dayId: String, entry: PlanExercise, inDay: Set<String>, nav: AppNavigator, onDismiss: () -> Unit) {
     val container = LocalAppContainer.current
     val c = GymFit.colors
     val original = container.catalog.get(entry.exerciseId)
@@ -64,7 +67,7 @@ fun SwapSheet(planId: String, dayId: String, entry: PlanExercise, nav: AppNaviga
     val all = remember(original.id) { container.catalog.substitutes(original, limit = 40) }
     var choice by remember { mutableIntStateOf(0) }
     val allowed = FREE_OPTIONS[choice].second
-    val subs = all.filter { allowed == null || it.exercise.equipment in allowed }.take(8)
+    val subs = all.filter { (allowed == null || it.exercise.equipment in allowed) && it.exercise.id !in inDay }.take(8)
 
     GfSheet(onDismiss) {
         Column(Modifier.padding(horizontal = 20.dp)) {
@@ -92,7 +95,8 @@ fun SwapSheet(planId: String, dayId: String, entry: PlanExercise, nav: AppNaviga
                     SecondaryButton("Swap", height = 40.dp, onClick = {
                         container.appScope.launch {
                             container.plans.updateDay(planId, dayId) { d ->
-                                d.copy(exercises = d.exercises.map { if (it.id == entry.id) it.copy(exerciseId = sub.exercise.id) else it })
+                                if (d.exercises.any { it.exerciseId == sub.exercise.id }) d
+                                else d.copy(exercises = d.exercises.map { if (it.id == entry.id) it.copy(exerciseId = sub.exercise.id) else it })
                             }
                         }
                         onDismiss()

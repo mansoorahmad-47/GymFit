@@ -280,7 +280,7 @@ fun PlanEditorScreen(nav: AppNavigator, planId: String, initialDayId: String?) {
         )
     }
     swapEntry?.let { entry ->
-        if (day != null) SwapSheet(p.id, day.id, entry, nav, onDismiss = { swapEntry = null })
+        if (day != null) SwapSheet(p.id, day.id, entry, day.exercises.map { it.exerciseId }.toSet(), nav, onDismiss = { swapEntry = null })
     }
 
     // ---- dialogs
@@ -518,18 +518,18 @@ private fun ExercisePager(v: DayView, h: RowHandlers, modifier: Modifier, maxCli
 @Composable
 private fun ExerciseCard(entry: PlanExercise, ex: Exercise, index: Int, total: Int, done: Boolean, h: RowHandlers, maxClip: Int) {
     val c = GymFit.colors
-    val clips = LocalAppContainer.current.clips
+    // Every card has the same layout and reserves the same lines, so all cards are the same height.
     GfCard(Modifier.fillMaxWidth(), padding = PaddingValues(8.dp), selected = done) {
+        // Swiping on the media switches between the video and the animation; swiping anywhere
+        // else on the card moves to the next exercise.
         ExerciseMedia(
             ex,
             Modifier.fillMaxWidth().then(if (maxClip > 0) Modifier.heightIn(max = maxClip.dp) else Modifier).aspectRatio(16f / 9f),
+            indicatorAlignment = Alignment.BottomEnd,
         ) {
             Badge(if (done) "Exercise ${index + 1} of $total · Done" else "Exercise ${index + 1} of $total", Modifier.align(Alignment.TopStart).padding(10.dp),
                 color = if (done) c.accentText else c.ink)
-            Badge(
-                if (clips.clipFor(ex) != null) ex.equipment.label else "Animated guide",
-                Modifier.align(Alignment.TopEnd).padding(10.dp), color = c.inkMuted,
-            )
+            Badge(ex.equipment.label, Modifier.align(Alignment.TopEnd).padding(10.dp), color = c.inkMuted)
             Row(
                 Modifier
                     .align(Alignment.BottomStart)
@@ -547,13 +547,19 @@ private fun ExerciseCard(entry: PlanExercise, ex: Exercise, index: Int, total: I
             }
         }
         Row(Modifier.padding(start = 10.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(ex.name, style = GymFitType.title, color = c.ink, modifier = Modifier.weight(1f))
+            Text(ex.name, style = GymFitType.title, color = c.ink, modifier = Modifier.weight(1f), minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis)
             IconAction(Icons.Filled.SwapHoriz, "Swap ${ex.name}", onClick = { h.swap(entry) })
             IconAction(Icons.Filled.MoreHoriz, "More options for ${ex.name}", onClick = { h.more(entry) }, tint = c.inkMuted)
         }
         MuscleLine(ex, Modifier.padding(horizontal = 10.dp))
         StatRow(entry.sets, entry.reps, entry.restSec, Modifier.padding(start = 10.dp, end = 10.dp, top = 10.dp), onClick = { h.edit(entry) })
-        if (entry.note.isNotBlank()) Text(entry.note, style = GymFitType.meta, color = c.inkMuted, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
+        // Your note for this exercise, or else its first tip; always two lines tall.
+        Text(
+            entry.note.ifBlank { ex.tips.firstOrNull()?.let { "Tip: $it" }.orEmpty() },
+            style = GymFitType.meta, color = if (entry.note.isNotBlank()) c.ink else c.inkMuted,
+            minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(start = 10.dp, end = 10.dp, top = 8.dp),
+        )
         if (done) {
             SecondaryButton("Done · tap to undo", onClick = { h.toggle(entry) }, icon = Icons.Filled.CheckCircle, textColor = c.accentText,
                 height = 48.dp, radius = 14.dp, modifier = Modifier.fillMaxWidth().padding(start = 2.dp, end = 2.dp, top = 10.dp, bottom = 2.dp))

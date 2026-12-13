@@ -18,6 +18,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -28,10 +31,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.net.toUri
@@ -61,9 +69,22 @@ class ClipRepository(private val context: Context) {
     fun uriFor(resId: Int): Uri = "android.resource://${context.packageName}/$resId".toUri()
 }
 
+/** What the media area is showing. */
+enum class MediaKind(val label: String) { VIDEO("Video"), ANIMATION("Animation") }
+
 /**
- * The exercise's clip, or the animated guide when there is no clip yet.
- * [overlay] draws badges and buttons on top.
+ * Swipes that start on the media stay there: they move between the video and the animation,
+ * and never reach a pager around it (such as the plan's exercise cards).
+ */
+private val KeepSwipeInside = object : NestedScrollConnection {
+    override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource) = Offset(available.x, 0f)
+    override suspend fun onPostFling(consumed: Velocity, available: Velocity) = Velocity(available.x, 0f)
+}
+
+/**
+ * The exercise's realistic video first and the app's animated guide next: swipe sideways on the
+ * media to switch. Exercises without a video show the animation only. [overlay] draws badges and
+ * buttons on top and is told which of the two is showing.
  */
 @Composable
 fun ExerciseMedia(
@@ -72,25 +93,55 @@ fun ExerciseMedia(
     playing: Boolean = true,
     speed: Float = 1f,
     showFallbackLabel: Boolean = false,
-    overlay: @Composable BoxScope.() -> Unit = {},
+    /** Where the "● ○ Video" page indicator sits, clear of the caller's own buttons. */
+    indicatorAlignment: Alignment = Alignment.BottomCenter,
+    overlay: @Composable BoxScope.(MediaKind) -> Unit = {},
 ) {
     val container = LocalAppContainer.current
     val clip = remember(exercise.id) { container.clips.clipFor(exercise) }
     Box(modifier.clip(RoundedCornerShape(14.dp)).background(GymFit.colors.surfaceRaised)) {
-        if (clip != null) {
-            ClipPlayer(container.clips.uriFor(clip), playing, speed, exercise.name, Modifier.fillMaxSize())
-        } else {
+        if (clip == null) {
             ExerciseAnimation(exercise, Modifier.fillMaxSize().padding(8.dp), playing = playing, speed = speed, showMuscles = true)
             if (showFallbackLabel) {
                 Text(
-                    "No clip yet · showing animated guide",
+                    "No video yet · showing animated guide",
                     Modifier.align(Alignment.BottomStart).padding(10.dp).clip(RoundedCornerShape(999.dp)).background(GymFit.colors.bg).padding(horizontal = 10.dp, vertical = 6.dp),
                     style = GymFitType.caption,
                     color = GymFit.colors.inkMuted,
                 )
             }
+            overlay(MediaKind.ANIMATION)
+            return@Box
         }
-        overlay()
+        val kinds = MediaKind.entries
+        val pager = rememberPagerState(pageCount = { kinds.size })
+        HorizontalPager(pager, Modifier.fillMaxSize().nestedScroll(KeepSwipeInside), beyondViewportPageCount = 1) { page ->
+            when (kinds[page]) {
+                MediaKind.VIDEO -> ClipPlayer(container.clips.uriFor(clip), playing && pager.currentPage == page, speed, exercise.name, Modifier.fillMaxSize())
+                MediaKind.ANIMATION -> ExerciseAnimation(
+                    exercise, Modifier.fillMaxSize().padding(8.dp),
+                    playing = playing && pager.currentPage == page, speed = speed, showMuscles = true,
+                )
+            }
+        }
+        MediaDots(kinds[pager.currentPage], pager.currentPage, kinds.size, Modifier.align(indicatorAlignment).padding(10.dp))
+        overlay(kinds[pager.currentPage])
+    }
+}
+
+/** "● ○ Video": which page of the media is showing; tells people they can swipe. */
+@Composable
+private fun MediaDots(kind: MediaKind, current: Int, count: Int, modifier: Modifier) {
+    val c = GymFit.colors
+    Row(
+        modifier.clip(RoundedCornerShape(999.dp)).background(c.bg.copy(alpha = 0.85f)).padding(horizontal = 8.dp, vertical = 5.dp)
+            .semantics { contentDescription = "Showing ${kind.label.lowercase()}, ${current + 1} of $count. Swipe the media to switch." },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        repeat(count) { i ->
+            Box(Modifier.padding(end = 4.dp).size(6.dp).clip(CircleShape).background(if (i == current) c.accent else c.inkSubtle))
+        }
+        Text(kind.label, style = GymFitType.caption, color = c.ink, modifier = Modifier.padding(start = 2.dp))
     }
 }
 

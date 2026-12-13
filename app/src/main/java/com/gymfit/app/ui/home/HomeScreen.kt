@@ -9,12 +9,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -123,11 +125,12 @@ fun HomeScreen(nav: AppNavigator) {
             val lastOpened = state.lastOpenedDays[plan.id] ?: plan.days.firstOrNull()?.id
             val rows = plan.days.withIndex().chunked(2)
             items(rows.size) { r ->
-                Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                // Both tiles in a row take the height of the taller one, and every tile reserves the same lines.
+                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).padding(start = 16.dp, end = 16.dp, top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     rows[r].forEach { (i, day) ->
                         val doneToday = day.exercises.isNotEmpty() &&
                             log.dayLog(today, plan.id, day.id)?.done?.containsAll(day.exercises.map { it.id }) == true
-                        DayTile(day, i, last = day.id == lastOpened, doneToday = doneToday, Modifier.weight(1f)) { nav.plan(plan.id, day.id) }
+                        DayTile(day, i, last = day.id == lastOpened, doneToday = doneToday, Modifier.weight(1f).fillMaxHeight()) { nav.plan(plan.id, day.id) }
                     }
                     if (rows[r].size == 1) Spacer(Modifier.weight(1f))
                 }
@@ -148,6 +151,7 @@ fun HomeScreen(nav: AppNavigator) {
 
         item { Overline("Explore", Modifier.padding(start = 24.dp, top = 24.dp, bottom = 10.dp)) }
         item {
+            // Every card reserves the same number of lines, so all three are the same height.
             LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 item { ExploreCard(Icons.Outlined.Accessibility, c.musclePrimary, "Muscle map", "Tap a muscle, see what trains it") { nav.tab(LibraryRoute) } }
                 item { ExploreCard(Icons.Outlined.AutoAwesome, c.accentText, "AI coach", "Let ChatGPT, Claude or Gemini build a plan") { nav.tab(CoachRoute) } }
@@ -176,7 +180,6 @@ private fun DayTile(day: PlanDay, index: Int, last: Boolean, doneToday: Boolean,
     val shape = RoundedCornerShape(16.dp)
     Column(
         modifier
-            .heightIn(min = 120.dp)
             .clip(shape)
             .background(c.surface)
             .border(if (last) 2.dp else 1.dp, if (last) c.accent else c.hairline, shape)
@@ -193,12 +196,12 @@ private fun DayTile(day: PlanDay, index: Int, last: Boolean, doneToday: Boolean,
             color = if (doneToday || last) c.accentText else c.inkSubtle,
         )
         Text(day.name, style = GymFitType.title.copy(fontSize = GymFitType.titleSm.fontSize * 1.1f), color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(focusSummary(day.focus), style = GymFitType.caption, color = c.inkMuted, maxLines = 2)
-        Spacer(Modifier.weight(1f, fill = false))
+        Text(focusSummary(day.focus), style = GymFitType.caption, color = c.inkMuted, minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Spacer(Modifier.weight(1f))
         Text(
             if (day.exercises.isEmpty()) "No exercises yet" else "${day.exercises.size} exercises",
             style = GymFitType.caption, color = if (day.exercises.isEmpty()) c.accentText else c.ink,
-            modifier = Modifier.padding(top = 4.dp),
+            modifier = Modifier.padding(top = 4.dp), maxLines = 1,
         )
     }
 }
@@ -206,10 +209,10 @@ private fun DayTile(day: PlanDay, index: Int, last: Boolean, doneToday: Boolean,
 @Composable
 private fun ExploreCard(icon: ImageVector, tint: Color, title: String, note: String, onClick: () -> Unit) {
     val c = GymFit.colors
-    GfCard(Modifier.width(156.dp).heightIn(min = 116.dp), onClick = onClick, padding = PaddingValues(14.dp), radius = 16.dp) {
+    GfCard(Modifier.width(156.dp), onClick = onClick, padding = PaddingValues(14.dp), radius = 16.dp) {
         Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(24.dp))
-        Text(title, style = GymFitType.bodyStrong, color = c.ink, modifier = Modifier.padding(top = 6.dp))
-        Text(note, style = GymFitType.caption, color = c.inkMuted, modifier = Modifier.padding(top = 4.dp))
+        Text(title, style = GymFitType.bodyStrong, color = c.ink, modifier = Modifier.padding(top = 6.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(note, style = GymFitType.caption, color = c.inkMuted, modifier = Modifier.padding(top = 4.dp), minLines = 3, maxLines = 3, overflow = TextOverflow.Ellipsis)
     }
 }
 

@@ -98,6 +98,7 @@ fun ExerciseDetailScreen(nav: AppNavigator, exerciseId: String) {
                     exercise,
                     Modifier.padding(horizontal = 16.dp).fillMaxWidth().heightIn(max = 420.dp).aspectRatio(4f / 3f),
                     playing = playing, speed = if (slow) 0.5f else 1f, showFallbackLabel = true,
+                    indicatorAlignment = Alignment.BottomStart,
                 ) {
                     if (steps.size > 1) Badge("Step ${step + 1} of ${steps.size}", Modifier.align(Alignment.TopStart).padding(10.dp))
                     MediaPill(
@@ -281,7 +282,8 @@ private fun AddToPlanSheet(exercise: Exercise, onDismiss: () -> Unit, onCreatePl
     val plans = state.plans
     var planId by remember(state.activePlanId, plans.size) { mutableStateOf(state.activePlanId ?: plans.firstOrNull()?.id) }
     val plan = plans.firstOrNull { it.id == planId }
-    var dayId by remember(planId) { mutableStateOf(plan?.days?.firstOrNull { d -> d.exercises.none { it.exerciseId == exercise.id } }?.id ?: plan?.days?.firstOrNull()?.id) }
+    // Days that already have this exercise can't be picked: a day never lists an exercise twice.
+    var dayId by remember(planId) { mutableStateOf(plan?.days?.firstOrNull { d -> d.exercises.none { it.exerciseId == exercise.id } }?.id) }
 
     GfSheet(onDismiss) {
         Column(Modifier.padding(horizontal = 20.dp)) {
@@ -301,13 +303,13 @@ private fun AddToPlanSheet(exercise: Exercise, onDismiss: () -> Unit, onCreatePl
         plan?.days?.forEach { d ->
             val already = d.exercises.any { it.exerciseId == exercise.id }
             Row(
-                Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(role = Role.RadioButton) { dayId = d.id }.padding(horizontal = 20.dp),
+                Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(enabled = !already, role = Role.RadioButton) { dayId = d.id }.padding(horizontal = 20.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 RadioDot(d.id == dayId)
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(d.name, style = GymFitType.bodyStrong, color = c.ink)
+                    Text(d.name, style = GymFitType.bodyStrong, color = if (already) c.inkSubtle else c.ink)
                     Text(
                         if (already) "Already on this day" else "${d.exercises.size} exercises",
                         style = GymFitType.caption, color = if (already) c.accentText else c.inkMuted,
@@ -315,15 +317,21 @@ private fun AddToPlanSheet(exercise: Exercise, onDismiss: () -> Unit, onCreatePl
                 }
             }
         }
+        val chosen = plan?.days?.firstOrNull { it.id == dayId }
         PrimaryButton(
-            "Add to " + (plan?.days?.firstOrNull { it.id == dayId }?.name ?: "day"),
-            enabled = plan != null && dayId != null,
+            when {
+                chosen != null -> "Add to ${chosen.name}"
+                plan != null && plan.days.all { d -> d.exercises.any { it.exerciseId == exercise.id } } -> "Already on every day"
+                else -> "Pick a day"
+            },
+            enabled = chosen != null && chosen.exercises.none { it.exerciseId == exercise.id },
             onClick = {
                 val p = plan ?: return@PrimaryButton
                 val d = p.days.firstOrNull { it.id == dayId } ?: return@PrimaryButton
                 container.appScope.launch {
                     container.plans.updateDay(p.id, d.id) { day ->
-                        day.copy(exercises = day.exercises + PlanExercise(exerciseId = exercise.id, sets = exercise.sets, reps = exercise.reps, restSec = exercise.restSec))
+                        if (day.exercises.any { it.exerciseId == exercise.id }) day
+                        else day.copy(exercises = day.exercises + PlanExercise(exerciseId = exercise.id, sets = exercise.sets, reps = exercise.reps, restSec = exercise.restSec))
                     }
                 }
                 onAdded("Added to ${d.name} · ${p.name}")

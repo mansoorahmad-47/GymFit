@@ -118,11 +118,16 @@ fun ExercisePickerScreen(nav: AppNavigator, planId: String, dayId: String, repla
     }
     val searchResults = remember(query) { if (query.isBlank()) emptyList() else container.catalog.search(query = query) }
     val inDay = day?.exercises?.map { it.exerciseId }?.toSet().orEmpty()
+    // When replacing, exercises already on the day are left out, so the day can't end up with one twice.
+    fun offered(ex: Exercise) = replacing == null || ex.id !in inDay
 
     fun toggle(ex: Exercise) {
         container.appScope.launch {
             container.plans.updateDay(planId, dayId) { d ->
-                if (replacing != null) d.copy(exercises = d.exercises.map { if (it.id == replacing.id) it.copy(exerciseId = ex.id) else it })
+                if (replacing != null) {
+                    if (d.exercises.any { it.exerciseId == ex.id }) d
+                    else d.copy(exercises = d.exercises.map { if (it.id == replacing.id) it.copy(exerciseId = ex.id) else it })
+                }
                 else if (ex.id in d.exercises.map { it.exerciseId }) d.copy(exercises = d.exercises.filterNot { it.exerciseId == ex.id })
                 else d.copy(exercises = d.exercises + PlanExercise(exerciseId = ex.id, sets = ex.sets, reps = ex.reps, restSec = ex.restSec))
             }
@@ -149,8 +154,9 @@ fun ExercisePickerScreen(nav: AppNavigator, planId: String, dayId: String, repla
 
         LazyColumn(Modifier.weight(1f).then(if (replacing != null) Modifier.navigationBarsPadding() else Modifier), contentPadding = PaddingValues(bottom = 16.dp)) {
             if (query.isNotBlank()) {
-                item { Overline("${searchResults.size} results", Modifier.padding(start = 24.dp, top = 16.dp, bottom = 4.dp)) }
-                items(searchResults, key = { "s-" + it.id }) { ex -> PickerRow(ex, ex.id in inDay, replacing != null, nav) { toggle(ex) } }
+                val found = searchResults.filter(::offered)
+                item { Overline("${found.size} results", Modifier.padding(start = 24.dp, top = 16.dp, bottom = 4.dp)) }
+                items(found, key = { "s-" + it.id }) { ex -> PickerRow(ex, ex.id in inDay, replacing != null, nav) { toggle(ex) } }
                 return@LazyColumn
             }
             item {
@@ -183,7 +189,7 @@ fun ExercisePickerScreen(nav: AppNavigator, planId: String, dayId: String, repla
                 }
             }
             EQUIPMENT_GROUPS.forEach { (title, kinds) ->
-                val group = inTab.filter { it.equipment in kinds }
+                val group = inTab.filter { it.equipment in kinds && offered(it) }
                 if (group.isNotEmpty()) {
                     item(key = "g-$title") { Overline(title, Modifier.padding(start = 24.dp, top = 18.dp, bottom = 4.dp)) }
                     items(group, key = { "e-" + it.id }) { ex -> PickerRow(ex, ex.id in inDay, replacing != null, nav) { toggle(ex) } }

@@ -235,7 +235,8 @@ class GithubUpdater(
         scope.launch {
             val s = settings.current()
             if (!s.autoUpdateCheck) return@launch
-            if (System.currentTimeMillis() - s.lastUpdateCheck < TimeUnit.HOURS.toMillis(6)) return@launch
+            // Each time the app is opened (at most every 15 minutes), so the update popup appears soon after a release.
+            if (System.currentTimeMillis() - s.lastUpdateCheck < TimeUnit.MINUTES.toMillis(15)) return@launch
             val st = check(userInitiated = false)
             if (st is UpdateStatus.Available && s.autoDownloadUpdates && canInstall && s.skippedVersion != st.release.version) {
                 // Downloads now; installs later when the app is in the background (or when the user taps Install).

@@ -367,7 +367,7 @@ fun MuscleLine(exercise: Exercise, modifier: Modifier = Modifier, style: TextSty
     val c = GymFit.colors
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         MuscleDot(true)
-        Text(exercise.primary.joinToString { it.label }, style = style, color = c.ink)
+        Text(exercise.primary.joinToString { it.label }, style = style, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (exercise.secondary.isNotEmpty()) {
             Text("· " + exercise.secondary.joinToString(" · ") { it.label }, style = style, color = c.inkMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }

@@ -36,6 +36,11 @@ private val Context.plansStore: DataStore<PlansState> by dataStore(
     corruptionHandler = ReplaceFileCorruptionHandler { PlansState() },
 )
 
+/** A day never lists the same exercise twice: later repeats are dropped (the screens prevent them too). */
+internal fun Plan.withoutRepeats(): Plan =
+    if (days.none { d -> d.exercises.size != d.exercises.distinctBy { it.exerciseId }.size }) this
+    else copy(days = days.map { d -> d.copy(exercises = d.exercises.distinctBy { it.exerciseId }) })
+
 /** Stores the user's workout plans (as JSON, via DataStore) and which one is active. */
 class PlanRepository(context: Context, private val catalog: ExerciseCatalog) {
 
@@ -51,7 +56,7 @@ class PlanRepository(context: Context, private val catalog: ExerciseCatalog) {
 
     suspend fun save(plan: Plan, makeActive: Boolean = false) {
         store.updateData { s ->
-            val updated = plan.copy(updatedAt = System.currentTimeMillis())
+            val updated = plan.withoutRepeats().copy(updatedAt = System.currentTimeMillis())
             val list = if (s.plans.any { it.id == plan.id }) s.plans.map { if (it.id == plan.id) updated else it } else s.plans + updated
             s.copy(plans = list, activePlanId = if (makeActive || s.activePlanId == null) plan.id else s.activePlanId)
         }
@@ -59,7 +64,7 @@ class PlanRepository(context: Context, private val catalog: ExerciseCatalog) {
 
     suspend fun update(planId: String, transform: (Plan) -> Plan) {
         store.updateData { s ->
-            s.copy(plans = s.plans.map { if (it.id == planId) transform(it).copy(updatedAt = System.currentTimeMillis()) else it })
+            s.copy(plans = s.plans.map { if (it.id == planId) transform(it).withoutRepeats().copy(updatedAt = System.currentTimeMillis()) else it })
         }
     }
 

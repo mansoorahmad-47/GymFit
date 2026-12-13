@@ -89,6 +89,7 @@ import com.gymfit.app.ui.plans.ExercisePickerScreen
 import com.gymfit.app.ui.plans.PlanEditorScreen
 import com.gymfit.app.ui.plans.PlansScreen
 import com.gymfit.app.ui.settings.SettingsScreen
+import com.gymfit.app.ui.update.UpdatePrompt
 import com.gymfit.app.ui.update.UpdateScreen
 import kotlinx.coroutines.flow.MutableStateFlow
 
@@ -200,6 +201,8 @@ fun GymFitApp(openUpdateRequest: MutableStateFlow<Boolean>) {
             composable<MuscleRoute> { MuscleScreen(navigator, it.toRoute<MuscleRoute>().muscleId) }
         }
     }
+    // The update screen already shows the same thing.
+    UpdatePrompt(hidden = destination?.hasRoute(UpdateRoute::class) == true)
 }
 
 @Composable
