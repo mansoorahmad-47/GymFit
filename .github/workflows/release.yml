@@ -28,16 +28,27 @@ jobs:
       - name: Read version from tag
         run: echo "VERSION_NAME=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
 
-      - name: Restore signing key
+      - name: Restore and check signing key
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
           if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
-            echo "::error::Add the repository secrets KEYSTORE_BASE64 and KEYSTORE_PASSWORD. See README > Before your first public release."
+            echo "::error title=Signing secrets missing::Add the repository secrets KEYSTORE_BASE64 and KEYSTORE_PASSWORD (Settings > Secrets and variables > Actions)."
             exit 1
           fi
-          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
+          # Tolerate spaces and line breaks picked up while copy-pasting the secrets.
+          if ! printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > "$RUNNER_TEMP/release.jks" 2> /dev/null; then
+            echo "::error title=KEYSTORE_BASE64 is not valid::Paste the whole content of KEYSTORE_BASE64.txt into the secret again."
+            exit 1
+          fi
+          export KS_PASS="$(printf '%s' "$KEYSTORE_PASSWORD" | tr -d '\r\n' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')"
+          # Check the password now instead of failing after a 5-minute build.
+          if ! keytool -list -v -keystore "$RUNNER_TEMP/release.jks" -storepass:env KS_PASS -alias gymfit > "$RUNNER_TEMP/cert.txt" 2>&1; then
+            echo "::error title=Signing key check failed::KEYSTORE_PASSWORD does not unlock the key in KEYSTORE_BASE64 (or the key is not named gymfit). Re-enter both secrets from github-secrets.txt."
+            exit 1
+          fi
+          echo "::notice title=Signing certificate::$(grep -m1 'SHA256:' "$RUNNER_TEMP/cert.txt" | sed 's/^[[:space:]]*//')"
           echo "SIGNING_STORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
 
       - name: Build signed APK (GitHub) and AAB (Google Play)
@@ -45,8 +56,18 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
           chmod +x gradlew
+          set +e
           # AGP 9 only creates unit-test tasks for the debug build type.
-          ./gradlew --no-daemon testGithubDebugUnitTest assembleGithubRelease bundlePlayRelease
+          ./gradlew --no-daemon testGithubDebugUnitTest assembleGithubRelease bundlePlayRelease 2>&1 | tee "$RUNNER_TEMP/gradle.log"
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then
+            # Put Gradle's explanation in the run summary: full logs need a GitHub sign-in.
+            msg="$(sed -n '/What went wrong/,/^\* Try:/p' "$RUNNER_TEMP/gradle.log" | grep -v '^\* Try:' | head -25)"
+            [ -z "$msg" ] && msg="$(tail -25 "$RUNNER_TEMP/gradle.log")"
+            msg="${msg//'%'/'%25'}"; msg="${msg//$'\r'/}"; msg="${msg//$'\n'/'%0A'}"
+            echo "::error title=Gradle build failed::$msg"
+          fi
+          exit "$status"
 
       - name: Collect outputs
         run: |

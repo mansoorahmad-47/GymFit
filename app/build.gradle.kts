@@ -34,8 +34,9 @@ val keystoreProps = Properties().apply {
     val f = rootProject.file("keystore.properties")
     if (f.exists()) f.inputStream().use { load(it) }
 }
+// Trimmed: copy-pasted secrets often carry a trailing space or line break.
 fun signingValue(env: String, prop: String): String? =
-    System.getenv(env)?.takeIf { it.isNotBlank() } ?: keystoreProps.getProperty(prop)
+    (System.getenv(env)?.takeIf { it.isNotBlank() } ?: keystoreProps.getProperty(prop))?.trim()
 
 android {
     namespace = "com.gymfit.app"
