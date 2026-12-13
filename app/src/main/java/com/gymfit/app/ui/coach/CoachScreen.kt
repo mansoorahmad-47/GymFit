@@ -2,6 +2,7 @@
 
 package com.gymfit.app.ui.coach
 
+import android.text.format.DateUtils
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -30,8 +31,11 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.DeleteSweep
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Key
+import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
@@ -50,14 +54,15 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.gymfit.app.LocalAppContainer
 import com.gymfit.app.ai.AiCoach
 import com.gymfit.app.ai.AiProvider
-import com.gymfit.app.ai.ChatMessage
 import com.gymfit.app.ai.GeneratedPlan
+import com.gymfit.app.data.chat.StoredMessage
 import com.gymfit.app.data.methods.WorkoutMethods
 import com.gymfit.app.data.model.Equipment
 import com.gymfit.app.data.model.Muscle
@@ -66,6 +71,8 @@ import com.gymfit.app.ui.components.BottomActionBar
 import com.gymfit.app.ui.components.EmptyState
 import com.gymfit.app.ui.components.GfCard
 import com.gymfit.app.ui.components.GfChip
+import com.gymfit.app.ui.components.GfSheet
+import com.gymfit.app.ui.components.Hairline
 import com.gymfit.app.ui.components.IconAction
 import com.gymfit.app.ui.components.IntSlider
 import com.gymfit.app.ui.components.ModelChip
@@ -361,30 +368,52 @@ private val STARTERS = listOf(
     "How many sets per muscle per week should I do?",
 )
 
+private val EDIT_STARTERS = listOf(
+    "Add face pulls to my pull day",
+    "Replace barbell bench press with dumbbell bench press",
+    "Make my leg day shorter: 4 exercises max",
+    "Swap anything that needs a barbell for dumbbells or machines",
+)
+
 @Composable
 private fun Chat(vm: CoachViewModel, onPlanReady: () -> Unit) {
     val c = GymFit.colors
+    val messages by vm.messages.collectAsStateWithLifecycle()
+    val plan by vm.currentPlan.collectAsStateWithLifecycle()
     var input by rememberSaveable { mutableStateOf("") }
+    var history by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
-    LaunchedEffect(vm.messages.size, vm.sending) {
-        val count = vm.messages.size + if (vm.sending) 1 else 0
+    LaunchedEffect(messages.size, vm.sending) {
+        val count = messages.size + if (vm.sending) 1 else 0
         if (count > 0) listState.animateScrollToItem(count - 1)
     }
     Column(Modifier.fillMaxSize().imePadding()) {
+        Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 8.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Overline(if (plan != null) "Coach can edit" else "No plan yet")
+                Text(
+                    plan?.name ?: "Ask for a plan, then tap Create plan",
+                    style = GymFitType.meta, color = c.inkMuted, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
+            }
+            TextAction("New chat", onClick = vm::newChat)
+            IconAction(Icons.Filled.History, "Chat history", onClick = { history = true }, tint = c.inkMuted)
+        }
         LazyColumn(
             state = listState,
             modifier = Modifier.weight(1f),
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            if (vm.messages.isEmpty()) {
+            if (messages.isEmpty()) {
                 item {
                     Text(
-                        "Ask anything about training, or describe the plan you want and tap \"Create plan from this chat\".",
+                        if (plan != null) "Ask anything about training, or tell me what to change in \"${plan?.name}\" and I'll do it."
+                        else "Ask anything about training, or describe the plan you want and tap \"Create plan from this chat\".",
                         style = GymFitType.body, color = c.inkMuted, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                     )
                 }
-                items(STARTERS) { s ->
+                items((if (plan != null) EDIT_STARTERS else emptyList()) + STARTERS) { s ->
                     Text(
                         s, style = GymFitType.body, color = c.ink,
                         modifier = Modifier
@@ -397,7 +426,10 @@ private fun Chat(vm: CoachViewModel, onPlanReady: () -> Unit) {
                     )
                 }
             }
-            items(vm.messages) { m -> Bubble(m) }
+            items(messages, key = { it.id }) { m ->
+                Bubble(m)
+                if (m.changes.isNotEmpty()) ChangesCard(m, canUndo = vm.canUndo(m, plan), onUndo = { vm.undo(m) })
+            }
             if (vm.sending) {
                 item {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -407,24 +439,27 @@ private fun Chat(vm: CoachViewModel, onPlanReady: () -> Unit) {
                     }
                 }
             }
-            vm.chatError?.let { item { ErrorCard(it) } }
+            vm.chatError?.let { err ->
+                item {
+                    ErrorCard(err)
+                    if (messages.lastOrNull()?.fromUser == true) TextAction("Try again", onClick = vm::retry)
+                }
+            }
         }
-        if (vm.messages.isNotEmpty()) {
+        if (messages.isNotEmpty()) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                 SecondaryButton(
                     if (vm.generating) "Creating plan…" else "Create plan from this chat",
                     onClick = { if (!vm.generating && !vm.sending) vm.planFromChat(onPlanReady) },
                     icon = Icons.Filled.AutoAwesome, tonal = true, height = 40.dp,
                 )
-                Spacer(Modifier.weight(1f))
-                IconAction(Icons.Filled.DeleteSweep, "Clear chat", onClick = vm::clearChat, tint = c.inkMuted)
             }
         }
         Row(Modifier.fillMaxWidth().background(c.surfaceBar).padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(
                 input, { input = it },
                 modifier = Modifier.weight(1f),
-                placeholder = { Text("Message your coach", color = c.inkMuted) },
+                placeholder = { Text(if (plan != null) "Ask, or tell me what to change" else "Message your coach", color = c.inkMuted) },
                 maxLines = 5, colors = gfTextFieldColors(), shape = RoundedCornerShape(24.dp),
             )
             Spacer(Modifier.width(8.dp))
@@ -436,12 +471,14 @@ private fun Chat(vm: CoachViewModel, onPlanReady: () -> Unit) {
             ) { Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Send", tint = if (canSend) c.onAccent else c.inkSubtle, modifier = Modifier.size(20.dp)) }
         }
     }
+
+    if (history) HistorySheet(vm, onDismiss = { history = false })
 }
 
 @Composable
-private fun Bubble(m: ChatMessage) {
+private fun Bubble(m: StoredMessage) {
     val c = GymFit.colors
-    val mine = m.role == ChatMessage.Role.USER
+    val mine = m.fromUser
     Row(Modifier.fillMaxWidth(), horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start) {
         SelectionContainer {
             Text(
@@ -456,6 +493,68 @@ private fun Bubble(m: ChatMessage) {
                 color = c.ink,
                 style = GymFitType.body,
             )
+        }
+    }
+}
+
+/** What the coach changed in the plan, with undo. */
+@Composable
+private fun ChangesCard(m: StoredMessage, canUndo: Boolean, onUndo: () -> Unit) {
+    val c = GymFit.colors
+    val applied = m.changes.filterNot { it.startsWith("Skipped: ") }
+    val skipped = m.changes.filter { it.startsWith("Skipped: ") }.map { it.removePrefix("Skipped: ") }
+    GfCard(Modifier.widthIn(max = 340.dp), padding = PaddingValues(horizontal = 14.dp, vertical = 12.dp), radius = 16.dp, selected = applied.isNotEmpty() && !m.undone) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(if (m.undone) Icons.AutoMirrored.Filled.Undo else Icons.Filled.Check, contentDescription = null, tint = if (m.undone) c.inkSubtle else c.accentText, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(
+                when {
+                    m.undone -> "Changes undone"
+                    applied.isEmpty() -> "Nothing changed"
+                    else -> "Plan updated · ${m.planName}"
+                },
+                style = GymFitType.bodyStrong, color = c.ink, modifier = Modifier.weight(1f),
+            )
+        }
+        applied.forEach { line ->
+            Text("· $line", style = GymFitType.meta, color = if (m.undone) c.inkSubtle else c.ink, modifier = Modifier.padding(top = 4.dp))
+        }
+        if (skipped.isNotEmpty()) {
+            Text("Not done: " + skipped.joinToString("; "), style = GymFitType.caption, color = c.inkMuted, modifier = Modifier.padding(top = 6.dp))
+        }
+        if (canUndo) TextAction("Undo", onClick = onUndo, modifier = Modifier.padding(top = 4.dp))
+    }
+}
+
+@Composable
+private fun HistorySheet(vm: CoachViewModel, onDismiss: () -> Unit) {
+    val c = GymFit.colors
+    val conversations by vm.conversations.collectAsStateWithLifecycle()
+    GfSheet(onDismiss) {
+        Row(Modifier.padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("Chats", style = GymFitType.title, color = c.ink, modifier = Modifier.weight(1f))
+            TextAction("New chat", onClick = { vm.newChat(); onDismiss() })
+        }
+        if (conversations.isEmpty()) {
+            Text("No saved chats yet.", style = GymFitType.body, color = c.inkMuted, modifier = Modifier.padding(20.dp))
+        }
+        LazyColumn(Modifier.fillMaxWidth().heightIn(max = 480.dp)) {
+            items(conversations, key = { it.id }) { conv ->
+                Hairline()
+                Row(
+                    Modifier.fillMaxWidth().heightIn(min = 64.dp).clickable(role = Role.Button) { vm.openChat(conv.id); onDismiss() }.padding(start = 20.dp, end = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
+                        Text(conv.title.ifBlank { "Chat" }, style = GymFitType.bodyStrong, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(
+                            "${conv.messages.size} messages · " + DateUtils.getRelativeTimeSpanString(conv.updatedAt),
+                            style = GymFitType.caption, color = c.inkMuted, modifier = Modifier.padding(top = 2.dp),
+                        )
+                    }
+                    IconAction(Icons.Filled.DeleteOutline, "Delete chat ${conv.title}", onClick = { vm.deleteChat(conv.id) }, tint = c.inkSubtle)
+                }
+            }
         }
     }
 }

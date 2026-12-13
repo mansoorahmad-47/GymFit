@@ -7,6 +7,7 @@ import com.gymfit.app.ai.AiCoach
 import com.gymfit.app.anim.AnimationRepository
 import com.gymfit.app.bodymap.BodyMapRepository
 import com.gymfit.app.data.catalog.ExerciseCatalog
+import com.gymfit.app.data.chat.ChatRepository
 import com.gymfit.app.data.plans.PlanRepository
 import com.gymfit.app.data.settings.SettingsRepository
 import com.gymfit.app.ui.components.ClipRepository
@@ -33,6 +34,7 @@ class AppContainer(context: Context) {
     val bodyMap = BodyMapRepository(context)
     val settings = SettingsRepository(context)
     val plans = PlanRepository(context, catalog)
+    val chats = ChatRepository(context)
     val aiClient = AiClient(http)
     val coach = AiCoach(aiClient, settings, catalog)
     val updater: AppUpdater = FlavorModule.createUpdater(context, settings, http, appScope)

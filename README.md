@@ -23,8 +23,9 @@ Gemini design a plan for you.
 - **Substitutes:** "can be replaced by" suggestions for every exercise, ranked by
   movement pattern and shared muscles. One tap swaps an exercise in your plan.
 - **AI coach.** The plan builder takes your goal, level, equipment, time, priorities and
-  injuries, and the AI selects the exercises from the app's catalog. There's also a coach
-  chat with "Create plan from this chat". It works with OpenAI, Anthropic, Google Gemini
+  injuries, and the AI selects the exercises from the app's catalog. The coach chat is saved,
+  can create a plan from the conversation, and can edit your current plan for you (with undo).
+  It works with OpenAI, Anthropic, Google Gemini
   or any OpenAI-compatible API, using your own API key.
 - **In-app updates (GitHub build).** The app checks GitHub Releases, notifies you,
   downloads the new APK in the background, verifies it, and installs it **over** the
@@ -181,6 +182,12 @@ Keys are encrypted with the Android Keystore and excluded from backups. Requests
 directly from the phone to the provider, and the provider bills usage to the user's
 account. The coach is only given the app's exercise catalog, so every exercise it picks
 has an animation and a muscle map. Unknown exercises are dropped and listed.
+
+**Chat** conversations are saved on the phone (Chat → history to reopen or delete them).
+The coach also sees the current plan and can change it when asked ("add face pulls to Pull A",
+"replace barbell bench with dumbbells"). It replies with a list of edits that the app applies
+(`ai/PlanEdits.kt`: add, remove, replace, update, move, add/rename/remove day, rename plan);
+each change is listed under the reply with an **Undo** button.
 
 ## Editing content
 

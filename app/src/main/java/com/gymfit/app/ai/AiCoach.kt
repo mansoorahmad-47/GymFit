@@ -114,8 +114,14 @@ class AiCoach(
         return parsePlan(text, req.method.id, "${req.method.name} · AI")
     }
 
-    suspend fun chat(history: List<ChatMessage>): String =
-        client.complete(config(), chatPrompt(), history.takeLast(30), maxTokens = 8000)
+    /**
+     * One chat turn. The coach sees [plan] (the user's current plan) and may return edits to it,
+     * which the caller applies with [PlanEditor].
+     */
+    suspend fun chat(history: List<ChatMessage>, plan: Plan?): CoachReply {
+        val text = client.complete(config(), chatPrompt(plan), history.takeLast(30), jsonOutput = true, maxTokens = 8000)
+        return parseCoachReply(text)
+    }
 
     /** Asks the AI to turn the conversation so far into a plan. */
     suspend fun planFromChat(history: List<ChatMessage>): GeneratedPlan {
@@ -148,21 +154,43 @@ class AiCoach(
         rest in seconds (60-180). Respect the user's equipment, injuries and time.
     """.trimIndent()
 
-    private fun chatPrompt() = """
-        You are a friendly, knowledgeable strength coach inside the GymFit Android app.
-        Answer questions about training, exercise technique, programming, recovery and nutrition basics.
-        Keep answers short and easy to read on a phone: plain text, short paragraphs or "-" lists, no tables, no markdown headings.
-        When you recommend exercises, prefer these (the app has animations and muscle maps for them):
-        ${catalog.all.joinToString("; ") { it.name }}.
-        When the user wants a plan, ask at most 2-3 quick questions if needed (days per week, goal, equipment,
-        injuries), outline it briefly, then tell them to tap "Create plan" to save it into the app.
-        You are not a doctor: for pain or medical conditions advise seeing a professional.
-    """.trimIndent()
+    private fun describePlan(plan: Plan): String = buildString {
+        appendLine("The user's current plan is \"${plan.name}\". Days in order:")
+        plan.days.forEachIndexed { i, d ->
+            append("${i + 1}. \"${d.name}\"")
+            if (d.focus.isNotEmpty()) append(" (focus: ${d.focus.joinToString(", ")})")
+            appendLine(if (d.exercises.isEmpty()) ": no exercises yet" else ":")
+            d.exercises.forEachIndexed { j, e ->
+                val name = catalog.get(e.exerciseId)?.name ?: e.exerciseId
+                append("   ${j + 1}) ${e.exerciseId} ($name) ${e.sets} x ${e.reps}, rest ${e.restSec}s")
+                appendLine(if (e.note.isNotBlank()) ", note: ${e.note}" else "")
+            }
+        }
+    }
+
+    private fun chatPrompt(plan: Plan?) = buildString {
+        appendLine(
+            """
+            You are a friendly, knowledgeable strength coach inside the GymFit Android app.
+            Answer questions about training, exercise technique, programming, recovery and nutrition basics,
+            and change the user's workout plan when they ask you to.
+            You are not a doctor: for pain or medical conditions advise seeing a professional.
+            """.trimIndent(),
+        )
+        appendLine()
+        if (plan != null) appendLine(describePlan(plan))
+        else appendLine("The user has no saved plan yet. If they want one, outline it and tell them to tap \"Create plan from this chat\".")
+        appendLine()
+        appendLine("Exercise library (id | name | equipment | muscles). Only these exist in the app:")
+        appendLine(catalogLines())
+        appendLine()
+        append(CHAT_SCHEMA)
+    }
 
     // ------------------------------------------------------------------ parsing
 
     private fun parsePlan(text: String, methodId: String?, fallbackName: String): GeneratedPlan {
-        val dto = runCatching { AppJson.decodeFromString(AiPlanDto.serializer(), extractJson(text)) }
+        val dto = runCatching { AppJson.decodeFromString(AiPlanDto.serializer(), extractJsonObject(text)) }
             .getOrElse { throw AiException("The AI answer was not a valid plan. Try again.", it) }
         val skipped = mutableListOf<String>()
         val days = dto.days.mapIndexedNotNull { i, d ->
@@ -200,13 +228,6 @@ class AiCoach(
         )
     }
 
-    private fun extractJson(text: String): String {
-        val t = text.trim().removePrefix("```json").removePrefix("```").removeSuffix("```").trim()
-        val start = t.indexOf('{')
-        val end = t.lastIndexOf('}')
-        return if (start >= 0 && end > start) t.substring(start, end + 1) else t
-    }
-
     companion object {
         private val SPECIAL_PURPOSE = AiClient.NON_CHAT + listOf("vision", "instruct", "preview", "exp", "guard")
 
@@ -215,6 +236,27 @@ class AiCoach(
             (listOf(provider.defaultModel) + provider.suggestedModels).firstOrNull { it.isNotBlank() && it in available }
                 ?: available.firstOrNull { id -> SPECIAL_PURPOSE.none { id.contains(it, ignoreCase = true) } }
                 ?: available.first()
+
+        private val CHAT_SCHEMA = """
+            Always respond with ONLY a JSON object, no other text: {"reply": "...", "edits": [...]}
+            - "reply": your message to the user. Plain text that reads well on a phone: short paragraphs or "-" lists,
+              no tables, no markdown headings. When you changed the plan, say briefly what you changed.
+            - "edits": changes to the user's current plan. Leave it empty ([]) unless the user clearly asks you to
+              change their plan (add, remove, replace or swap exercises, change sets/reps/rest, reorder, add, rename or
+              remove a day, rename the plan). If it is unclear which day or exercise they mean, ask in "reply" and leave
+              "edits" empty. Never describe a change in "reply" that is not in "edits". Use exercise ids from the library
+              and day names exactly as in the plan. Respect their equipment and injuries.
+            Edit objects ("position" is 1-based; "day": "" in replace/remove/update means every day that has it):
+            {"op":"add","day":"Pull A","exercise":"face_pull","sets":3,"reps":"12-15","rest":60,"position":3}
+            {"op":"remove","day":"Push A","exercise":"skull_crusher"}
+            {"op":"replace","day":"Push A","exercise":"barbell_bench_press","with":"dumbbell_bench_press"}
+            {"op":"update","day":"Legs A","exercise":"barbell_back_squat","sets":5,"reps":"5","rest":180}
+            {"op":"move","day":"Push A","exercise":"cable_crossover","position":1}
+            {"op":"add_day","name":"Arms"}
+            {"op":"rename_day","day":"Day 1","name":"Upper A"}
+            {"op":"remove_day","day":"Arms"}
+            {"op":"rename_plan","name":"My PPL"}
+        """.trimIndent()
 
         val GOALS = listOf("Build muscle", "Get stronger", "Lose fat", "General fitness")
         val LEVELS = listOf("Beginner", "Intermediate", "Advanced")

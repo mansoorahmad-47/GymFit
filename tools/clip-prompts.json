@@ -1,0 +1,576 @@
+[
+  {
+    "id": "barbell_bench_press",
+    "name": "Barbell Bench Press",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, lying on its back on a flat gym bench, feet flat on the floor, holding a loaded Olympic barbell with an overhand grip slightly wider than shoulder width; the bar is lowered and touching the middle of the chest, forearms vertical, elbows about 45 degrees out from the torso. The chest muscles (pectorals) are bright red, the front shoulders and triceps soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Barbell Bench Press\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: arms fully straight, the barbell locked out directly above the shoulders. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure presses the barbell from the chest straight up to locked arms in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "dumbbell_bench_press",
+    "name": "Dumbbell Bench Press",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, lying on its back on a flat bench, feet flat on the floor, a dumbbell in each hand beside the chest, upper arms level with the bench, palms facing forward. The chest muscles (pectorals) are bright red, the front shoulders and triceps soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Dumbbell Bench Press\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: arms straight, both dumbbells pressed up above the chest, close together but not touching. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure presses both dumbbells up from chest level to straight arms in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "incline_barbell_bench_press",
+    "name": "Incline Barbell Bench Press",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, lying on a bench inclined to 30 degrees, feet flat on the floor, overhand grip slightly wider than shoulder width; the barbell is lowered and touching the upper chest just below the collarbone, forearms vertical. The chest muscles (pectorals) are bright red, the front shoulders and triceps soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Incline Barbell Bench Press\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: arms fully straight, the barbell locked out above the shoulders. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure presses the barbell from the upper chest up to locked arms in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "incline_dumbbell_press",
+    "name": "Incline Dumbbell Press",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, lying on a bench inclined to 30 degrees, feet flat, a dumbbell in each hand beside the upper chest, elbows just below bench level, palms forward. The chest muscles (pectorals) are bright red, the front shoulders and triceps soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Incline Dumbbell Press\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: arms straight, both dumbbells pressed up above the upper chest. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure presses both dumbbells from the upper chest up to straight arms in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "decline_bench_press",
+    "name": "Decline Bench Press",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, lying head-down on a bench declined 15 degrees, legs hooked under the leg pads, overhand grip slightly wider than shoulder width; the barbell is lowered and touching the lower chest. The chest muscles (pectorals) are bright red, the triceps and front shoulders soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Decline Bench Press\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: arms straight, the barbell locked out above the lower chest. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure presses the barbell from the lower chest up to locked arms in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "smith_machine_bench_press",
+    "name": "Smith Machine Bench Press",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, lying on a flat bench inside a Smith machine, the bar running on the machine's fixed vertical rails, gripped slightly wider than shoulder width and lowered to touch the middle of the chest. The chest muscles (pectorals) are bright red, the front shoulders and triceps soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Smith Machine Bench Press\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: arms straight, the Smith machine bar pressed up along its rails. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure presses the Smith machine bar from the chest up to straight arms along the rails in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "smith_machine_incline_press",
+    "name": "Smith Machine Incline Press",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, lying on a 30-degree incline bench inside a Smith machine, the bar on its vertical rails lowered to touch the upper chest, grip slightly wider than shoulder width. The chest muscles (pectorals) are bright red, the front shoulders and triceps soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Smith Machine Incline Press\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: arms straight, the bar pressed up along the rails above the upper chest. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure presses the Smith machine bar from the upper chest up to straight arms in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "machine_chest_press",
+    "name": "Machine Chest Press",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, seated upright in a chest press machine, back against the pad, feet on the floor, gripping the handles beside the chest with elbows bent and drawn back. The chest muscles (pectorals) are bright red, the front shoulders and triceps soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Machine Chest Press\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: handles pushed forward, arms almost straight in front of the chest. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure pushes the machine handles forward until the arms are almost straight in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "dumbbell_fly",
+    "name": "Dumbbell Fly",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen from a three-quarter front angle, lying on its back on a flat bench, arms spread wide out to the sides with a slight bend in the elbows, a dumbbell in each hand level with the bench, palms facing up, chest stretched. The chest muscles (pectorals) are bright red, the front shoulders soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Dumbbell Fly\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: arms brought together in a wide arc, dumbbells together above the chest, elbows still slightly bent, palms facing each other. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure brings the dumbbells up and together above the chest in a wide hugging arc in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "cable_crossover",
+    "name": "Cable Crossover",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen from a three-quarter front angle, standing in a split stance between the two high pulleys of a cable crossover station, leaning slightly forward, arms spread wide and up to the sides holding the cable handles, elbows slightly bent. The chest muscles (pectorals) are bright red, the front shoulders soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Cable Crossover\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: hands brought down and together in front of the lower chest in a wide arc, elbows slightly bent. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure pulls the cable handles down and together in front of the lower chest in a wide arc in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "pec_deck",
+    "name": "Pec Deck Machine",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen from a three-quarter front angle, seated upright in a pec deck machine, back against the pad, arms open wide to the sides holding the handles at chest height, elbows slightly bent. The chest muscles (pectorals) are bright red, the front shoulders soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Pec Deck Machine\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: handles squeezed together in front of the chest. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure brings the pec deck handles together in front of the chest in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "push_up",
+    "name": "Push-Up",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, in a push-up on the floor, body in a straight line from head to heels, hands slightly wider than the shoulders, chest lowered to just above the floor, elbows bent about 45 degrees from the sides. The chest muscles (pectorals) are bright red, the triceps, front shoulders and abdominals soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Push-Up\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: arms straight at the top of the push-up, body still in a straight line. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure pushes the floor away from the bottom of the push-up to straight arms, keeping the body straight in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "chest_dip",
+    "name": "Chest Dip",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, on parallel dip bars, torso leaning forward about 30 degrees, knees bent and ankles crossed behind, elbows bent so the upper arms are parallel to the floor. The chest muscles (pectorals) are bright red, the triceps and front shoulders soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Chest Dip\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: arms straight, body supported at the top, torso still leaning forward. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure pushes up from the bottom of the dip to straight arms, torso leaning forward in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "barbell_overhead_press",
+    "name": "Barbell Overhead Press",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, standing tall, feet hip-width apart, holding a barbell on the front of the shoulders at collarbone height, grip just outside shoulder width, elbows slightly in front of the bar. The front shoulders are bright red, the side shoulders, triceps and trapezius soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Barbell Overhead Press\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: barbell pressed straight overhead, arms locked, bar above the middle of the feet, head pushed through between the arms. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure presses the barbell from the shoulders straight up overhead to locked arms in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "seated_dumbbell_shoulder_press",
+    "name": "Seated Dumbbell Shoulder Press",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen from straight in front, seated on an upright bench, back against the pad, a dumbbell in each hand at shoulder height, palms facing forward, elbows below the hands. The front shoulders are bright red, the side shoulders and triceps soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Seated Dumbbell Shoulder Press\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: arms straight, both dumbbells pressed overhead above the shoulders. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure presses both dumbbells from the shoulders up overhead to straight arms in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "machine_shoulder_press",
+    "name": "Machine Shoulder Press",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, seated in a shoulder press machine, back against the pad, hands on the handles at shoulder height. The front shoulders are bright red, the side shoulders and triceps soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Machine Shoulder Press\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: handles pressed overhead, arms almost straight. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure presses the machine handles from shoulder height up overhead in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "arnold_press",
+    "name": "Arnold Press",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen from straight in front, seated on an upright bench, dumbbells held in front of the shoulders at chin height, palms facing the body, elbows in front. The front shoulders are bright red, the side shoulders and triceps soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Arnold Press\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: arms straight overhead, palms now facing forward. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure rotates the palms outward while pressing the dumbbells up overhead in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "dumbbell_lateral_raise",
+    "name": "Dumbbell Lateral Raise",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen from straight in front, standing tall, a dumbbell in each hand hanging at the sides, slight bend in the elbows. The side shoulders are bright red, the front shoulders and trapezius soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Dumbbell Lateral Raise\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: arms raised out to the sides until level with the shoulders, elbows slightly bent, palms facing down. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure raises both dumbbells out to the sides up to shoulder height in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "cable_lateral_raise",
+    "name": "Cable Lateral Raise",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen from straight in front, standing beside a low cable pulley, the far hand holding the cable handle in front of the hips, arm slightly bent. The side shoulders are bright red, the front shoulders and trapezius soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Cable Lateral Raise\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: the arm raised out to the side to shoulder height. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure raises the cable handle out to the side up to shoulder height in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "machine_lateral_raise",
+    "name": "Machine Lateral Raise",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen from straight in front, seated in a lateral raise machine, chest against the pad, upper arms resting against the arm pads at the sides. The side shoulders are bright red, the trapezius soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Machine Lateral Raise\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: arms raised out to the sides to shoulder height, lifting the pads. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure raises the machine arm pads out to the sides up to shoulder height in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "dumbbell_front_raise",
+    "name": "Dumbbell Front Raise",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen from a three-quarter front angle, standing tall, dumbbells hanging in front of the thighs, palms facing the body. The front shoulders are bright red, the side shoulders and chest muscles (pectorals) soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Dumbbell Front Raise\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: both arms raised straight in front to shoulder height. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure raises both dumbbells straight in front up to shoulder height in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "upright_row",
+    "name": "Barbell Upright Row",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen from straight in front, standing tall holding a barbell with straight arms in front of the thighs, hands about shoulder-width apart. The side shoulders are bright red, the trapezius, front shoulders and biceps soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Barbell Upright Row\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: bar pulled up close to the body to chest height, elbows high and out to the sides above the hands. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure pulls the barbell up along the body to chest height, elbows leading in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "tricep_pushdown",
+    "name": "Cable Tricep Pushdown",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, standing tall at a high cable pulley, elbows pinned to the sides, holding a straight bar at chest height, forearms just above parallel to the floor. The triceps are bright red, the forearms soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Cable Tricep Pushdown\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: arms fully straight, the bar pushed down to the front of the thighs, elbows still at the sides. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure pushes the cable bar down until the arms are straight, elbows fixed at the sides in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "rope_tricep_pushdown",
+    "name": "Rope Tricep Pushdown",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, standing tall at a high cable pulley, elbows pinned to the sides, holding a rope attachment at chest height, forearms just above parallel to the floor. The triceps are bright red, the forearms soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Rope Tricep Pushdown\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: arms fully straight, rope pushed down and its two ends spread apart beside the thighs. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure pushes the rope down and spreads its ends apart at the bottom, elbows fixed at the sides in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "overhead_cable_tricep_extension",
+    "name": "Overhead Cable Tricep Extension",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, standing facing away from a cable pulley in a split stance, leaning slightly forward, holding a rope behind the head with elbows bent and pointing forward. The triceps are bright red, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Overhead Cable Tricep Extension\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: arms straight, extended forward and up overhead, elbows locked. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure extends the arms forward overhead until straight, upper arms staying still in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "dumbbell_overhead_tricep_extension",
+    "name": "Dumbbell Overhead Tricep Extension",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, seated upright, holding one dumbbell with both hands behind the head, elbows bent and pointing up. The triceps are bright red, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Dumbbell Overhead Tricep Extension\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: arms straight overhead, the dumbbell above the head. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure extends the arms to lift the dumbbell from behind the head to straight overhead in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "skull_crusher",
+    "name": "EZ-Bar Skull Crusher",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, lying on its back on a flat bench holding an EZ curl bar, upper arms vertical, elbows bent so the bar is just above the forehead. The triceps are bright red, every other muscle grey-white. Correct, realistic gym technique for the exercise \"EZ-Bar Skull Crusher\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: arms straight, the bar above the shoulders. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure extends the elbows to raise the EZ bar from the forehead to straight arms, upper arms still in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "close_grip_bench_press",
+    "name": "Close-Grip Bench Press",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, lying on a flat bench, barbell gripped with hands shoulder-width apart and lowered to the lower chest, elbows tucked close to the body. The triceps are bright red, the chest muscles (pectorals) and front shoulders soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Close-Grip Bench Press\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: arms straight, the bar locked out above the chest. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure presses the barbell from the lower chest to locked arms with elbows tucked in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "tricep_dip",
+    "name": "Tricep Dip",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, on parallel dip bars, torso upright, elbows bent to 90 degrees and pointing straight back. The triceps are bright red, the chest muscles (pectorals) and front shoulders soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Tricep Dip\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: arms straight, body upright at the top. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure pushes up from the bottom of the dip to straight arms, torso upright in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "dumbbell_kickback",
+    "name": "Dumbbell Tricep Kickback",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, bent over with one knee and one hand on a flat bench, back flat, the other upper arm held against the side parallel to the floor, elbow bent 90 degrees, dumbbell hanging below. The triceps are bright red, the rear shoulders soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Dumbbell Tricep Kickback\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: forearm extended back until the arm is straight, upper arm still parallel to the floor. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure extends the forearm back until the arm is straight, upper arm still in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "deadlift",
+    "name": "Conventional Deadlift",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, standing behind a loaded barbell on the floor, hips hinged and knees bent, back flat, arms straight gripping the bar just outside the knees, bar over the middle of the feet. The hamstrings, glutes and lower back (spinal erectors) are bright red, the trapezius, lats (latissimus dorsi), quadriceps and forearms soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Conventional Deadlift\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: standing fully upright, hips and knees locked, barbell held against the thighs with straight arms, shoulders back. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure stands up with the barbell from the floor to fully upright, bar close to the legs, back flat in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "pull_up",
+    "name": "Pull-Up",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen from behind at a three-quarter angle, hanging from a pull-up bar with arms fully straight, overhand grip wider than the shoulders, legs straight. The lats (latissimus dorsi) are bright red, the biceps, upper back (rhomboids) and rear shoulders soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Pull-Up\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: pulled up until the chin is above the bar, elbows down and back by the sides. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure pulls itself up from a dead hang until the chin is above the bar in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "chin_up",
+    "name": "Chin-Up",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen from behind at a three-quarter angle, hanging from a pull-up bar with arms fully straight, underhand grip shoulder-width apart. The lats (latissimus dorsi) and biceps are bright red, the upper back (rhomboids) soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Chin-Up\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: pulled up until the chin is above the bar, elbows down by the sides. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure pulls itself up from a dead hang until the chin is above the bar in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "assisted_pull_up",
+    "name": "Assisted Pull-Up Machine",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen from behind at a three-quarter angle, kneeling on the pad of an assisted pull-up machine, hanging with straight arms from the overhead handles. The lats (latissimus dorsi) are bright red, the biceps and upper back (rhomboids) soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Assisted Pull-Up Machine\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: pulled up until the chin is above the handles. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure pulls itself up on the assisted machine until the chin is above the handles in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "lat_pulldown",
+    "name": "Lat Pulldown",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen from behind at a three-quarter angle, seated at a lat pulldown machine, thighs under the pads, arms straight up holding a wide bar overhead. The lats (latissimus dorsi) are bright red, the biceps, upper back (rhomboids) and rear shoulders soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Lat Pulldown\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: bar pulled down to the upper chest, elbows down and back, chest up. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure pulls the wide bar down to the upper chest in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "close_grip_lat_pulldown",
+    "name": "Close-Grip Lat Pulldown",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen from behind at a three-quarter angle, seated at a lat pulldown machine, thighs under the pads, arms straight up holding a close-grip V handle. The lats (latissimus dorsi) are bright red, the biceps and upper back (rhomboids) soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Close-Grip Lat Pulldown\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: V handle pulled down to the upper chest, elbows down by the sides. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure pulls the V handle down to the upper chest in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "barbell_row",
+    "name": "Barbell Bent-Over Row",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, bent over at the hips about 45 degrees, back flat, knees slightly bent, holding a barbell with straight arms hanging below the shoulders. The upper back (rhomboids) and lats (latissimus dorsi) are bright red, the rear shoulders, biceps and lower back (spinal erectors) soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Barbell Bent-Over Row\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: barbell pulled up to the lower chest, elbows driven back past the torso, torso still bent over. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure rows the barbell up to the lower chest while staying bent over in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "t_bar_row",
+    "name": "T-Bar Row",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, straddling a T-bar row with the bar anchored on the floor, bent over about 45 degrees, back flat, arms straight holding the handle. The upper back (rhomboids) and lats (latissimus dorsi) are bright red, the rear shoulders, biceps and lower back (spinal erectors) soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"T-Bar Row\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: handle pulled up to the chest, elbows back. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure rows the T-bar handle up to the chest while staying bent over in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "one_arm_dumbbell_row",
+    "name": "One-Arm Dumbbell Row",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, one knee and one hand on a flat bench, back flat and parallel to the floor, the other arm hanging straight down holding a dumbbell. The lats (latissimus dorsi) and upper back (rhomboids) are bright red, the rear shoulders and biceps soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"One-Arm Dumbbell Row\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: dumbbell pulled up to the hip, elbow driven back past the torso. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure rows the dumbbell up to the hip in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "seated_cable_row",
+    "name": "Seated Cable Row",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, seated at a low cable row, feet on the platform, knees slightly bent, torso upright, arms stretched forward holding a V handle. The upper back (rhomboids) and lats (latissimus dorsi) are bright red, the biceps and rear shoulders soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Seated Cable Row\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: handle pulled to the stomach, elbows back past the torso, chest up. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure rows the V handle to the stomach, torso staying upright in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "machine_row",
+    "name": "Machine Row",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, seated at a row machine, chest against the pad, arms extended forward gripping the handles. The upper back (rhomboids) and lats (latissimus dorsi) are bright red, the biceps and rear shoulders soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Machine Row\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: handles pulled back, elbows behind the torso. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure pulls the machine handles back until the elbows are behind the torso in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "chest_supported_dumbbell_row",
+    "name": "Chest-Supported Dumbbell Row",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, lying face down on a 30-degree incline bench, chest on the pad, arms hanging straight down holding dumbbells. The upper back (rhomboids) and lats (latissimus dorsi) are bright red, the rear shoulders and biceps soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Chest-Supported Dumbbell Row\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: dumbbells pulled up beside the ribs, elbows back. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure rows both dumbbells up beside the ribs, chest staying on the pad in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "inverted_row",
+    "name": "Inverted Row",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, hanging under a bar set at hip height, body straight from head to heels, heels on the floor, arms straight. The upper back (rhomboids) and lats (latissimus dorsi) are bright red, the biceps and rear shoulders soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Inverted Row\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: chest pulled up to the bar, body still straight. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure pulls the chest up to the bar keeping the body straight in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "straight_arm_pulldown",
+    "name": "Straight-Arm Cable Pulldown",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, standing at a high cable pulley, hips slightly hinged, arms straight and raised in front at head height holding a straight bar. The lats (latissimus dorsi) are bright red, the triceps soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Straight-Arm Cable Pulldown\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: arms still straight, the bar pulled down in an arc to the thighs. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure sweeps the bar down in an arc to the thighs with straight arms in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "face_pull",
+    "name": "Cable Face Pull",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, standing facing a cable pulley set at head height, arms straight forward holding a rope. The rear shoulders are bright red, the upper back (rhomboids) and trapezius soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Cable Face Pull\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: rope pulled toward the face, hands beside the ears, elbows high and out to the sides. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure pulls the rope toward the face with elbows high in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "reverse_pec_deck",
+    "name": "Reverse Pec Deck",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen from behind at a three-quarter angle, seated facing the pad of a pec deck machine, arms straight forward at shoulder height holding the handles. The rear shoulders are bright red, the upper back (rhomboids) and trapezius soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Reverse Pec Deck\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: arms swept out and back to the sides in a wide arc, level with the shoulders. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure sweeps the arms out and back to the sides at shoulder height in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "bent_over_reverse_fly",
+    "name": "Bent-Over Dumbbell Reverse Fly",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen from behind at a three-quarter angle, bent over at the hips nearly parallel to the floor, back flat, knees slightly bent, dumbbells hanging below the chest, palms facing each other. The rear shoulders are bright red, the upper back (rhomboids) soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Bent-Over Dumbbell Reverse Fly\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: arms raised out to the sides to shoulder height, elbows slightly bent. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure raises the dumbbells out to the sides while staying bent over in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "dumbbell_shrug",
+    "name": "Dumbbell Shrug",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen from straight in front, standing tall, dumbbells hanging at the sides, shoulders relaxed down. The trapezius are bright red, the forearms soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Dumbbell Shrug\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: shoulders shrugged straight up toward the ears, arms still straight. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure shrugs the shoulders straight up toward the ears in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "barbell_shrug",
+    "name": "Barbell Shrug",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen from straight in front, standing tall holding a barbell in front of the thighs with straight arms, shoulders relaxed down. The trapezius are bright red, the forearms soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Barbell Shrug\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: shoulders shrugged straight up toward the ears, arms still straight. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure shrugs the shoulders straight up toward the ears in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "back_extension",
+    "name": "Back Extension (Hyperextension)",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, on a 45-degree back extension bench, hips on the pad, ankles locked, torso bent down toward the floor, arms crossed on the chest. The lower back (spinal erectors) are bright red, the glutes and hamstrings soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Back Extension (Hyperextension)\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: torso raised until the body forms a straight line from heels to head. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure raises the torso until the body is in a straight line in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "barbell_curl",
+    "name": "Barbell Curl",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, standing tall holding a barbell with an underhand shoulder-width grip, arms straight, bar against the thighs, elbows at the sides. The biceps are bright red, the forearms soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Barbell Curl\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: bar curled up to the shoulders, elbows still at the sides. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure curls the barbell up to the shoulders, elbows fixed at the sides in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "dumbbell_curl",
+    "name": "Dumbbell Bicep Curl",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, standing tall, a dumbbell in each hand at the sides, arms straight, palms facing forward. The biceps are bright red, the forearms soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Dumbbell Bicep Curl\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: both dumbbells curled up to the shoulders, palms facing up, elbows at the sides. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure curls both dumbbells up to the shoulders, elbows fixed at the sides in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "hammer_curl",
+    "name": "Hammer Curl",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, standing tall, a dumbbell in each hand at the sides, arms straight, palms facing each other. The biceps and forearms are bright red, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Hammer Curl\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: both dumbbells curled up to the shoulders, palms still facing each other. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure curls both dumbbells up with palms facing each other, elbows fixed at the sides in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "preacher_curl",
+    "name": "EZ-Bar Preacher Curl",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, seated at a preacher bench, upper arms flat on the angled pad, arms nearly straight holding an EZ curl bar. The biceps are bright red, the forearms soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"EZ-Bar Preacher Curl\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: bar curled up toward the shoulders, upper arms still on the pad. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure curls the EZ bar up toward the shoulders, upper arms on the pad in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "incline_dumbbell_curl",
+    "name": "Incline Dumbbell Curl",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, lying back on a 45-degree incline bench, arms hanging straight down behind the torso holding dumbbells, palms forward. The biceps are bright red, the forearms soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Incline Dumbbell Curl\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: dumbbells curled up to the shoulders, upper arms still pointing down. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure curls both dumbbells up to the shoulders, upper arms still in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "cable_curl",
+    "name": "Cable Curl",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, standing tall facing a low cable pulley, holding a straight bar with arms straight, elbows at the sides. The biceps are bright red, the forearms soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Cable Curl\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: bar curled up to the shoulders, elbows still at the sides. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure curls the cable bar up to the shoulders in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "machine_preacher_curl",
+    "name": "Machine Preacher Curl",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, seated at a preacher curl machine, upper arms on the angled pad, arms extended holding the handles. The biceps are bright red, the forearms soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Machine Preacher Curl\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: handles curled up toward the shoulders. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure curls the machine handles up toward the shoulders in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "barbell_back_squat",
+    "name": "Barbell Back Squat",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, standing tall with a barbell across the upper back, feet shoulder-width apart, toes slightly out. The quadriceps and glutes are bright red, the hamstrings, inner thighs (adductors), lower back (spinal erectors) and abdominals soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Barbell Back Squat\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: squatted down until the thighs are below parallel, back straight, chest up, knees over the toes, heels on the floor. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure squats down with the barbell until the thighs are below parallel in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "front_squat",
+    "name": "Barbell Front Squat",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, standing tall with a barbell resting on the front of the shoulders, elbows high and pointing forward. The quadriceps are bright red, the glutes, abdominals and upper back (rhomboids) soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Barbell Front Squat\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: deep squat with the thighs below parallel, torso upright, elbows still high. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure squats down with the bar on the front of the shoulders, torso upright in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "goblet_squat",
+    "name": "Goblet Squat",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, standing tall, feet shoulder-width, holding one dumbbell vertically against the chest with both hands. The quadriceps and glutes are bright red, the inner thighs (adductors) and abdominals soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Goblet Squat\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: deep squat, elbows inside the knees, torso upright, heels on the floor. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure squats down holding the dumbbell at the chest, torso upright in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "smith_machine_squat",
+    "name": "Smith Machine Squat",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, standing tall inside a Smith machine with the bar across the upper back, feet slightly in front of the bar. The quadriceps and glutes are bright red, the hamstrings and inner thighs (adductors) soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Smith Machine Squat\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: squatted down until the thighs are parallel to the floor, back straight. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure squats down in the Smith machine until the thighs are parallel in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "leg_press",
+    "name": "Leg Press",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, seated in a 45-degree leg press machine, back against the pad, feet shoulder-width on the platform, knees bent so the thighs are close to the chest. The quadriceps and glutes are bright red, the hamstrings and inner thighs (adductors) soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Leg Press\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: platform pushed up until the legs are almost straight, knees not locked. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure pushes the leg press platform away until the legs are almost straight in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "hack_squat",
+    "name": "Hack Squat Machine",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, standing in a hack squat machine, shoulders under the pads, back against the back pad, legs straight. The quadriceps are bright red, the glutes and inner thighs (adductors) soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Hack Squat Machine\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: squatted down until the thighs are parallel to the foot platform. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure squats down in the hack squat machine until the thighs are parallel in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "bulgarian_split_squat",
+    "name": "Bulgarian Split Squat",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, standing in a split stance, rear foot resting on a bench behind, holding dumbbells at the sides, torso upright. The quadriceps and glutes are bright red, the inner thighs (adductors) and hamstrings soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Bulgarian Split Squat\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: lowered until the front thigh is parallel to the floor and the rear knee is just above the floor. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure lowers straight down into the split squat in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "dumbbell_lunge",
+    "name": "Dumbbell Walking Lunge",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, standing tall, feet together, holding dumbbells at the sides. The quadriceps and glutes are bright red, the hamstrings and inner thighs (adductors) soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Dumbbell Walking Lunge\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: in a long forward lunge, both knees bent 90 degrees, back knee just above the floor, torso upright. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure steps forward into a deep lunge in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "romanian_deadlift",
+    "name": "Romanian Deadlift",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, standing tall holding a barbell against the thighs with straight arms, knees slightly bent. The hamstrings and glutes are bright red, the lower back (spinal erectors) and forearms soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Romanian Deadlift\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: hips pushed back, torso hinged forward, back flat, bar lowered along the legs to mid-shin, knees still only slightly bent. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure hinges at the hips lowering the barbell along the legs to mid-shin, back flat in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "dumbbell_romanian_deadlift",
+    "name": "Dumbbell Romanian Deadlift",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, standing tall holding dumbbells in front of the thighs with straight arms, knees slightly bent. The hamstrings and glutes are bright red, the lower back (spinal erectors) soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Dumbbell Romanian Deadlift\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: hips pushed back, torso hinged forward, back flat, dumbbells lowered along the legs to mid-shin. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure hinges at the hips lowering the dumbbells along the legs, back flat in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "leg_extension",
+    "name": "Leg Extension",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, seated in a leg extension machine, back against the pad, knees bent 90 degrees, ankles behind the roller pad. The quadriceps are bright red, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Leg Extension\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: legs extended straight, lifting the roller pad. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure extends the knees to lift the roller pad until the legs are straight in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "lying_leg_curl",
+    "name": "Lying Leg Curl",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, lying face down on a lying leg curl machine, legs straight, ankles under the roller pad. The hamstrings are bright red, the calves soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Lying Leg Curl\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: knees bent, heels curled up toward the glutes. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure curls the heels up toward the glutes in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "seated_leg_curl",
+    "name": "Seated Leg Curl",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, seated in a seated leg curl machine, legs straight out in front, roller pad behind the lower calves, thigh pad holding the legs down. The hamstrings are bright red, the calves soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Seated Leg Curl\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: knees bent, the roller pad curled down and back under the seat. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure curls the roller pad down and back under the seat in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "barbell_hip_thrust",
+    "name": "Barbell Hip Thrust",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, upper back resting against the edge of a bench, feet flat on the floor, hips low near the floor, a padded barbell across the hips. The glutes are bright red, the hamstrings and inner thighs (adductors) soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Barbell Hip Thrust\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: hips driven up until the body forms a straight line from shoulders to knees, shins vertical. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure drives the hips up until the body is straight from shoulders to knees in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "glute_bridge",
+    "name": "Glute Bridge",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, lying on its back on the floor, knees bent, feet flat, arms by the sides. The glutes are bright red, the hamstrings soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Glute Bridge\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: hips raised until the body forms a straight line from shoulders to knees. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure lifts the hips up until the body is straight from shoulders to knees in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "standing_calf_raise",
+    "name": "Standing Calf Raise",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, standing in a standing calf raise machine, shoulders under the pads, balls of the feet on the edge of the platform, heels lowered below the platform. The calves are bright red, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Standing Calf Raise\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: raised high onto the toes, heels as high as possible, knees straight. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure rises high onto the toes in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "seated_calf_raise",
+    "name": "Seated Calf Raise",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, seated in a seated calf raise machine, knees under the pad, balls of the feet on the platform, heels lowered. The calves are bright red, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Seated Calf Raise\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: heels raised high onto the toes, lifting the knee pad. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure raises the heels high onto the toes in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "hip_abduction_machine",
+    "name": "Hip Abduction Machine",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen from straight in front, seated in a hip abduction machine, back against the pad, knees together with the pads on the outside of the knees. The outer hips (gluteus medius) are bright red, the glutes soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Hip Abduction Machine\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: knees pushed apart as wide as possible. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure pushes the knees apart against the pads in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "hip_adduction_machine",
+    "name": "Hip Adduction Machine",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen from straight in front, seated in a hip adduction machine, back against the pad, legs spread wide with the pads on the inside of the knees. The inner thighs (adductors) are bright red, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Hip Adduction Machine\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: knees squeezed together. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure squeezes the knees together against the pads in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "plank",
+    "name": "Plank",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, in a forearm plank on the floor, forearms under the shoulders, body in a straight line from head to heels, abs braced. The abdominals are bright red, the obliques and glutes soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Plank\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: the same forearm plank held steady, body in a straight line. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure holds a steady forearm plank, breathing calmly in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "crunch",
+    "name": "Crunch",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, lying on its back on the floor, knees bent, feet flat, fingertips lightly behind the head. The abdominals are bright red, the obliques soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Crunch\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: shoulders and upper back curled up off the floor, lower back still on the floor. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure curls the shoulders up off the floor in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "hanging_leg_raise",
+    "name": "Hanging Leg Raise",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, hanging from a pull-up bar with straight arms, legs hanging straight down. The abdominals are bright red, the obliques and forearms soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Hanging Leg Raise\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: legs raised straight in front until parallel to the floor. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure raises the straight legs up in front until parallel to the floor in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "cable_crunch",
+    "name": "Kneeling Cable Crunch",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, kneeling facing a high cable pulley, holding a rope beside the head, hips high, torso upright. The abdominals are bright red, the obliques soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Kneeling Cable Crunch\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: torso curled down toward the knees, elbows toward the thighs, hips staying in place. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure curls the torso down toward the knees, hips staying in place in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "russian_twist",
+    "name": "Russian Twist",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen from straight in front, seated on the floor, knees bent, feet just off the floor, torso leaning back 45 degrees, hands clasped in front of the chest, torso turned to its right. The obliques are bright red, the abdominals soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Russian Twist\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: torso rotated to its left, hands beside the left hip. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure rotates the torso from one side to the other in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "ab_wheel_rollout",
+    "name": "Ab Wheel Rollout",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, kneeling on the floor holding an ab wheel under the shoulders, arms straight. The abdominals are bright red, the obliques and lats (latissimus dorsi) soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Ab Wheel Rollout\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: rolled forward until the body is almost straight and close to the floor, arms extended overhead, back flat. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure rolls the ab wheel forward until the body is almost straight in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  }
+]
