@@ -8,6 +8,7 @@ import kotlinx.serialization.Serializable
 @Serializable data object CoachRoute
 @Serializable data object SettingsRoute
 @Serializable data object UpdateRoute
+@Serializable data object CalendarRoute
 
 /** Pick a training method; [methodId] pre-opens the create dialog for that method. */
 @Serializable data class MethodsRoute(val methodId: String? = null)

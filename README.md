@@ -8,12 +8,16 @@ Gemini design a plan for you.
 ## Features (v1)
 
 - **Training methods:** Push Pull Legs (6-day A/B and 3-day), Upper / Lower, Single muscle
-  ("bro split"), Arnold split, Full body and Custom.
+  ("bro split"), Arnold split, Full body, Home: Legs & Abs (no equipment) and Custom.
 - **Plan editor:** separate days (Push A, Pull A, Legs A, Push B, …). You can add, remove,
   reorder or swap exercises, edit sets, reps, rest and notes, and add or rename days.
   You can also start from the recommended picks for a method.
-- **82 exercises and machines** with step-by-step instructions, tips, common mistakes and
-  typical sets and reps.
+- **98 exercises and machines** with step-by-step instructions, tips, common mistakes and
+  typical sets and reps, including 16 bodyweight leg and ab exercises for training at home.
+- **Plan day:** swipe through the day's exercises on the card; the numbered list highlights
+  the one shown. Tick exercises done; when all are done the day is marked done for today.
+- **Streak calendar:** a month calendar of workout days and a streak that survives Sundays
+  and one rest day a week (train 5 of Monday to Saturday). Days can also be marked by hand.
 - **Animated demonstrations.** A procedurally animated figure shows the full rep at a
   realistic tempo, using the equipment for that exercise (barbell, dumbbells, cables,
   machines, bench…). It can play slower, and the primary muscles are shown in red and

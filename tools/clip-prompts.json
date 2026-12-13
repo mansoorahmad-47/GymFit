@@ -572,5 +572,117 @@
     "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, kneeling on the floor holding an ab wheel under the shoulders, arms straight. The abdominals are bright red, the obliques and lats (latissimus dorsi) soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Ab Wheel Rollout\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
     "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: rolled forward until the body is almost straight and close to the floor, arms extended overhead, back flat. Nothing else changes. No text, no labels.",
     "video": "The anatomical figure rolls the ab wheel forward until the body is almost straight in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "bodyweight_squat",
+    "name": "Bodyweight Squat",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, standing tall with feet shoulder-width apart, arms by the sides. The quadriceps and glutes are bright red, the hamstrings and inner thighs (adductors) soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Bodyweight Squat\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: deep squat with thighs below parallel, arms reaching straight forward, chest up, heels on the floor. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure squats down with arms reaching forward in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "jump_squat",
+    "name": "Jump Squat",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, in a deep squat with thighs parallel to the floor, arms swung back. The quadriceps and glutes are bright red, the calves and hamstrings soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Jump Squat\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: in the air after an explosive jump, legs straight, toes pointed, arms overhead. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure jumps explosively out of the squat in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "reverse_lunge",
+    "name": "Reverse Lunge",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, standing tall with hands on the hips. The quadriceps and glutes are bright red, the hamstrings and inner thighs (adductors) soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Reverse Lunge\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: in a reverse lunge after stepping back, both knees bent 90 degrees, back knee just above the floor, torso upright. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure steps back into a reverse lunge in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "bodyweight_bulgarian_split_squat",
+    "name": "Bulgarian Split Squat (Bodyweight)",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, standing in a split stance with the top of the rear foot resting on a chair behind, torso upright. The quadriceps and glutes are bright red, the inner thighs (adductors) and hamstrings soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Bulgarian Split Squat (Bodyweight)\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: lowered until the front thigh is parallel to the floor and the rear knee is near the floor. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure lowers straight down into the split squat in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "wall_sit",
+    "name": "Wall Sit",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, back flat against a wall, thighs parallel to the floor, knees over the ankles, hands resting on the thighs. The quadriceps are bright red, the glutes and inner thighs (adductors) soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Wall Sit\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: the same wall sit held steady. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure holds a steady wall sit, breathing calmly in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "single_leg_glute_bridge",
+    "name": "Single-Leg Glute Bridge",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, lying on its back, one knee bent with the foot flat, the other leg straight and raised, arms on the floor. The glutes are bright red, the hamstrings soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Single-Leg Glute Bridge\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: hips lifted until the body is straight from shoulders to knee, the free leg still straight in line with the body. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure drives the hips up on one leg in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "bodyweight_calf_raise",
+    "name": "Calf Raise on a Step",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, standing on the edge of a step with the balls of the feet, heels lowered below the step, one hand on a wall. The calves are bright red, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Calf Raise on a Step\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: raised high onto the toes, heels as high as possible. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure rises high onto the toes in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "step_up",
+    "name": "Step-Up",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, one whole foot on top of a sturdy box, the other foot on the floor behind, leaning slightly forward. The quadriceps and glutes are bright red, the hamstrings and calves soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Step-Up\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: standing tall on top of the box on the working leg, the other knee lifted beside it. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure steps up onto the box by driving through the front foot in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "lying_leg_raise",
+    "name": "Lying Leg Raise",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, lying on its back, legs straight with heels just above the floor, arms by the sides. The abdominals are bright red, the obliques soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Lying Leg Raise\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: legs raised straight until they point at the ceiling, lower back on the floor. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure raises the straight legs up to vertical in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "reverse_crunch",
+    "name": "Reverse Crunch",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, lying on its back, knees bent 90 degrees with thighs vertical, arms by the sides. The abdominals are bright red, the obliques soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Reverse Crunch\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: hips curled off the floor with the knees pulled toward the chest. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure curls the hips up off the floor in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "bicycle_crunch",
+    "name": "Bicycle Crunch",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, lying on its back with shoulders lifted, hands behind the head, right knee pulled in and left leg extended. The abdominals and obliques are bright red, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Bicycle Crunch\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: torso twisted the other way with the left knee pulled in and the right leg extended. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure pedals the legs while twisting the torso in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "mountain_climber",
+    "name": "Mountain Climber",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, in a high plank with straight arms, one knee driven toward the chest. The abdominals are bright red, the obliques, front shoulders and quadriceps soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Mountain Climber\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: the same high plank with the other knee driven toward the chest. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure drives the knees in toward the chest one after the other in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "dead_bug",
+    "name": "Dead Bug",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, lying on its back, arms pointing straight up, knees bent 90 degrees over the hips. The abdominals are bright red, the obliques soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Dead Bug\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: one arm reaching overhead and the opposite leg extended just above the floor, lower back flat. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure slowly extends the opposite arm and leg in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "flutter_kicks",
+    "name": "Flutter Kicks",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, lying on its back, straight legs raised a few inches, one leg slightly higher than the other. The abdominals are bright red, the obliques soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Flutter Kicks\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: the same position with the other leg higher. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure kicks the straight legs up and down in small fast movements in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "hollow_body_hold",
+    "name": "Hollow Body Hold",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, lying on its back in a shallow banana shape, arms overhead and legs straight, shoulders and feet off the floor. The abdominals are bright red, the obliques soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Hollow Body Hold\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: the same hollow hold held steady. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure holds the hollow body position, breathing calmly in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
+  },
+  {
+    "id": "sit_up",
+    "name": "Sit-Up",
+    "pose_a": "The same anatomical figure as in the reference image (grey-white muscles, no skin), seen exactly side-on from its right side, lying on its back, knees bent, feet flat, arms crossed on the chest. The abdominals are bright red, the obliques soft amber, every other muscle grey-white. Correct, realistic gym technique for the exercise \"Sit-Up\". Plain dark charcoal background, soft studio lighting. The whole figure and all equipment are in frame, with generous empty space around them, so everything stays in frame through the whole movement. No text, no labels.",
+    "pose_b": "The exact same figure, equipment, camera angle, framing, lighting and muscle colours as the reference image. Only the pose changes: sitting up with the chest close to the thighs. Nothing else changes. No text, no labels.",
+    "video": "The anatomical figure curls all the way up into a sitting position in one smooth, steady, controlled movement from the first frame to the last frame, with correct, realistic gym technique. Static camera; the equipment and background do not change. The muscle colours stay exactly the same. Sound: a soft clink of gym equipment and one calm exhale. No text."
   }
 ]

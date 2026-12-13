@@ -37,6 +37,8 @@ data class WorkoutMethod(
     val daysPerWeek: String,
     val level: String,
     val days: List<DayTemplate>,
+    /** Needs no gym: bodyweight exercises you can do at home. */
+    val atHome: Boolean = false,
 )
 
 private fun e(id: String, sets: Int, reps: String) = DefaultEntry(id, sets, reps)
@@ -265,6 +267,51 @@ object WorkoutMethods {
         ),
     )
 
+    private val HOME_LEGS = listOf(QUADS, GLUTES, HAMSTRINGS, CALVES)
+    private val CORE = listOf(ABS, OBLIQUES)
+
+    val HOME_LEGS_ABS = WorkoutMethod(
+        id = "home_legs_abs",
+        name = "Home: Legs & Abs",
+        tagline = "No equipment, just your bodyweight",
+        description = "Five short sessions you can do at home with nothing but a chair, a step and a wall. Alternates leg days and ab days, with one combined day.",
+        daysPerWeek = "5 days",
+        level = "All levels",
+        atHome = true,
+        days = listOf(
+            DayTemplate(
+                "Legs A", HOME_LEGS, listOf(
+                    e("bodyweight_squat", 4, "15-20"), e("reverse_lunge", 3, "10-12"), e("single_leg_glute_bridge", 3, "10-12"),
+                    e("wall_sit", 3, "30-45s"), e("bodyweight_calf_raise", 3, "15-20"),
+                ),
+            ),
+            DayTemplate(
+                "Abs A", CORE, listOf(
+                    e("lying_leg_raise", 3, "10-15"), e("bicycle_crunch", 3, "16-24"), e("dead_bug", 3, "8-12"),
+                    e("plank", 3, "30-45s"), e("mountain_climber", 3, "30s"),
+                ),
+            ),
+            DayTemplate(
+                "Legs B", HOME_LEGS, listOf(
+                    e("jump_squat", 3, "10-12"), e("bodyweight_bulgarian_split_squat", 3, "8-12"), e("step_up", 3, "10-12"),
+                    e("glute_bridge", 3, "15-20"), e("bodyweight_calf_raise", 3, "15-20"),
+                ),
+            ),
+            DayTemplate(
+                "Abs B", CORE, listOf(
+                    e("reverse_crunch", 3, "12-15"), e("flutter_kicks", 3, "20-30s"), e("hollow_body_hold", 3, "20-30s"),
+                    e("russian_twist", 3, "20"), e("sit_up", 3, "12-15"),
+                ),
+            ),
+            DayTemplate(
+                "Legs & Abs", HOME_LEGS + CORE, listOf(
+                    e("bodyweight_squat", 3, "20"), e("reverse_lunge", 3, "12"), e("wall_sit", 2, "45s"),
+                    e("mountain_climber", 3, "30-45s"), e("lying_leg_raise", 3, "12"), e("plank", 3, "45s"),
+                ),
+            ),
+        ),
+    )
+
     val CUSTOM = WorkoutMethod(
         id = "custom",
         name = "Custom",
@@ -275,7 +322,7 @@ object WorkoutMethods {
         days = listOf(DayTemplate("Day 1", emptyList()), DayTemplate("Day 2", emptyList()), DayTemplate("Day 3", emptyList())),
     )
 
-    val all: List<WorkoutMethod> = listOf(PPL6, PPL3, UPPER_LOWER, SINGLE_MUSCLE, ARNOLD, FULL_BODY, CUSTOM)
+    val all: List<WorkoutMethod> = listOf(PPL6, PPL3, UPPER_LOWER, SINGLE_MUSCLE, ARNOLD, FULL_BODY, HOME_LEGS_ABS, CUSTOM)
 
     fun byId(id: String?): WorkoutMethod? = all.firstOrNull { it.id == id }
 

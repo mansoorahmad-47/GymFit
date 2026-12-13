@@ -72,6 +72,8 @@ import com.gymfit.app.ui.home.HomeScreen
 import com.gymfit.app.ui.library.LibraryScreen
 import com.gymfit.app.ui.library.MuscleScreen
 import com.gymfit.app.ui.methods.MethodsScreen
+import com.gymfit.app.ui.calendar.CalendarScreen
+import com.gymfit.app.ui.navigation.CalendarRoute
 import com.gymfit.app.ui.navigation.CoachRoute
 import com.gymfit.app.ui.navigation.ExerciseDetailRoute
 import com.gymfit.app.ui.navigation.ExercisePickerRoute
@@ -133,6 +135,7 @@ class AppNavigator(private val nav: NavHostController) {
         nav.navigate(ExercisePickerRoute(planId, dayId, replaceEntryId))
 
     fun update() = nav.navigate(UpdateRoute) { launchSingleTop = true }
+    fun calendar() = nav.navigate(CalendarRoute) { launchSingleTop = true }
 }
 
 @Composable
@@ -183,6 +186,7 @@ fun GymFitApp(openUpdateRequest: MutableStateFlow<Boolean>) {
             composable<CoachRoute> { CoachScreen(navigator) }
             composable<SettingsRoute> { SettingsScreen(navigator) }
             composable<UpdateRoute> { UpdateScreen(navigator) }
+            composable<CalendarRoute> { CalendarScreen(navigator) }
             composable<MethodsRoute> { MethodsScreen(navigator, it.toRoute<MethodsRoute>().methodId) }
             composable<PlanEditorRoute> {
                 val r = it.toRoute<PlanEditorRoute>()

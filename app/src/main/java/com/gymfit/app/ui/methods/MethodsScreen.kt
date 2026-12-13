@@ -50,6 +50,7 @@ import kotlinx.coroutines.launch
 
 private val DAY_OPTIONS = listOf("2–3 days", "4 days", "5–6 days", "Not sure")
 private val LEVELS = listOf("Beginner", "Intermediate", "Advanced")
+private val PLACES = listOf("Gym", "Home, no equipment")
 
 private fun fitsDays(m: WorkoutMethod, choice: Int): Boolean {
     val n = m.days.size
@@ -71,13 +72,16 @@ fun MethodsScreen(nav: AppNavigator, preselectedId: String?) {
     val c = GymFit.colors
     var days by rememberSaveable { mutableIntStateOf(3) }
     var level by rememberSaveable { mutableStateOf<Int?>(null) }
+    var place by rememberSaveable { mutableIntStateOf(if (WorkoutMethods.byId(preselectedId)?.atHome == true) 1 else 0) }
     var showAll by rememberSaveable { mutableStateOf(preselectedId != null) }
     var picked by rememberSaveable { mutableStateOf(preselectedId) }
     var creating by remember { mutableStateOf(false) }
 
-    val candidates = WorkoutMethods.all.filter { it.id != WorkoutMethods.CUSTOM.id }
-    val matches = candidates.filter { fitsDays(it, days) && fitsLevel(it, level) }
-    val also = candidates.filter { fitsDays(it, days) && !fitsLevel(it, level) }
+    val atHome = place == 1
+    val candidates = WorkoutMethods.all.filter { it.id != WorkoutMethods.CUSTOM.id && it.atHome == atHome }
+    // There are few home plans, so the day count and level only narrow down gym plans.
+    val matches = if (atHome) candidates else candidates.filter { fitsDays(it, days) && fitsLevel(it, level) }
+    val also = if (atHome) emptyList() else candidates.filter { fitsDays(it, days) && !fitsLevel(it, level) }
     val selected = WorkoutMethods.byId(picked) ?: matches.firstOrNull()
     val isBest = selected != null && selected == matches.firstOrNull()
 
@@ -95,10 +99,18 @@ fun MethodsScreen(nav: AppNavigator, preselectedId: String?) {
     LazyColumn(Modifier.fillMaxSize().background(c.bg), contentPadding = PaddingValues(bottom = 24.dp)) {
         item { GfTopBar(onBack = nav::back, overline = "New plan") }
         item {
-            Text("How often can you train?", style = GymFitType.heading, color = c.ink, modifier = Modifier.padding(horizontal = 24.dp))
+            Text("Where do you train?", style = GymFitType.heading, color = c.ink, modifier = Modifier.padding(horizontal = 24.dp))
         }
         item {
             Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                PLACES.forEachIndexed { i, label ->
+                    GfChip(label, selected = place == i, onClick = { place = i; picked = null }, modifier = Modifier.weight(if (i == 1) 1.6f else 1f))
+                }
+            }
+        }
+        item { Overline("How often can you train?", Modifier.padding(start = 24.dp, top = 18.dp, bottom = 8.dp)) }
+        item {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 DAY_OPTIONS.forEachIndexed { i, label ->
                     GfChip(label, selected = days == i, onClick = { days = i; picked = null }, modifier = Modifier.weight(1f))
                 }

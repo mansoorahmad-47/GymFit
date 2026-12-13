@@ -3671,6 +3671,672 @@
         "crunch",
         "russian_twist"
       ]
+    },
+    {
+      "id": "bodyweight_squat",
+      "name": "Bodyweight Squat",
+      "equipment": "bodyweight",
+      "category": "legs",
+      "mechanic": "compound",
+      "level": "beginner",
+      "primary": [
+        "quads",
+        "glutes"
+      ],
+      "secondary": [
+        "hamstrings",
+        "adductors"
+      ],
+      "pattern": "squat",
+      "animation": "air_squat",
+      "sets": 3,
+      "reps": "15-20",
+      "rest": 60,
+      "description": "The basic squat with no weights. The best home exercise for your quads and glutes.",
+      "instructions": [
+        "Stand with your feet shoulder-width apart, toes turned out slightly.",
+        "Push your hips back and bend your knees, reaching your arms forward for balance.",
+        "Lower until your thighs are at least parallel to the floor, chest up and heels down.",
+        "Drive through your whole foot to stand back up and squeeze your glutes at the top."
+      ],
+      "tips": [
+        "Keep your knees in line with your toes.",
+        "Take 3 seconds on the way down to make it harder.",
+        "Once 20 reps feel easy, add a 2-second pause at the bottom."
+      ],
+      "mistakes": [
+        "Heels lifting off the floor.",
+        "Knees caving inward.",
+        "Stopping well above parallel."
+      ],
+      "substitutes": [
+        "goblet_squat",
+        "jump_squat",
+        "wall_sit",
+        "bodyweight_bulgarian_split_squat"
+      ]
+    },
+    {
+      "id": "jump_squat",
+      "name": "Jump Squat",
+      "equipment": "bodyweight",
+      "category": "legs",
+      "mechanic": "compound",
+      "level": "intermediate",
+      "primary": [
+        "quads",
+        "glutes"
+      ],
+      "secondary": [
+        "calves",
+        "hamstrings"
+      ],
+      "pattern": "squat",
+      "animation": "jump_squat",
+      "sets": 3,
+      "reps": "10-15",
+      "rest": 60,
+      "description": "An explosive squat that adds a jump. Builds power and gets your heart rate up with no equipment.",
+      "instructions": [
+        "Stand with your feet shoulder-width apart.",
+        "Squat down until your thighs are about parallel to the floor.",
+        "Jump straight up as high as you can, swinging your arms overhead.",
+        "Land softly on the balls of your feet and sink straight into the next squat."
+      ],
+      "tips": [
+        "Land as quietly as you can.",
+        "Rest a moment between reps if your form gets sloppy.",
+        "Train on a mat or carpet rather than a hard floor."
+      ],
+      "mistakes": [
+        "Landing with straight, locked knees.",
+        "Knees caving in on the landing.",
+        "Rushing so the squat gets shallow."
+      ],
+      "substitutes": [
+        "bodyweight_squat",
+        "reverse_lunge",
+        "step_up"
+      ]
+    },
+    {
+      "id": "reverse_lunge",
+      "name": "Reverse Lunge",
+      "equipment": "bodyweight",
+      "category": "legs",
+      "mechanic": "compound",
+      "level": "beginner",
+      "primary": [
+        "quads",
+        "glutes"
+      ],
+      "secondary": [
+        "hamstrings",
+        "adductors"
+      ],
+      "pattern": "lunge",
+      "animation": "lunge",
+      "sets": 3,
+      "reps": "10-12",
+      "rest": 60,
+      "description": "A lunge where you step backwards. Easier on the knees than a forward lunge and great for balance.",
+      "instructions": [
+        "Stand tall with your hands on your hips.",
+        "Take a long step back with one foot and lower until both knees are bent about 90 degrees.",
+        "Keep the back knee just above the floor and your torso upright.",
+        "Push through the front heel to return to standing, then switch legs."
+      ],
+      "tips": [
+        "Count one rep per leg.",
+        "Keep most of your weight on the front foot.",
+        "Hold a full backpack to make it harder."
+      ],
+      "mistakes": [
+        "Taking a step that is too short.",
+        "Front knee caving inward.",
+        "Leaning far forward."
+      ],
+      "substitutes": [
+        "dumbbell_lunge",
+        "bodyweight_bulgarian_split_squat",
+        "step_up"
+      ]
+    },
+    {
+      "id": "bodyweight_bulgarian_split_squat",
+      "name": "Bulgarian Split Squat (Bodyweight)",
+      "equipment": "bodyweight",
+      "category": "legs",
+      "mechanic": "compound",
+      "level": "intermediate",
+      "primary": [
+        "quads",
+        "glutes"
+      ],
+      "secondary": [
+        "adductors",
+        "hamstrings"
+      ],
+      "pattern": "lunge",
+      "animation": "split_squat",
+      "sets": 3,
+      "reps": "8-12",
+      "rest": 75,
+      "description": "A single-leg squat with the back foot on a chair or sofa. Hard enough to build strong legs without weights.",
+      "instructions": [
+        "Stand about two steps in front of a sturdy chair or sofa and rest the top of your back foot on it.",
+        "Lower straight down until your front thigh is parallel to the floor.",
+        "Keep your torso tall and the front knee over the middle of the foot.",
+        "Push through the front foot to stand back up. Finish all reps, then switch legs."
+      ],
+      "tips": [
+        "Put the chair against a wall so it cannot slide.",
+        "Place the front foot far enough forward that the heel stays down.",
+        "Hold onto a wall at first if you lose your balance."
+      ],
+      "mistakes": [
+        "Front heel lifting.",
+        "Pushing off with the back leg.",
+        "Bouncing at the bottom."
+      ],
+      "substitutes": [
+        "bulgarian_split_squat",
+        "reverse_lunge",
+        "step_up"
+      ]
+    },
+    {
+      "id": "wall_sit",
+      "name": "Wall Sit",
+      "equipment": "bodyweight",
+      "category": "legs",
+      "mechanic": "isolation",
+      "level": "beginner",
+      "primary": [
+        "quads"
+      ],
+      "secondary": [
+        "glutes",
+        "adductors"
+      ],
+      "pattern": "squat",
+      "animation": "wall_sit",
+      "sets": 3,
+      "reps": "30-60s",
+      "rest": 60,
+      "description": "A static hold with your back against a wall and thighs parallel to the floor. Burns out the quads.",
+      "instructions": [
+        "Stand with your back flat against a wall and your feet about two feet out from it.",
+        "Slide down until your thighs are parallel to the floor and your knees are over your ankles.",
+        "Hold the position and keep breathing steadily.",
+        "Slide back up the wall to finish."
+      ],
+      "tips": [
+        "Add 10 seconds every week.",
+        "Keep your hands off your thighs.",
+        "Push your lower back into the wall."
+      ],
+      "mistakes": [
+        "Hips higher than the knees.",
+        "Knees going past the toes.",
+        "Holding your breath."
+      ],
+      "substitutes": [
+        "bodyweight_squat",
+        "leg_extension",
+        "goblet_squat"
+      ]
+    },
+    {
+      "id": "single_leg_glute_bridge",
+      "name": "Single-Leg Glute Bridge",
+      "equipment": "bodyweight",
+      "category": "legs",
+      "mechanic": "isolation",
+      "level": "intermediate",
+      "primary": [
+        "glutes"
+      ],
+      "secondary": [
+        "hamstrings"
+      ],
+      "pattern": "hip_thrust",
+      "animation": "single_leg_bridge",
+      "sets": 3,
+      "reps": "10-12",
+      "rest": 60,
+      "description": "A glute bridge on one leg. Doubles the load on each glute with no equipment.",
+      "instructions": [
+        "Lie on your back with one knee bent and that foot flat on the floor; keep the other leg straight.",
+        "Push through the heel to lift your hips until your body is straight from shoulders to knee.",
+        "Squeeze your glutes at the top for a second.",
+        "Lower slowly, finish all reps, then switch legs."
+      ],
+      "tips": [
+        "Keep your hips level, not tilting to one side.",
+        "Push through the heel, not the toes.",
+        "Rest your arms on the floor for balance."
+      ],
+      "mistakes": [
+        "Arching the lower back instead of squeezing the glutes.",
+        "Hips dropping on the free-leg side.",
+        "Rushing the reps."
+      ],
+      "substitutes": [
+        "glute_bridge",
+        "barbell_hip_thrust",
+        "step_up"
+      ]
+    },
+    {
+      "id": "bodyweight_calf_raise",
+      "name": "Calf Raise on a Step",
+      "equipment": "bodyweight",
+      "category": "legs",
+      "mechanic": "isolation",
+      "level": "beginner",
+      "primary": [
+        "calves"
+      ],
+      "secondary": [],
+      "pattern": "calf_raise",
+      "animation": "calf_raise_bw",
+      "sets": 3,
+      "reps": "15-20",
+      "rest": 45,
+      "description": "Calf raises standing on a step, with a hand on the wall for balance. Full stretch at the bottom, full squeeze at the top.",
+      "instructions": [
+        "Stand on a step with the balls of your feet on the edge and a hand on the wall.",
+        "Lower your heels below the step until you feel a stretch in your calves.",
+        "Rise as high as you can onto your toes.",
+        "Pause at the top, then lower slowly."
+      ],
+      "tips": [
+        "Do one leg at a time once both legs feel easy.",
+        "Pause for a second at the bottom too.",
+        "Keep your knees straight but not locked."
+      ],
+      "mistakes": [
+        "Bouncing at the bottom.",
+        "Only moving through half the range.",
+        "Leaning on the wall instead of just touching it."
+      ],
+      "substitutes": [
+        "standing_calf_raise",
+        "seated_calf_raise"
+      ]
+    },
+    {
+      "id": "step_up",
+      "name": "Step-Up",
+      "equipment": "bodyweight",
+      "category": "legs",
+      "mechanic": "compound",
+      "level": "beginner",
+      "primary": [
+        "quads",
+        "glutes"
+      ],
+      "secondary": [
+        "hamstrings",
+        "calves"
+      ],
+      "pattern": "lunge",
+      "animation": "step_up",
+      "sets": 3,
+      "reps": "10-12",
+      "rest": 60,
+      "description": "Stepping up onto a sturdy step, stair or bench. Works one leg at a time, like climbing stairs with control.",
+      "instructions": [
+        "Stand facing a sturdy step, stair or low bench.",
+        "Place one whole foot on top of it.",
+        "Drive through that foot to stand up on top, bringing the other foot up.",
+        "Step back down slowly. Finish all reps, then switch legs."
+      ],
+      "tips": [
+        "A higher step works the glutes more.",
+        "Lean slightly forward as you step up.",
+        "Hold water bottles in each hand to make it harder."
+      ],
+      "mistakes": [
+        "Pushing off with the foot on the floor.",
+        "Front knee caving inward.",
+        "Using a wobbly chair."
+      ],
+      "substitutes": [
+        "reverse_lunge",
+        "bodyweight_bulgarian_split_squat",
+        "dumbbell_lunge"
+      ]
+    },
+    {
+      "id": "lying_leg_raise",
+      "name": "Lying Leg Raise",
+      "equipment": "bodyweight",
+      "category": "core",
+      "mechanic": "isolation",
+      "level": "beginner",
+      "primary": [
+        "abs"
+      ],
+      "secondary": [
+        "obliques"
+      ],
+      "pattern": "leg_raise",
+      "animation": "lying_leg_raise",
+      "sets": 3,
+      "reps": "10-15",
+      "rest": 45,
+      "description": "Raising straight legs while lying on your back. Strong work for the lower abs.",
+      "instructions": [
+        "Lie on your back with your legs straight and your arms by your sides.",
+        "Press your lower back into the floor.",
+        "Raise your legs, keeping them straight, until they point at the ceiling.",
+        "Lower them slowly until your heels are just above the floor."
+      ],
+      "tips": [
+        "Bend your knees slightly if your lower back lifts.",
+        "Take 3 seconds to lower.",
+        "Put your hands under your hips for more support."
+      ],
+      "mistakes": [
+        "Lower back arching off the floor.",
+        "Swinging the legs.",
+        "Dropping the legs quickly."
+      ],
+      "substitutes": [
+        "hanging_leg_raise",
+        "reverse_crunch",
+        "flutter_kicks"
+      ]
+    },
+    {
+      "id": "reverse_crunch",
+      "name": "Reverse Crunch",
+      "equipment": "bodyweight",
+      "category": "core",
+      "mechanic": "isolation",
+      "level": "beginner",
+      "primary": [
+        "abs"
+      ],
+      "secondary": [
+        "obliques"
+      ],
+      "pattern": "leg_raise",
+      "animation": "reverse_crunch",
+      "sets": 3,
+      "reps": "12-15",
+      "rest": 45,
+      "description": "Curling your hips up off the floor toward your chest. A lower-ab exercise that is easy on the neck.",
+      "instructions": [
+        "Lie on your back with your knees bent 90 degrees, thighs vertical and arms by your sides.",
+        "Curl your hips off the floor, bringing your knees toward your chest.",
+        "Pause for a moment at the top.",
+        "Lower your hips slowly back to the floor."
+      ],
+      "tips": [
+        "Think of rolling your pelvis up, not swinging your legs.",
+        "Breathe out as you curl up.",
+        "Keep the movement small and controlled."
+      ],
+      "mistakes": [
+        "Using momentum.",
+        "Rolling up onto the neck.",
+        "Dropping the hips fast."
+      ],
+      "substitutes": [
+        "lying_leg_raise",
+        "hanging_leg_raise",
+        "crunch"
+      ]
+    },
+    {
+      "id": "bicycle_crunch",
+      "name": "Bicycle Crunch",
+      "equipment": "bodyweight",
+      "category": "core",
+      "mechanic": "isolation",
+      "level": "beginner",
+      "primary": [
+        "abs",
+        "obliques"
+      ],
+      "secondary": [],
+      "pattern": "rotation",
+      "animation": "bicycle_crunch",
+      "sets": 3,
+      "reps": "16-24",
+      "rest": 45,
+      "description": "A crunch with a pedalling, twisting motion. Works the front abs and the obliques together.",
+      "instructions": [
+        "Lie on your back with your hands lightly behind your head and your shoulders off the floor.",
+        "Bring one knee in while you extend the other leg.",
+        "Rotate to bring the opposite elbow toward the bent knee.",
+        "Switch sides in a smooth pedalling motion. Count each side as one rep."
+      ],
+      "tips": [
+        "Go slowly and rotate from your ribs, not your elbows.",
+        "Keep the extended leg off the floor.",
+        "Breathe out on each twist."
+      ],
+      "mistakes": [
+        "Pulling on the neck.",
+        "Rushing the reps.",
+        "Letting the straight leg drop to the floor."
+      ],
+      "substitutes": [
+        "russian_twist",
+        "crunch",
+        "dead_bug"
+      ]
+    },
+    {
+      "id": "mountain_climber",
+      "name": "Mountain Climber",
+      "equipment": "bodyweight",
+      "category": "core",
+      "mechanic": "compound",
+      "level": "beginner",
+      "primary": [
+        "abs"
+      ],
+      "secondary": [
+        "obliques",
+        "front_delts",
+        "quads"
+      ],
+      "pattern": "anti_extension",
+      "animation": "mountain_climber",
+      "sets": 3,
+      "reps": "30-45s",
+      "rest": 45,
+      "description": "Running your knees toward your chest from a high plank. Core work and cardio in one.",
+      "instructions": [
+        "Start in a high plank with your hands under your shoulders and your body straight.",
+        "Drive one knee toward your chest.",
+        "Switch legs quickly, as if running in place.",
+        "Keep your hips level and your back flat the whole time."
+      ],
+      "tips": [
+        "Go slowly for more core work, faster for more cardio.",
+        "Keep your shoulders over your hands.",
+        "Land softly on the balls of your feet."
+      ],
+      "mistakes": [
+        "Hips piking up high.",
+        "Bouncing the hips up and down.",
+        "Shoulders drifting behind the hands."
+      ],
+      "substitutes": [
+        "plank",
+        "dead_bug",
+        "hollow_body_hold"
+      ]
+    },
+    {
+      "id": "dead_bug",
+      "name": "Dead Bug",
+      "equipment": "bodyweight",
+      "category": "core",
+      "mechanic": "isolation",
+      "level": "beginner",
+      "primary": [
+        "abs"
+      ],
+      "secondary": [
+        "obliques"
+      ],
+      "pattern": "anti_extension",
+      "animation": "dead_bug",
+      "sets": 3,
+      "reps": "8-12",
+      "rest": 45,
+      "description": "Slowly extending opposite arm and leg while keeping your lower back flat. Teaches core control and protects the back.",
+      "instructions": [
+        "Lie on your back with your arms straight up and your knees bent 90 degrees over your hips.",
+        "Press your lower back into the floor.",
+        "Slowly extend one arm overhead and the opposite leg until they are just above the floor.",
+        "Return to the start and switch sides. Count each side as one rep."
+      ],
+      "tips": [
+        "Move slowly and breathe out as you extend.",
+        "Only go as far as you can keep your back flat.",
+        "Start with just the legs if it is too hard."
+      ],
+      "mistakes": [
+        "Lower back lifting off the floor.",
+        "Moving the same-side arm and leg.",
+        "Rushing."
+      ],
+      "substitutes": [
+        "plank",
+        "hollow_body_hold",
+        "bicycle_crunch"
+      ]
+    },
+    {
+      "id": "flutter_kicks",
+      "name": "Flutter Kicks",
+      "equipment": "bodyweight",
+      "category": "core",
+      "mechanic": "isolation",
+      "level": "beginner",
+      "primary": [
+        "abs"
+      ],
+      "secondary": [
+        "obliques"
+      ],
+      "pattern": "leg_raise",
+      "animation": "flutter_kicks",
+      "sets": 3,
+      "reps": "20-30s",
+      "rest": 45,
+      "description": "Small, fast alternating kicks with straight legs while lying on your back. Burns the lower abs.",
+      "instructions": [
+        "Lie on your back with your hands by your sides or under your hips.",
+        "Lift your legs a few inches off the floor.",
+        "Kick your legs up and down in small, quick, alternating movements.",
+        "Keep your lower back pressed into the floor."
+      ],
+      "tips": [
+        "Raise the legs higher to make it easier.",
+        "Keep your toes pointed and legs straight.",
+        "Breathe steadily."
+      ],
+      "mistakes": [
+        "Lower back arching.",
+        "Big, slow kicks instead of small fast ones.",
+        "Holding your breath."
+      ],
+      "substitutes": [
+        "lying_leg_raise",
+        "hollow_body_hold",
+        "reverse_crunch"
+      ]
+    },
+    {
+      "id": "hollow_body_hold",
+      "name": "Hollow Body Hold",
+      "equipment": "bodyweight",
+      "category": "core",
+      "mechanic": "isolation",
+      "level": "intermediate",
+      "primary": [
+        "abs"
+      ],
+      "secondary": [
+        "obliques"
+      ],
+      "pattern": "anti_extension",
+      "animation": "hollow_hold",
+      "sets": 3,
+      "reps": "20-40s",
+      "rest": 45,
+      "description": "Holding a shallow banana shape on your back. A gymnastics staple for a strong, flat core.",
+      "instructions": [
+        "Lie on your back with your arms overhead.",
+        "Press your lower back into the floor.",
+        "Lift your shoulders, arms and legs a few inches off the floor.",
+        "Hold the position, breathing steadily."
+      ],
+      "tips": [
+        "Bend your knees or bring your arms forward to make it easier.",
+        "Keep your chin slightly tucked.",
+        "Stop when your lower back lifts."
+      ],
+      "mistakes": [
+        "Lower back arching off the floor.",
+        "Legs too high, which makes it too easy.",
+        "Holding your breath."
+      ],
+      "substitutes": [
+        "plank",
+        "dead_bug",
+        "lying_leg_raise"
+      ]
+    },
+    {
+      "id": "sit_up",
+      "name": "Sit-Up",
+      "equipment": "bodyweight",
+      "category": "core",
+      "mechanic": "isolation",
+      "level": "beginner",
+      "primary": [
+        "abs"
+      ],
+      "secondary": [
+        "obliques"
+      ],
+      "pattern": "spinal_flexion",
+      "animation": "sit_up",
+      "sets": 3,
+      "reps": "12-20",
+      "rest": 45,
+      "description": "A full curl from lying to sitting. Works the whole front of the core.",
+      "instructions": [
+        "Lie on your back with your knees bent and feet flat; tuck your feet under a sofa if needed.",
+        "Cross your arms on your chest.",
+        "Curl up all the way until your chest is close to your thighs.",
+        "Lower back down slowly, one vertebra at a time."
+      ],
+      "tips": [
+        "Breathe out as you come up.",
+        "Keep your feet flat on the floor.",
+        "Slow down the lowering for more work."
+      ],
+      "mistakes": [
+        "Yanking on the neck.",
+        "Using momentum to swing up.",
+        "Dropping back to the floor."
+      ],
+      "substitutes": [
+        "crunch",
+        "reverse_crunch",
+        "cable_crunch"
+      ]
     }
   ]
 }
