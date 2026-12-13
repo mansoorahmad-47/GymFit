@@ -25,8 +25,10 @@ data class AppSettings(
     val aiProvider: String? = null,
     /** provider id -> chosen model */
     val aiModels: Map<String, String> = emptyMap(),
-    /** provider id -> models the key can use, as last fetched from the provider */
-    val aiModelLists: Map<String, List<String>> = emptyMap(),
+    /** provider id -> models the key can use, as last fetched (on Azure: the deployments found) */
+    val aiModelOptions: Map<String, List<String>> = emptyMap(),
+    /** provider id -> model names the user typed in (kept even when not in the fetched list) */
+    val aiUserModels: Map<String, List<String>> = emptyMap(),
     /** provider id -> API key encrypted with [SecretCipher] */
     val aiKeys: Map<String, String> = emptyMap(),
     val customBaseUrl: String = "",
@@ -42,12 +44,17 @@ data class AppSettings(
     fun modelFor(p: AiProvider): String = aiModels[p.id]?.takeIf { it.isNotBlank() } ?: p.defaultModel
     fun hasKey(p: AiProvider): Boolean = !aiKeys[p.id].isNullOrBlank()
 
-    /** Models to offer in pickers: the fetched list (or suggestions), with the current choice first. */
+    /**
+     * Models to offer in pickers: the user's own names, then the fetched list (or the
+     * built-in suggestions before anything was fetched), with the current choice first.
+     */
     fun modelChoices(p: AiProvider): List<String> {
-        val known = aiModelLists[p.id].orEmpty().ifEmpty { p.suggestedModels }
+        val known = (aiUserModels[p.id].orEmpty() + (aiModelOptions[p.id] ?: p.suggestedModels)).distinct()
         val current = modelFor(p)
         return if (current.isNotBlank() && current !in known) listOf(current) + known else known
     }
+
+    fun isUserModel(p: AiProvider, model: String): Boolean = model in aiUserModels[p.id].orEmpty()
 }
 
 object SettingsSerializer : Serializer<AppSettings> {

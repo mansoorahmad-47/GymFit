@@ -87,7 +87,7 @@ fun CoachScreen(nav: AppNavigator) {
 
     // Keys saved before model lists existed: fetch the list once so a default gets chosen.
     LaunchedEffect(provider) {
-        if (provider != null && s.aiModelLists[provider.id].isNullOrEmpty()) {
+        if (provider != null && s.aiModelOptions[provider.id] == null) {
             try {
                 container.coach.refreshModels(provider)
             } catch (_: Exception) {

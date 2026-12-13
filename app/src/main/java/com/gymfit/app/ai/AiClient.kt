@@ -1,11 +1,17 @@
 package com.gymfit.app.ai
 
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.addJsonObject
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
@@ -83,6 +89,7 @@ class AiClient(baseHttp: OkHttpClient) {
             when (provider) {
                 AiProvider.OPENAI, AiProvider.CUSTOM -> {
                     val base = if (provider == AiProvider.OPENAI) OPENAI_BASE else customBase(AiConfig(provider, apiKey, "", customBaseUrl))
+                    if (provider == AiProvider.CUSTOM && isAzure(base)) return@withContext azureDeployments(base, apiKey)
                     val body = get(joinUrl(base, "models"), authHeaders(provider, base, apiKey))
                     val ids = body["data"]?.jsonArray.orEmpty().mapNotNull { it.jsonObject["id"]?.jsonPrimitive?.contentOrNull }
                     if (provider == AiProvider.OPENAI) {
@@ -108,6 +115,58 @@ class AiClient(baseHttp: OkHttpClient) {
                 }
             }.distinct().sortedDescending()
         }
+
+    /**
+     * Azure's /models lists every model the region offers, and an API key can't list the
+     * resource's deployments. So: take the chat-capable models from /models and ask the
+     * resource about each one. An undeployed name answers 404 straight away (nothing is
+     * billed); a deployed one answers anything else and costs a few tokens.
+     */
+    private suspend fun azureDeployments(base: String, apiKey: String): List<String> = coroutineScope {
+        // Classic URL that already names one deployment: that's the only model.
+        Regex("/deployments/([^/?]+)").find(base)?.let { return@coroutineScope listOf(it.groupValues[1]) }
+        val headers = authHeaders(AiProvider.CUSTOM, base, apiKey)
+        val catalog = get(joinUrl(base, "models"), headers)["data"]?.jsonArray.orEmpty().mapNotNull { el ->
+            val o = el as? JsonObject ?: return@mapNotNull null
+            val id = o["id"]?.jsonPrimitive?.contentOrNull ?: return@mapNotNull null
+            val chat = (o["capabilities"] as? JsonObject)?.get("chat_completion")?.jsonPrimitive?.booleanOrNull
+            when {
+                chat == false -> null
+                chat == null && NON_CHAT.any { id.contains(it, ignoreCase = true) } -> null
+                else -> id
+            }
+        }
+        // Portal deployments are usually named after the model without its date suffix.
+        val candidates = catalog.flatMap { listOf(it.replace(DATE_SUFFIX, ""), it) }.distinct()
+        val limiter = Semaphore(6)
+        candidates.map { name ->
+            async(Dispatchers.IO) { limiter.withPermit { name.takeIf { isAzureDeployment(base, headers, it) } } }
+        }.awaitAll().filterNotNull().sorted()
+    }
+
+    private val probeHttp by lazy { http.newBuilder().callTimeout(25, TimeUnit.SECONDS).build() }
+
+    private fun isAzureDeployment(base: String, headers: Map<String, String>, name: String): Boolean {
+        val body = buildJsonObject {
+            put("model", name)
+            putJsonArray("messages") { addJsonObject { put("role", "user"); put("content", "hi") } }
+            put("max_completion_tokens", 1)
+        }
+        val req = Request.Builder().url(joinUrl(base, "chat/completions")).post(body.toString().toRequestBody(jsonType))
+        headers.forEach { (k, v) -> req.header(k, v) }
+        return try {
+            probeHttp.newCall(req.build()).execute().use { res ->
+                when (res.code) {
+                    404 -> false
+                    401, 403 -> throw AiException("The API key was rejected. Check it in Settings.", code = res.code)
+                    // 2xx, or 400/429 about the request itself: the deployment exists.
+                    else -> res.code < 500
+                }
+            }
+        } catch (e: IOException) {
+            false
+        }
+    }
 
     // ------------------------------------------------------------------ providers
 
@@ -308,6 +367,13 @@ class AiClient(baseHttp: OkHttpClient) {
     private fun JsonArray?.orEmpty(): List<kotlinx.serialization.json.JsonElement> = this ?: emptyList()
 
     companion object {
+        /** Model-name fragments of non-chat models (embeddings, speech, images…). */
+        val NON_CHAT = listOf(
+            "audio", "realtime", "tts", "transcribe", "image", "embed", "moderation",
+            "search", "whisper", "dall", "sora", "davinci", "babbage", "ada-",
+        )
+        private val DATE_SUFFIX = Regex("-\\d{4}-\\d{2}-\\d{2}$")
+
         private val AZURE_HOSTS = listOf(".openai.azure.com", ".cognitiveservices.azure.com", ".services.ai.azure.com")
 
         fun isAzure(url: String): Boolean {

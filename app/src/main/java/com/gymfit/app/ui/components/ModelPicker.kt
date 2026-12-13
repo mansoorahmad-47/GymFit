@@ -19,6 +19,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AssistChip
@@ -49,6 +50,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.gymfit.app.LocalAppContainer
+import com.gymfit.app.ai.AiClient
 import com.gymfit.app.ai.AiProvider
 import com.gymfit.app.data.settings.AppSettings
 import kotlinx.coroutines.launch
@@ -104,21 +106,32 @@ fun ModelPickerSheet(
         }
     }
 
-    fun choose(p: AiProvider, model: String) {
+    fun choose(p: AiProvider, model: String, typed: Boolean = false) {
+        val name = model.trim()
         container.appScope.launch {
             container.settings.update { cur ->
+                val mine = cur.aiUserModels[p.id].orEmpty()
                 cur.copy(
-                    aiModels = cur.aiModels + (p.id to model.trim()),
+                    aiModels = cur.aiModels + (p.id to name),
                     aiProvider = if (switchProvider) p.id else cur.aiProvider,
+                    aiUserModels = if (typed && name !in mine) cur.aiUserModels + (p.id to mine + name) else cur.aiUserModels,
                 )
             }
         }
         onDismiss()
     }
 
+    fun forget(p: AiProvider, model: String) {
+        container.appScope.launch {
+            container.settings.update { cur ->
+                cur.copy(aiUserModels = cur.aiUserModels + (p.id to cur.aiUserModels[p.id].orEmpty() - model))
+            }
+        }
+    }
+
     // Fetch the list the first time a provider is shown.
     LaunchedEffect(Unit) {
-        providers.filter { s.hasKey(it) && s.aiModelLists[it.id].isNullOrEmpty() }.forEach { refresh(it) }
+        providers.filter { s.hasKey(it) && s.aiModelOptions[it.id] == null }.forEach { refresh(it) }
     }
 
     val total = providers.sumOf { s.modelChoices(it).size }
@@ -140,15 +153,38 @@ fun ModelPickerSheet(
             LazyColumn(Modifier.fillMaxWidth()) {
                 for (p in providers) {
                     val models = s.modelChoices(p).filter { query.isBlank() || it.contains(query.trim(), ignoreCase = true) }
+                    val azure = p == AiProvider.CUSTOM && AiClient.isAzure(s.customBaseUrl)
                     item(key = "h-" + p.id) {
                         Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text(p.label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
+                            Text(
+                                if (azure) "Your Azure deployments" else p.label,
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.weight(1f),
+                            )
                             if (loading[p] == true) {
                                 CircularProgressIndicator(Modifier.size(20.dp).padding(2.dp), strokeWidth = 2.dp)
                                 Spacer(Modifier.width(14.dp))
                             } else if (s.hasKey(p)) {
-                                IconButton(onClick = { refresh(p) }) { Icon(Icons.Default.Refresh, contentDescription = "Reload ${p.shortLabel} models") }
+                                IconButton(onClick = { refresh(p) }) {
+                                    Icon(Icons.Default.Refresh, contentDescription = if (azure) "Check my deployments again" else "Reload ${p.shortLabel} models")
+                                }
                             }
+                        }
+                        if (azure && loading[p] == true) {
+                            Text(
+                                "Checking which models are deployed on your Azure resource… this can take up to a minute.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(horizontal = 16.dp),
+                            )
+                        } else if (azure && models.isEmpty() && s.aiModelOptions[p.id] != null) {
+                            Text(
+                                "No deployments found under their model names. Add yours with \"Type a model or deployment name\" below.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(horizontal = 16.dp),
+                            )
                         }
                         errors[p]?.let {
                             Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(horizontal = 16.dp))
@@ -169,7 +205,12 @@ fun ModelPickerSheet(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             RadioButton(selected = selected, onClick = { choose(p, m) })
-                            Text(m, style = MaterialTheme.typography.bodyLarge)
+                            Text(m, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                            if (s.isUserModel(p, m)) {
+                                IconButton(onClick = { forget(p, m) }) {
+                                    Icon(Icons.Default.Close, contentDescription = "Remove $m from the list", modifier = Modifier.size(18.dp))
+                                }
+                            }
                         }
                     }
                     item(key = "t-" + p.id) {
@@ -198,7 +239,7 @@ fun ModelPickerSheet(
             initial = s.modelFor(p),
             label = if (p == AiProvider.CUSTOM) "Model or Azure deployment name" else "Model name",
             confirmLabel = "Use",
-            onConfirm = { choose(p, it) },
+            onConfirm = { choose(p, it, typed = true) },
             onDismiss = { typing = null },
         )
     }

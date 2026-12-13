@@ -31,7 +31,7 @@ class ModelChoiceTest {
     fun choicesKeepATypedModelThatIsNotListed() {
         val s = AppSettings(
             aiModels = mapOf("custom" to "my-azure-deployment"),
-            aiModelLists = mapOf("custom" to listOf("gpt-5.1-mini")),
+            aiModelOptions = mapOf("custom" to listOf("gpt-5.1-mini")),
         )
         assertEquals(listOf("my-azure-deployment", "gpt-5.1-mini"), s.modelChoices(AiProvider.CUSTOM))
         // Nothing fetched yet: offer the built-in suggestions.

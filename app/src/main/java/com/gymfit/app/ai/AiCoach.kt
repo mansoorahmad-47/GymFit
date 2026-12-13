@@ -80,7 +80,7 @@ class AiCoach(
         settings.update { s ->
             val chosen = s.aiModels[provider.id].orEmpty()
             val models = if (chosen.isBlank() && list.isNotEmpty()) s.aiModels + (provider.id to defaultModel(provider, list)) else s.aiModels
-            s.copy(aiModelLists = s.aiModelLists + (provider.id to list), aiModels = models)
+            s.copy(aiModelOptions = s.aiModelOptions + (provider.id to list), aiModels = models)
         }
         return list
     }
@@ -208,10 +208,7 @@ class AiCoach(
     }
 
     companion object {
-        private val SPECIAL_PURPOSE = listOf(
-            "audio", "realtime", "tts", "transcribe", "image", "vision", "embed", "moderation",
-            "search", "instruct", "preview", "exp", "guard", "whisper", "dall",
-        )
+        private val SPECIAL_PURPOSE = AiClient.NON_CHAT + listOf("vision", "instruct", "preview", "exp", "guard")
 
         /** The provider's recommended model if available, else the first general-purpose one. */
         fun defaultModel(provider: AiProvider, available: List<String>): String =
