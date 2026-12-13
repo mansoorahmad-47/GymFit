@@ -34,8 +34,9 @@ Gemini design a plan for you.
 - **In-app updates (GitHub build).** The app checks GitHub Releases, notifies you,
   downloads the new APK in the background, verifies it, and installs it **over** the
   existing app, so your plans are kept.
-- **Exercise clips (optional).** Drop a realistic video clip in for any exercise and it
-  plays in place of the animated figure (see "Exercise clips" below).
+- **Realistic exercise clips.** All 13 chest exercises have a realistic, AI-generated video
+  with the working muscles glowing; other exercises show the animated figure until they get
+  a clip (see "Exercise clips" below).
 - A dark-first design system (light theme too), and offline-first storage (nothing leaves
   the phone except AI requests you make).
 
@@ -223,6 +224,18 @@ clip, save it as `app/src/main/res/raw/clip_<exercise id>.mp4` (for example
 play muted, on a loop, at 1× or 0.5×. Keep them short (4–8 seconds), 16:9 or 4:3,
 around 720p and under about 1.5 MB each, since every clip adds to the APK size. Only use
 clips you made yourself or have the rights to.
+
+The chest clips were generated with Muse (Meta's AI assistant) at 1280×720, 8 seconds each,
+then prepared with two scripts (Python 3.10+, ffmpeg):
+
+```
+python tools/clip_split.py long-video.mp4 raw/ barbell_bench_press push_up ...   # only if you got one joined video
+python tools/clip_process.py raw/ --ffmpeg path/to/ffmpeg.exe --sheets sheets/
+```
+
+`clip_process.py` cuts each clip at a point where the movement repeats exactly, so it loops
+seamlessly at normal speed, shrinks it to 480p without sound (about 100–250 KB), and writes
+it to `res/raw`. `--sheets` writes a contact sheet per clip to check the form by eye.
 
 `./gradlew testGithubDebugUnitTest` checks that every exercise points to a valid
 animation, valid muscles and valid substitutes, and that every animation solves to valid

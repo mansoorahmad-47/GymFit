@@ -1,11 +1,12 @@
-"""Turns raw Flow/Veo clips into small looping exercise clips for the app.
+"""Turns raw AI-generated clips (Muse, Flow/Veo) into small looping exercise clips for the app.
 
 Usage:  python tools/clip_process.py <raw dir> [--ffmpeg path] [--sheets dir]
 
 <raw dir> holds downloaded clips named <exercise id>.mp4. For each one this:
-  1. finds the part where the figure moves (frame differences) and trims the still ends,
-  2. cuts at the frame where the pose returns to the start, if the clip shows a full repetition;
-     otherwise plays the movement forward then backward (sped up if one direction is over 3.5 s),
+  1. if the clip shows several repetitions, keeps the longest stretch that ends exactly where it
+     began (same pose, moving the same way), so it loops seamlessly at normal speed;
+  2. otherwise trims the still ends and cuts at the frame where the pose returns to the start,
+     or plays the movement forward then backward (sped up if one direction is over 3.5 s),
      so it always loops seamlessly,
   3. scales to 480p, drops the audio and compresses it (H.264, no B-frame tricks),
 and writes app/src/main/res/raw/clip_<id>.mp4. With --sheets it also writes a contact sheet
@@ -45,11 +46,39 @@ def diff(a: bytes, b: bytes) -> float:
     return sum(abs(x - y) for x, y in zip(a, b)) / len(a)
 
 
+def repeat_loop(frames: list[bytes], fps: float) -> tuple[float, float] | None:
+    """(start, end) in seconds of the longest stretch that ends where it began, for clips that show
+    several repetitions: the frames around the end match the frames around the start (same pose,
+    moving the same way), so playing it on repeat has no visible jump. None if there is no such point."""
+    n = len(frames)
+    base = frames[0]
+    span = max(diff(f, base) for f in frames)
+    if n < fps * 4 or span <= 0:
+        return None
+
+    def mismatch(i: int, j: int) -> float:
+        return sum(diff(frames[i + k], frames[j + k]) for k in (-2, 0, 2)) / 3
+
+    min_len = int(fps * 2.0)
+    starts = range(2, min(n // 3, int(fps * 2.0)))
+    scored = [(mismatch(i, j), i, j) for i in starts for j in range(i + min_len, n - 2)]
+    if not scored:
+        return None
+    best = min(s for s, _, _ in scored)
+    if best > span * 0.2:
+        return None
+    # Of the near-perfect joins, take the longest stretch, so the loop holds as many full reps as it can.
+    _, i, j = max((j - i, i, j) for s, i, j in scored if s <= max(best * 1.15, best + 0.3))
+    return i / fps, j / fps
+
+
 def plan(frames: list[bytes], fps: float) -> tuple[float, float, bool]:
     """(start, end, ping_pong) in seconds. Loops at a natural return-to-start point when the clip has one."""
     steps = [diff(frames[i], frames[i - 1]) for i in range(1, len(frames))]
     if not steps or max(steps) < 0.3:
         return 0.0, len(frames) / fps, False  # (almost) still, e.g. a plank: loop as is
+    if loop := repeat_loop(frames, fps):
+        return loop[0], loop[1], False
     moving = [i for i, d in enumerate(steps) if d >= max(steps) * 0.15]
     pad = int(fps * 0.15)
     first = max(0, moving[0] - pad)
@@ -78,7 +107,7 @@ def process(ffmpeg: str, ffprobe: str, src: Path, sheets: Path | None) -> Path:
     graph = base + (",split[f][r0];[r0]reverse[r];[f][r]concat=n=2:v=1:a=0[v]" if ping_pong else "[v]")
     run([ffmpeg, "-y", "-v", "error", "-i", str(src), "-filter_complex", graph, "-map", "[v]", "-an",
          "-c:v", "libx264", "-preset", "slow", "-crf", "28", "-profile:v", "main", "-pix_fmt", "yuv420p",
-         "-movflags", "+faststart", str(out)])
+         "-metadata", "comment=AI-generated exercise video", "-movflags", "+faststart", str(out)])
     dur = length / speed * (2 if ping_pong else 1)
     if sheets:
         sheets.mkdir(parents=True, exist_ok=True)
