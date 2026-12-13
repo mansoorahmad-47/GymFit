@@ -42,7 +42,7 @@ enum class AiProvider(
     ),
     CUSTOM(
         id = "custom",
-        label = "OpenAI-compatible (OpenRouter, Groq, local…)",
+        label = "OpenAI-compatible (Azure OpenAI, OpenRouter, Groq…)",
         shortLabel = "Custom",
         defaultModel = "",
         suggestedModels = emptyList(),

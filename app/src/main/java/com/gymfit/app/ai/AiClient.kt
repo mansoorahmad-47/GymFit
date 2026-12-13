@@ -21,7 +21,14 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 
-class AiException(message: String, cause: Throwable? = null) : Exception(message, cause)
+class AiException(
+    message: String,
+    cause: Throwable? = null,
+    /** HTTP status of a rejected request, if any. */
+    val code: Int? = null,
+    /** The provider's own error text, if any. */
+    val detail: String = "",
+) : Exception(message, cause)
 
 data class ChatMessage(val role: Role, val content: String) {
     enum class Role { USER, ASSISTANT }
@@ -76,7 +83,7 @@ class AiClient(baseHttp: OkHttpClient) {
             when (provider) {
                 AiProvider.OPENAI, AiProvider.CUSTOM -> {
                     val base = if (provider == AiProvider.OPENAI) OPENAI_BASE else customBase(AiConfig(provider, apiKey, "", customBaseUrl))
-                    val body = get("$base/models", mapOf("Authorization" to "Bearer $apiKey"))
+                    val body = get(joinUrl(base, "models"), authHeaders(provider, base, apiKey))
                     val ids = body["data"]?.jsonArray.orEmpty().mapNotNull { it.jsonObject["id"]?.jsonPrimitive?.contentOrNull }
                     if (provider == AiProvider.OPENAI) {
                         ids.filter { id ->
@@ -104,11 +111,50 @@ class AiClient(baseHttp: OkHttpClient) {
 
     // ------------------------------------------------------------------ providers
 
+    /**
+     * Chat Completions call. Servers disagree on optional parameters: reasoning models
+     * (GPT-5.x, also on Azure) reject `max_tokens` and need `max_completion_tokens`, while
+     * some compatible servers only know `max_tokens` or don't support JSON mode. When the
+     * server rejects one of these (HTTP 400 naming the parameter), retry without it.
+     */
     private fun openAi(
         c: AiConfig, base: String, system: String, messages: List<ChatMessage>,
         jsonOutput: Boolean, maxTokens: Int, official: Boolean,
     ): String {
-        val body = buildJsonObject {
+        val url = joinUrl(base, "chat/completions")
+        val headers = authHeaders(c.provider, base, c.apiKey)
+        var tokenParam: String? = "max_completion_tokens"
+        var jsonMode = jsonOutput
+        var res: JsonObject? = null
+        while (res == null) {
+            try {
+                res = post(url, openAiBody(c, system, messages, maxTokens, tokenParam, jsonMode), headers)
+            } catch (e: AiException) {
+                val detail = e.detail.lowercase()
+                when {
+                    e.code != 400 || official -> throw e
+                    tokenParam != null && tokenParam in detail ->
+                        tokenParam = if (tokenParam == "max_completion_tokens") "max_tokens" else null
+                    jsonMode && "response_format" in detail -> jsonMode = false
+                    else -> throw e
+                }
+            }
+        }
+        val choice = res["choices"]?.jsonArray?.firstOrNull()?.jsonObject
+            ?: throw AiException("The AI returned no answer.")
+        val text = choice["message"]?.jsonObject?.get("content")?.jsonPrimitive?.contentOrNull
+        if (text.isNullOrBlank()) {
+            val reason = choice["finish_reason"]?.jsonPrimitive?.contentOrNull
+            throw AiException(if (reason == "length") "The answer was cut off. Try again or pick a larger model." else "The AI returned an empty answer.")
+        }
+        return text
+    }
+
+    private fun openAiBody(
+        c: AiConfig, system: String, messages: List<ChatMessage>,
+        maxTokens: Int, tokenParam: String?, jsonMode: Boolean,
+    ): JsonObject =
+        buildJsonObject {
             put("model", c.model)
             putJsonArray("messages") {
                 addJsonObject { put("role", "system"); put("content", system) }
@@ -119,24 +165,9 @@ class AiClient(baseHttp: OkHttpClient) {
                     }
                 }
             }
-            if (official) {
-                // Reasoning models only accept max_completion_tokens.
-                put("max_completion_tokens", maxTokens)
-                if (jsonOutput) putJsonObject("response_format") { put("type", "json_object") }
-            } else {
-                put("max_tokens", maxTokens)
-            }
+            if (tokenParam != null) put(tokenParam, maxTokens)
+            if (jsonMode) putJsonObject("response_format") { put("type", "json_object") }
         }
-        val res = post("$base/chat/completions", body, mapOf("Authorization" to "Bearer ${c.apiKey}"))
-        val choice = res["choices"]?.jsonArray?.firstOrNull()?.jsonObject
-            ?: throw AiException("The AI returned no answer.")
-        val text = choice["message"]?.jsonObject?.get("content")?.jsonPrimitive?.contentOrNull
-        if (text.isNullOrBlank()) {
-            val reason = choice["finish_reason"]?.jsonPrimitive?.contentOrNull
-            throw AiException(if (reason == "length") "The answer was cut off. Try again or pick a larger model." else "The AI returned an empty answer.")
-        }
-        return text
-    }
 
     private fun anthropicHeaders(key: String) = mapOf("x-api-key" to key, "anthropic-version" to "2023-06-01")
 
@@ -210,11 +241,16 @@ class AiClient(baseHttp: OkHttpClient) {
     }
 
     private fun customBase(c: AiConfig): String {
-        val base = c.customBaseUrl.trim().trimEnd('/')
+        val base = c.customBaseUrl.trim()
         if (base.isEmpty()) throw AiException("Set the base URL of your OpenAI-compatible API in Settings (for example https://openrouter.ai/api/v1).")
         if (!base.startsWith("https://") && !base.startsWith("http://")) throw AiException("The base URL must start with https://")
-        return base.removeSuffix("/chat/completions")
+        return base
     }
+
+    /** Azure OpenAI authenticates API keys with an `api-key` header; everyone else uses Bearer. */
+    private fun authHeaders(provider: AiProvider, base: String, apiKey: String): Map<String, String> =
+        if (provider == AiProvider.CUSTOM && isAzure(base)) mapOf("api-key" to apiKey)
+        else mapOf("Authorization" to "Bearer $apiKey")
 
     // ------------------------------------------------------------------ http
 
@@ -235,7 +271,10 @@ class AiClient(baseHttp: OkHttpClient) {
             http.newCall(request).execute().use { res ->
                 val text = res.body.string()
                 val parsed = runCatching { json.parseToJsonElement(text).jsonObject }.getOrNull()
-                if (!res.isSuccessful) throw AiException(errorMessage(res.code, parsed, text))
+                if (!res.isSuccessful) {
+                    val detail = errorDetail(parsed, text)
+                    throw AiException(errorMessage(res.code, detail), code = res.code, detail = detail)
+                }
                 return parsed ?: throw AiException("Unexpected response from the AI provider.")
             }
         } catch (e: AiException) {
@@ -245,17 +284,20 @@ class AiClient(baseHttp: OkHttpClient) {
         }
     }
 
-    private fun errorMessage(code: Int, body: JsonObject?, raw: String): String {
+    private fun errorDetail(body: JsonObject?, raw: String): String {
         val err = body?.get("error")
-        val detail = when (err) {
+        return when (err) {
             is JsonObject -> err["message"]?.jsonPrimitive?.contentOrNull
             is JsonArray -> err.firstOrNull()?.jsonObject?.get("message")?.jsonPrimitive?.contentOrNull
             null -> null
             else -> err.jsonPrimitive.contentOrNull
         } ?: body?.get("message")?.jsonPrimitive?.contentOrNull ?: raw.take(200)
+    }
+
+    private fun errorMessage(code: Int, detail: String): String {
         val hint = when (code) {
             401, 403 -> "The API key was rejected. Check it in Settings."
-            404 -> "Model or endpoint not found. Pick another model in Settings (tap \"Load models\")."
+            404 -> "Model or endpoint not found. Check the model name (on Azure: your deployment name) and base URL in Settings."
             429 -> "Rate limit or quota reached. Check your plan/billing with the provider, or wait a moment."
             in 500..599 -> "The provider had a server problem. Try again shortly."
             else -> "Request failed ($code)."
@@ -266,6 +308,23 @@ class AiClient(baseHttp: OkHttpClient) {
     private fun JsonArray?.orEmpty(): List<kotlinx.serialization.json.JsonElement> = this ?: emptyList()
 
     companion object {
+        private val AZURE_HOSTS = listOf(".openai.azure.com", ".cognitiveservices.azure.com", ".services.ai.azure.com")
+
+        fun isAzure(url: String): Boolean {
+            val host = url.substringAfter("://").substringBefore('/').substringBefore('?').substringBefore(':').lowercase()
+            return AZURE_HOSTS.any { host.endsWith(it) }
+        }
+
+        /**
+         * Appends [path] to a base URL, keeping any query string (Azure's `?api-version=…`)
+         * and tolerating a base that already ends in /chat/completions.
+         */
+        fun joinUrl(base: String, path: String): String {
+            val query = base.substringAfter('?', "")
+            val root = base.substringBefore('?').trimEnd('/').removeSuffix("/chat/completions").trimEnd('/')
+            return "$root/$path" + if (query.isNotEmpty()) "?$query" else ""
+        }
+
         const val OPENAI_BASE = "https://api.openai.com/v1"
         const val ANTHROPIC_BASE = "https://api.anthropic.com/v1"
         const val GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta"

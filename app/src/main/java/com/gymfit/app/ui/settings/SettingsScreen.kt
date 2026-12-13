@@ -246,6 +246,9 @@ private fun ProviderCard(
                         baseUrl, { baseUrl = it.trim() },
                         label = { Text("Base URL") },
                         placeholder = { Text("https://openrouter.ai/api/v1") },
+                        supportingText = {
+                            Text("Azure OpenAI: https://<resource>.openai.azure.com/openai/v1 and enter your deployment name as the model.")
+                        },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
