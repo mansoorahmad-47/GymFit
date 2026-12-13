@@ -29,8 +29,10 @@ Gemini design a plan for you.
 - **In-app updates (GitHub build).** The app checks GitHub Releases, notifies you,
   downloads the new APK in the background, verifies it, and installs it **over** the
   existing app, so your plans are kept.
-- Light, dark and Material You themes, and offline-first storage (nothing leaves the
-  phone except AI requests you make).
+- **Exercise clips (optional).** Drop a realistic video clip in for any exercise and it
+  plays in place of the animated figure (see "Exercise clips" below).
+- A dark-first design system (light theme too), and offline-first storage (nothing leaves
+  the phone except AI requests you make).
 
 ## Project layout
 
@@ -43,7 +45,10 @@ app/src/main/java/…/data/   catalog, workout methods, plans (DataStore), setti
 app/src/main/java/…/ui/     Jetpack Compose screens
 app/src/github/             self-updater (GitHub Releases + PackageInstaller)
 app/src/play/               Google Play build: no self-updater
+app/src/main/res/font/      Inter and Space Grotesk (SIL OFL 1.1, licences in assets/licenses/)
+app/src/main/res/raw/       optional exercise clips: clip_<exercise id>.mp4
 tools/animation-preview.html  browser preview of animations and body map (for editing content)
+design-system.md, design-tokens.json  colours, type, spacing and component rules for the UI
 ```
 
 Stack: Kotlin 2.5, Jetpack Compose (Material 3), Navigation Compose, DataStore,
@@ -198,6 +203,15 @@ python -m http.server 8765
 
 Then open <http://localhost:8765/tools/animation-preview.html> (`?mode=body` for the body
 map, `?filter=squat|lunge` to filter).
+
+### Exercise clips
+
+Every exercise shows the animated figure unless a clip exists for it. To add a realistic
+clip, save it as `app/src/main/res/raw/clip_<exercise id>.mp4` (for example
+`clip_barbell_bench_press.mp4`, using the `id` from `exercises.json`) and rebuild. Clips
+play muted, on a loop, at 1× or 0.5×. Keep them short (4–8 seconds), 16:9 or 4:3,
+around 720p and under about 1.5 MB each, since every clip adds to the APK size. Only use
+clips you made yourself or have the rights to.
 
 `./gradlew testGithubDebugUnitTest` checks that every exercise points to a valid
 animation, valid muscles and valid substitutes, and that every animation solves to valid

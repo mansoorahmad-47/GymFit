@@ -1,90 +1,106 @@
-@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@file:OptIn(ExperimentalLayoutApi::class)
 
 package com.gymfit.app.ui.plans
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.FitnessCenter
+import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.FitnessCenter
+import androidx.compose.material.icons.outlined.PlayCircle
+import androidx.compose.material.icons.outlined.SwapVert
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.PrimaryScrollableTabRow
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.SheetValue
-import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.gymfit.app.LocalAppContainer
-import com.gymfit.app.anim.ExerciseThumbnail
 import com.gymfit.app.data.methods.WorkoutMethods
+import com.gymfit.app.data.model.Exercise
 import com.gymfit.app.data.model.Muscle
 import com.gymfit.app.data.plans.Plan
 import com.gymfit.app.data.plans.PlanDay
 import com.gymfit.app.data.plans.PlanExercise
+import com.gymfit.app.data.plans.PlansState
 import com.gymfit.app.ui.AppNavigator
-import com.gymfit.app.ui.components.BackTopBar
+import com.gymfit.app.ui.components.Badge
+import com.gymfit.app.ui.components.BottomActionBar
 import com.gymfit.app.ui.components.ConfirmDialog
 import com.gymfit.app.ui.components.EmptyState
-import com.gymfit.app.ui.components.ExerciseRow
-import com.gymfit.app.ui.components.InfoTag
+import com.gymfit.app.ui.components.ExerciseMedia
+import com.gymfit.app.ui.components.ExerciseThumb
+import com.gymfit.app.ui.components.GfCard
+import com.gymfit.app.ui.components.GfChip
+import com.gymfit.app.ui.components.GfSheet
+import com.gymfit.app.ui.components.GfTopBar
+import com.gymfit.app.ui.components.Hairline
+import com.gymfit.app.ui.components.IconAction
+import com.gymfit.app.ui.components.MuscleLine
+import com.gymfit.app.ui.components.NodeBadge
+import com.gymfit.app.ui.components.Overline
+import com.gymfit.app.ui.components.PrimaryButton
+import com.gymfit.app.ui.components.SecondaryButton
 import com.gymfit.app.ui.components.SetsRepsDialog
+import com.gymfit.app.ui.components.StatRow
+import com.gymfit.app.ui.components.TextAction
 import com.gymfit.app.ui.components.TextInputDialog
-import com.gymfit.app.ui.components.formatRest
+import com.gymfit.app.ui.components.gfTextFieldColors
+import com.gymfit.app.ui.components.prescription
+import com.gymfit.app.ui.home.focusSummary
+import com.gymfit.app.ui.theme.GymFit
+import com.gymfit.app.ui.theme.GymFitType
 import kotlinx.coroutines.launch
 
 private sealed interface EditorDialog {
@@ -94,119 +110,151 @@ private sealed interface EditorDialog {
     data class RenameDay(val day: PlanDay) : EditorDialog
     data class DeleteDay(val day: PlanDay) : EditorDialog
     data class EditEntry(val dayId: String, val entry: PlanExercise) : EditorDialog
-    data class Swap(val dayId: String, val entry: PlanExercise) : EditorDialog
 }
 
-/** Edit a plan day by day: Push A, Pull A, Legs A… each with its own exercises. */
+/** One plan day: first exercise with its clip, the rest on a numbered timeline. */
 @Composable
 fun PlanEditorScreen(nav: AppNavigator, planId: String, initialDayId: String?) {
     val container = LocalAppContainer.current
-    val scope = rememberCoroutineScope()
+    val c = GymFit.colors
     val plan by container.plans.plan(planId).collectAsStateWithLifecycle(initialValue = null)
-    val state by container.plans.state.collectAsStateWithLifecycle(initialValue = null)
+    val state by container.plans.state.collectAsStateWithLifecycle(initialValue = PlansState())
     var loaded by rememberSaveable { mutableStateOf(false) }
     var selected by rememberSaveable { mutableIntStateOf(0) }
+    var reorder by rememberSaveable { mutableStateOf(false) }
     var dialog by remember { mutableStateOf<EditorDialog?>(null) }
-    var menu by remember { mutableStateOf(false) }
+    var menuEntry by remember { mutableStateOf<PlanExercise?>(null) }
+    var swapEntry by remember { mutableStateOf<PlanExercise?>(null) }
+    var planMenu by remember { mutableStateOf(false) }
 
     LaunchedEffect(plan) {
         val p = plan ?: return@LaunchedEffect
         if (!loaded) {
             loaded = true
-            initialDayId?.let { id -> p.days.indexOfFirst { it.id == id }.takeIf { it >= 0 }?.let { selected = it } }
+            val target = initialDayId ?: state.lastOpenedDays[p.id]
+            target?.let { id -> p.days.indexOfFirst { it.id == id }.takeIf { it >= 0 }?.let { selected = it } }
         }
         if (selected > p.days.lastIndex) selected = p.days.lastIndex.coerceAtLeast(0)
     }
-
     val p = plan
-    Scaffold(
-        topBar = {
-            BackTopBar(p?.name ?: "Plan", nav::back, actions = {
+    val dayId = p?.days?.getOrNull(selected)?.id
+    LaunchedEffect(dayId) { if (p != null && dayId != null) container.plans.setLastOpened(p.id, dayId) }
+
+    if (p == null) {
+        Box(Modifier.fillMaxSize().background(c.bg))
+        return
+    }
+    val day = p.days.getOrNull(selected)
+
+    fun updateDay(transform: (PlanDay) -> PlanDay) {
+        val d = day ?: return
+        container.appScope.launch { container.plans.updateDay(p.id, d.id, transform) }
+    }
+    fun move(entry: PlanExercise, delta: Int) = updateDay { d ->
+        val list = d.exercises.toMutableList()
+        val i = list.indexOfFirst { it.id == entry.id }
+        val j = i + delta
+        if (i < 0 || j !in list.indices) d else d.copy(exercises = list.apply { add(j, removeAt(i)) })
+    }
+    fun remove(entry: PlanExercise) = updateDay { d -> d.copy(exercises = d.exercises.filterNot { it.id == entry.id }) }
+
+    Column(Modifier.fillMaxSize().background(c.bg)) {
+        if (reorder && day != null) {
+            GfTopBar(onBack = null, title = "Reorder ${day.name}") {
+                PrimaryButton("Done", onClick = { reorder = false }, height = 44.dp, modifier = Modifier.padding(end = 8.dp))
+            }
+        } else {
+            GfTopBar(onBack = nav::back, overline = if (day != null) "Day ${selected + 1} of ${p.days.size} · ${p.name}" else p.name) {
                 Box {
-                    IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, contentDescription = "Plan options") }
-                    DropdownMenu(menu, { menu = false }) {
-                        if (p != null && state?.activePlanId != p.id) {
-                            DropdownMenuItem(text = { Text("Set as current plan") }, onClick = {
-                                menu = false
-                                scope.launch { container.plans.setActive(p.id) }
-                            })
+                    IconAction(Icons.Filled.MoreVert, "Plan options", onClick = { planMenu = true })
+                    DropdownMenu(planMenu, { planMenu = false }, containerColor = c.surfaceRaised) {
+                        if (state.activePlanId != p.id) MenuItem("Set as current plan") { planMenu = false; container.appScope.launch { container.plans.setActive(p.id) } }
+                        MenuItem("Rename plan") { planMenu = false; dialog = EditorDialog.RenamePlan }
+                        MenuItem("Add a day") { planMenu = false; dialog = EditorDialog.AddDay }
+                        if (day != null) {
+                            MenuItem("Rename \"${day.name}\"") { planMenu = false; dialog = EditorDialog.RenameDay(day) }
+                            if (p.days.size > 1) MenuItem("Delete \"${day.name}\"", danger = true) { planMenu = false; dialog = EditorDialog.DeleteDay(day) }
                         }
-                        DropdownMenuItem(text = { Text("Rename plan") }, onClick = { menu = false; dialog = EditorDialog.RenamePlan })
-                        DropdownMenuItem(text = { Text("Add a day") }, onClick = { menu = false; dialog = EditorDialog.AddDay })
-                        p?.days?.getOrNull(selected)?.let { d ->
-                            DropdownMenuItem(text = { Text("Rename \"${d.name}\"") }, onClick = { menu = false; dialog = EditorDialog.RenameDay(d) })
-                            if (p.days.size > 1) {
-                                DropdownMenuItem(text = { Text("Delete \"${d.name}\"") }, onClick = { menu = false; dialog = EditorDialog.DeleteDay(d) })
-                            }
-                        }
-                        DropdownMenuItem(text = { Text("Delete plan") }, onClick = { menu = false; dialog = EditorDialog.DeletePlan })
+                        MenuItem("Delete plan", danger = true) { planMenu = false; dialog = EditorDialog.DeletePlan }
                     }
                 }
-            })
-        },
-    ) { padding ->
-        if (p == null) {
-            Box(Modifier.padding(padding))
-            return@Scaffold
-        }
-        Column(Modifier.padding(top = padding.calculateTopPadding()).fillMaxSize()) {
-            PrimaryScrollableTabRow(selectedTabIndex = selected.coerceIn(0, p.days.size), edgePadding = 8.dp) {
-                p.days.forEachIndexed { i, d ->
-                    Tab(
-                        selected = i == selected,
-                        onClick = { selected = i },
-                        text = { Text("${d.name} (${d.exercises.size})", maxLines = 1) },
-                    )
-                }
-                Tab(
-                    selected = false,
-                    onClick = { dialog = EditorDialog.AddDay },
-                    icon = { Icon(Icons.Default.Add, contentDescription = "Add day") },
-                )
             }
-            val day = p.days.getOrNull(selected)
-            if (day == null) {
-                EmptyState(Icons.Default.FitnessCenter, "No days", "Add a training day to this plan.") {
-                    Button(onClick = { dialog = EditorDialog.AddDay }) { Text("Add day") }
+        }
+
+        val hasBar = !reorder && day != null && day.exercises.isNotEmpty()
+        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().then(if (hasBar) Modifier else Modifier.navigationBarsPadding())) {
+            val landscape = maxWidth > maxHeight && maxWidth >= 600.dp
+            when {
+                day == null -> EmptyState(
+                    Icons.Outlined.FitnessCenter, "No days yet", "Add a training day to this plan.", Modifier.padding(16.dp),
+                ) { PrimaryButton("Add a day", onClick = { dialog = EditorDialog.AddDay }, modifier = Modifier.fillMaxWidth()) }
+                reorder -> ReorderList(day, onMove = ::move)
+                else -> {
+                    val header: @Composable () -> Unit = {
+                        DayHeader(p, day, selected, onSelect = { selected = it }, onAddDay = { dialog = EditorDialog.AddDay })
+                    }
+                    val handlers = RowHandlers(
+                        open = { nav.exercise(it.exerciseId) },
+                        swap = { swapEntry = it },
+                        more = { menuEntry = it },
+                        edit = { dialog = EditorDialog.EditEntry(day.id, it) },
+                    )
+                    if (landscape) LandscapeDay(p, day, header, handlers, onReorder = { reorder = true }, nav = nav)
+                    else PortraitDay(p, day, header, handlers, onReorder = { reorder = true }, nav = nav)
                 }
-            } else {
-                DayContent(
-                    plan = p,
-                    day = day,
-                    bottomPadding = padding.calculateBottomPadding(),
-                    nav = nav,
-                    onEdit = { dialog = EditorDialog.EditEntry(day.id, it) },
-                    onSwap = { dialog = EditorDialog.Swap(day.id, it) },
-                )
+            }
+        }
+
+        if (hasBar) {
+            BottomActionBar {
+                Column(Modifier.weight(1f)) {
+                    Text("${day.exercises.size} exercises", style = GymFitType.bodyStrong, color = c.ink)
+                    Text("${day.exercises.sumOf { it.sets }} working sets", style = GymFitType.meta, color = c.inkMuted)
+                }
+                PrimaryButton("Add exercise", onClick = { nav.picker(p.id, day.id) }, icon = Icons.Filled.Add)
             }
         }
     }
 
-    val d = dialog
+    // ---- sheets
+    menuEntry?.let { entry ->
+        val ex = container.catalog.get(entry.exerciseId)
+        val index = day?.exercises?.indexOfFirst { it.id == entry.id } ?: 0
+        ExerciseMenuSheet(
+            entry, ex, index, day?.exercises?.size ?: 0, day?.name.orEmpty(),
+            onDismiss = { menuEntry = null },
+            onSwap = { menuEntry = null; swapEntry = entry },
+            onEdit = { menuEntry = null; dialog = EditorDialog.EditEntry(day!!.id, entry) },
+            onHowTo = { menuEntry = null; nav.exercise(entry.exerciseId) },
+            onReorder = { menuEntry = null; reorder = true },
+            onRemove = { menuEntry = null; remove(entry) },
+        )
+    }
+    swapEntry?.let { entry ->
+        if (day != null) SwapSheet(p.id, day.id, entry, nav, onDismiss = { swapEntry = null })
+    }
+
+    // ---- dialogs
     val close = { dialog = null }
-    if (p != null) when (d) {
+    when (val d = dialog) {
         null -> Unit
         EditorDialog.RenamePlan -> TextInputDialog("Rename plan", p.name, "Plan name", onConfirm = { name ->
-            scope.launch { container.plans.update(p.id) { it.copy(name = name) } }
+            container.appScope.launch { container.plans.update(p.id) { it.copy(name = name) } }
         }, onDismiss = close)
-        EditorDialog.DeletePlan -> ConfirmDialog("Delete plan?", "\"${p.name}\" will be removed.", "Delete", onConfirm = {
-            scope.launch {
-                container.plans.delete(p.id)
-                nav.back()
-            }
+        EditorDialog.DeletePlan -> ConfirmDialog("Delete plan?", "\"${p.name}\" and all its days will be removed.", "Delete", onConfirm = {
+            container.appScope.launch { container.plans.delete(p.id) }
+            nav.back()
         }, onDismiss = close)
         EditorDialog.AddDay -> AddDayDialog(p, onDismiss = close) { name, focus ->
-            scope.launch {
-                container.plans.update(p.id) { it.copy(days = it.days + PlanDay(name = name, focus = focus.map(Muscle::id))) }
-                selected = p.days.size
-            }
+            container.appScope.launch { container.plans.update(p.id) { it.copy(days = it.days + PlanDay(name = name, focus = focus.map(Muscle::id))) } }
+            selected = p.days.size
         }
         is EditorDialog.RenameDay -> TextInputDialog("Rename day", d.day.name, "Day name", onConfirm = { name ->
-            scope.launch { container.plans.updateDay(p.id, d.day.id) { it.copy(name = name) } }
+            container.appScope.launch { container.plans.updateDay(p.id, d.day.id) { it.copy(name = name) } }
         }, onDismiss = close)
         is EditorDialog.DeleteDay -> ConfirmDialog(
             "Delete \"${d.day.name}\"?", "This day and its ${d.day.exercises.size} exercises will be removed.", "Delete",
-            onConfirm = { scope.launch { container.plans.update(p.id) { pl -> pl.copy(days = pl.days.filterNot { it.id == d.day.id }) } } },
+            onConfirm = { container.appScope.launch { container.plans.update(p.id) { pl -> pl.copy(days = pl.days.filterNot { it.id == d.day.id }) } } },
             onDismiss = close,
         )
         is EditorDialog.EditEntry -> {
@@ -214,229 +262,329 @@ fun PlanEditorScreen(nav: AppNavigator, planId: String, initialDayId: String?) {
             SetsRepsDialog(
                 ex?.name ?: "Exercise", d.entry.sets, d.entry.reps, d.entry.restSec, d.entry.note,
                 onConfirm = { sets, reps, rest, note ->
-                    scope.launch {
+                    container.appScope.launch {
                         container.plans.updateDay(p.id, d.dayId) { day ->
-                            day.copy(exercises = day.exercises.map {
-                                if (it.id == d.entry.id) it.copy(sets = sets, reps = reps, restSec = rest, note = note) else it
-                            })
+                            day.copy(exercises = day.exercises.map { if (it.id == d.entry.id) it.copy(sets = sets, reps = reps, restSec = rest, note = note) else it })
                         }
                     }
                 },
                 onDismiss = close,
             )
         }
-        is EditorDialog.Swap -> SwapSheet(p.id, d.dayId, d.entry, nav, onDismiss = close)
+    }
+}
+
+private class RowHandlers(
+    val open: (PlanExercise) -> Unit,
+    val swap: (PlanExercise) -> Unit,
+    val more: (PlanExercise) -> Unit,
+    val edit: (PlanExercise) -> Unit,
+)
+
+@Composable
+private fun MenuItem(text: String, danger: Boolean = false, onClick: () -> Unit) {
+    DropdownMenuItem(text = { Text(text, color = if (danger) GymFit.colors.danger else GymFit.colors.ink) }, onClick = onClick)
+}
+
+@Composable
+private fun DayHeader(plan: Plan, day: PlanDay, selected: Int, onSelect: (Int) -> Unit, onAddDay: () -> Unit) {
+    val c = GymFit.colors
+    Column {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(day.name, style = GymFitType.display, color = c.ink, modifier = Modifier.weight(1f, fill = false), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(focusSummary(day.focus), style = GymFitType.meta, color = c.inkMuted, modifier = Modifier.padding(bottom = 4.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        LazyRow(
+            Modifier.padding(top = 14.dp),
+            contentPadding = PaddingValues(start = 24.dp, end = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            itemsIndexed(plan.days, key = { _, d -> d.id }) { i, d ->
+                GfChip(d.name, selected = i == selected, onClick = { onSelect(i) }, count = d.exercises.size)
+            }
+            item {
+                Box(
+                    Modifier.size(48.dp).clip(RoundedCornerShape(12.dp)).border(1.dp, c.borderControl, RoundedCornerShape(12.dp)).clickable(role = Role.Button, onClick = onAddDay),
+                    contentAlignment = Alignment.Center,
+                ) { Icon(Icons.Filled.Add, contentDescription = "Add a day", tint = c.ink) }
+            }
+        }
     }
 }
 
 @Composable
-private fun DayContent(
-    plan: Plan,
-    day: PlanDay,
-    bottomPadding: androidx.compose.ui.unit.Dp,
-    nav: AppNavigator,
-    onEdit: (PlanExercise) -> Unit,
-    onSwap: (PlanExercise) -> Unit,
-) {
+private fun CoachNote(text: String) {
+    val c = GymFit.colors
+    GfCard(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp), padding = PaddingValues(horizontal = 14.dp, vertical = 12.dp), radius = 16.dp) {
+        Row {
+            Icon(Icons.Outlined.AutoAwesome, contentDescription = null, tint = c.accentText, modifier = Modifier.size(20.dp))
+            Spacer(Modifier.width(12.dp))
+            Column {
+                Text("Coach note", style = GymFitType.meta.copy(fontWeight = GymFitType.bodyStrong.fontWeight), color = c.ink)
+                Text(text, style = GymFitType.meta, color = c.inkMuted, modifier = Modifier.padding(top = 2.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun EmptyDay(plan: Plan, day: PlanDay, nav: AppNavigator) {
     val container = LocalAppContainer.current
-    val scope = rememberCoroutineScope()
     val template = WorkoutMethods.byId(plan.methodId)?.days?.firstOrNull { it.name == day.name }
-    val focus = day.focus.mapNotNull { Muscle.fromId(it) }
-
-    fun move(entry: PlanExercise, delta: Int) = scope.launch {
-        container.plans.updateDay(plan.id, day.id) { d ->
-            val list = d.exercises.toMutableList()
-            val i = list.indexOfFirst { it.id == entry.id }
-            val j = i + delta
-            if (i < 0 || j !in list.indices) return@updateDay d
-            list.add(j, list.removeAt(i))
-            d.copy(exercises = list)
+    val defaults = template?.defaults.orEmpty().mapNotNull { def -> container.catalog.get(def.exerciseId)?.let { def to it } }
+    EmptyState(
+        Icons.Outlined.FitnessCenter,
+        "No exercises on ${day.name} yet",
+        "Pick exercises and machines for ${focusSummary(day.focus).lowercase()}, or start from the recommended picks and change them later.",
+        Modifier.padding(start = 16.dp, end = 16.dp, top = 24.dp),
+    ) {
+        PrimaryButton("Add exercises", onClick = { nav.picker(plan.id, day.id) }, icon = Icons.Filled.Add, modifier = Modifier.fillMaxWidth())
+        if (defaults.isNotEmpty()) {
+            SecondaryButton(
+                "Use recommended (${defaults.size} exercises)",
+                onClick = {
+                    container.appScope.launch {
+                        container.plans.updateDay(plan.id, day.id) { d ->
+                            d.copy(exercises = defaults.map { (def, ex) -> PlanExercise(exerciseId = ex.id, sets = def.sets, reps = def.reps, restSec = ex.restSec) })
+                        }
+                    }
+                },
+                modifier = Modifier.fillMaxWidth(), height = 52.dp, radius = 16.dp,
+            )
         }
     }
+}
 
-    LazyColumn(
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = bottomPadding + 32.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        if (plan.notes.isNotBlank()) {
-            item {
-                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
-                    Row(Modifier.padding(14.dp)) {
-                        Icon(Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(10.dp))
-                        Text(plan.notes, style = MaterialTheme.typography.bodySmall)
-                    }
-                }
-            }
-        }
-        if (focus.isNotEmpty()) {
-            item {
-                Column {
-                    Text("Targets", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Spacer(Modifier.height(6.dp))
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        focus.forEach { m -> InfoTag(m.label, Modifier.clickable { nav.muscle(m.id) }) }
-                    }
-                }
-            }
-        }
+@Composable
+private fun PortraitDay(plan: Plan, day: PlanDay, header: @Composable () -> Unit, h: RowHandlers, onReorder: () -> Unit, nav: AppNavigator) {
+    val container = LocalAppContainer.current
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
+        item { header() }
+        if (plan.notes.isNotBlank()) item { CoachNote(plan.notes) }
         if (day.exercises.isEmpty()) {
-            item {
-                EmptyState(
-                    Icons.Default.FitnessCenter,
-                    "No exercises on ${day.name} yet",
-                    "Add exercises or machines for this day. You'll see how each one is done and which muscles it works.",
-                ) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = { nav.picker(plan.id, day.id) }) { Text("Add exercises") }
-                        if (template != null && template.defaults.isNotEmpty()) {
-                            OutlinedButton(onClick = {
-                                scope.launch {
-                                    container.plans.updateDay(plan.id, day.id) { d ->
-                                        d.copy(exercises = template.defaults.mapNotNull { def ->
-                                            container.catalog.get(def.exerciseId)?.let { ex ->
-                                                PlanExercise(exerciseId = ex.id, sets = def.sets, reps = def.reps, restSec = ex.restSec)
-                                            }
-                                        })
-                                    }
-                                }
-                            }) { Text("Use recommended") }
-                        }
-                    }
-                }
-            }
+            item { EmptyDay(plan, day, nav) }
+            return@LazyColumn
         }
-        itemsIndexed(day.exercises, key = { _, e -> e.id }) { index, entry ->
-            val ex = container.catalog.get(entry.exerciseId)
-            Card(Modifier.fillMaxWidth().animateItem()) {
-                Column {
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .clickable { ex?.let { nav.exercise(it.id) } }
-                            .padding(start = 12.dp, top = 12.dp, end = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text("${index + 1}", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary, modifier = Modifier.width(24.dp))
-                        Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surfaceContainerHighest, modifier = Modifier.size(64.dp)) {
-                            if (ex != null) ExerciseThumbnail(ex, Modifier.fillMaxSize().padding(2.dp))
-                        }
-                        Spacer(Modifier.width(12.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(ex?.name ?: entry.exerciseId, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                            Text(
-                                "${entry.sets} × ${entry.reps} · ${formatRest(entry.restSec)}",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.primary,
-                            )
-                            if (ex != null) {
-                                Text(
-                                    ex.primary.joinToString { it.label },
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                            if (entry.note.isNotBlank()) {
-                                Text(entry.note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                        }
-                    }
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), horizontalArrangement = Arrangement.End) {
-                        IconButton(onClick = { move(entry, -1) }, enabled = index > 0) {
-                            Icon(Icons.Default.KeyboardArrowUp, contentDescription = "Move up")
-                        }
-                        IconButton(onClick = { move(entry, 1) }, enabled = index < day.exercises.lastIndex) {
-                            Icon(Icons.Default.KeyboardArrowDown, contentDescription = "Move down")
-                        }
-                        IconButton(onClick = { onSwap(entry) }) { Icon(Icons.Default.SwapHoriz, contentDescription = "Replace exercise") }
-                        IconButton(onClick = { onEdit(entry) }) { Icon(Icons.Default.Edit, contentDescription = "Edit sets and reps") }
-                        IconButton(onClick = {
-                            scope.launch {
-                                container.plans.updateDay(plan.id, day.id) { d -> d.copy(exercises = d.exercises.filterNot { it.id == entry.id }) }
-                            }
-                        }) { Icon(Icons.Default.Delete, contentDescription = "Remove") }
-                    }
-                }
-            }
+        val first = day.exercises.first()
+        item(key = "first-" + first.id) {
+            container.catalog.get(first.exerciseId)?.let { ex -> FirstExerciseCard(first, ex, day.exercises.size, h, Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp)) }
         }
-        if (day.exercises.isNotEmpty()) {
-            item {
-                OutlinedButton(onClick = { nav.picker(plan.id, day.id) }, modifier = Modifier.fillMaxWidth()) {
-                    Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text("Add exercise to ${day.name}")
-                }
+        if (day.exercises.size > 1) {
+            item { ThenHeader(onReorder) }
+            itemsIndexed(day.exercises.drop(1), key = { _, e -> e.id }) { i, entry ->
+                val ex = container.catalog.get(entry.exerciseId) ?: return@itemsIndexed
+                TimelineRow(entry, ex, number = i + 2, last = i == day.exercises.size - 2, h = h, modifier = Modifier.animateItem())
             }
         }
     }
 }
 
-/** Replacement suggestions for one exercise ("which exercise can replace which"). */
 @Composable
-private fun SwapSheet(planId: String, dayId: String, entry: PlanExercise, nav: AppNavigator, onDismiss: () -> Unit) {
+private fun LandscapeDay(plan: Plan, day: PlanDay, header: @Composable () -> Unit, h: RowHandlers, onReorder: () -> Unit, nav: AppNavigator) {
     val container = LocalAppContainer.current
-    val scope = rememberCoroutineScope()
-    val original = container.catalog.get(entry.exerciseId) ?: return onDismiss()
-    val subs = remember(original.id) { container.catalog.substitutes(original, limit = 12) }
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded))) {
-        Column(Modifier.navigationBarsPadding()) {
-            Text("Replace ${original.name}", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 16.dp))
-            Text(
-                "Alternatives that train the same muscles. Sets and reps are kept.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-            )
-            LazyColumn(Modifier.fillMaxWidth()) {
-                items(subs, key = { it.exercise.id }) { sub ->
-                    ExerciseRow(sub.exercise, subtitle = sub.reason, onClick = {
-                        scope.launch {
-                            container.plans.updateDay(planId, dayId) { d ->
-                                d.copy(exercises = d.exercises.map { if (it.id == entry.id) it.copy(exerciseId = sub.exercise.id) else it })
-                            }
-                            onDismiss()
-                        }
-                    })
-                }
-                item {
-                    HorizontalDivider()
-                    TextButton(onClick = { onDismiss(); nav.picker(planId, dayId, entry.id) }, modifier = Modifier.padding(8.dp)) {
-                        Text("Browse all exercises")
-                    }
-                }
+    if (day.exercises.isEmpty()) {
+        LazyColumn { item { header() }; item { EmptyDay(plan, day, nav) } }
+        return
+    }
+    Row(Modifier.fillMaxSize()) {
+        LazyColumn(Modifier.weight(0.46f), contentPadding = PaddingValues(bottom = 16.dp)) {
+            item { header() }
+            val first = day.exercises.first()
+            item { container.catalog.get(first.exerciseId)?.let { FirstExerciseCard(first, it, day.exercises.size, h, Modifier.padding(16.dp), maxClip = 200) } }
+        }
+        LazyColumn(Modifier.weight(0.54f), contentPadding = PaddingValues(top = 8.dp, bottom = 16.dp)) {
+            item { ThenHeader(onReorder) }
+            itemsIndexed(day.exercises.drop(1), key = { _, e -> e.id }) { i, entry ->
+                val ex = container.catalog.get(entry.exerciseId) ?: return@itemsIndexed
+                TimelineRow(entry, ex, number = i + 2, last = i == day.exercises.size - 2, h = h)
             }
         }
+    }
+}
+
+@Composable
+private fun ThenHeader(onReorder: () -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 16.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Overline("Then", Modifier.weight(1f))
+        TextAction("Reorder", onClick = onReorder)
+    }
+}
+
+@Composable
+private fun FirstExerciseCard(entry: PlanExercise, ex: Exercise, total: Int, h: RowHandlers, modifier: Modifier, maxClip: Int = 0) {
+    val c = GymFit.colors
+    val clips = LocalAppContainer.current.clips
+    GfCard(modifier.fillMaxWidth(), padding = PaddingValues(8.dp)) {
+        ExerciseMedia(
+            ex,
+            Modifier.fillMaxWidth().then(if (maxClip > 0) Modifier.heightIn(max = maxClip.dp) else Modifier).aspectRatio(16f / 9f),
+        ) {
+            Badge("Exercise 1 of $total", Modifier.align(Alignment.TopStart).padding(10.dp))
+            Badge(
+                if (clips.clipFor(ex) != null) ex.equipment.label else "Animated guide",
+                Modifier.align(Alignment.TopEnd).padding(10.dp), color = c.inkMuted,
+            )
+            Row(
+                Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(10.dp)
+                    .heightIn(min = 36.dp)
+                    .clip(RoundedCornerShape(999.dp))
+                    .background(c.bg)
+                    .clickable(role = Role.Button) { h.open(entry) }
+                    .padding(start = 10.dp, end = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = c.ink, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(6.dp))
+                Text("How to do it", style = GymFitType.meta.copy(fontWeight = GymFitType.bodyStrong.fontWeight), color = c.ink)
+            }
+        }
+        Row(Modifier.padding(start = 10.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(ex.name, style = GymFitType.title, color = c.ink, modifier = Modifier.weight(1f))
+            IconAction(Icons.Filled.SwapHoriz, "Swap ${ex.name}", onClick = { h.swap(entry) })
+            IconAction(Icons.Filled.MoreHoriz, "More options for ${ex.name}", onClick = { h.more(entry) }, tint = c.inkMuted)
+        }
+        MuscleLine(ex, Modifier.padding(horizontal = 10.dp))
+        StatRow(entry.sets, entry.reps, entry.restSec, Modifier.padding(start = 10.dp, end = 10.dp, top = 10.dp), onClick = { h.edit(entry) })
+        if (entry.note.isNotBlank()) Text(entry.note, style = GymFitType.meta, color = c.inkMuted, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
+    }
+}
+
+@Composable
+private fun TimelineRow(entry: PlanExercise, ex: Exercise, number: Int, last: Boolean, h: RowHandlers, modifier: Modifier = Modifier) {
+    val c = GymFit.colors
+    val rail = c.surfaceRaised
+    Row(
+        modifier
+            .fillMaxWidth()
+            .heightIn(min = 80.dp)
+            .clickable(role = Role.Button) { h.open(entry) }
+            .drawBehind {
+                if (!last) {
+                    val x = 24.dp.toPx() + 10.dp.toPx()
+                    drawLine(rail, Offset(x, size.height / 2 + 12.dp.toPx()), Offset(x, size.height + size.height / 2 - 12.dp.toPx()), strokeWidth = 2.dp.toPx())
+                }
+            }
+            .padding(start = 24.dp, end = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        NodeBadge(number.toString())
+        Spacer(Modifier.width(10.dp))
+        ExerciseThumb(ex)
+        Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(1f).padding(vertical = 10.dp)) {
+            Text(ex.name, style = GymFitType.bodyStrong, color = c.ink)
+            Text(prescription(entry.sets, entry.reps, entry.restSec), style = GymFitType.caption, color = c.inkMuted, modifier = Modifier.padding(top = 3.dp))
+            if (entry.note.isNotBlank()) Text(entry.note, style = GymFitType.caption, color = c.inkSubtle, modifier = Modifier.padding(top = 2.dp))
+        }
+        IconAction(Icons.Filled.SwapHoriz, "Swap ${ex.name}", onClick = { h.swap(entry) }, tint = c.inkMuted)
+        IconAction(Icons.Filled.MoreHoriz, "More options for ${ex.name}", onClick = { h.more(entry) }, tint = c.inkSubtle)
+    }
+}
+
+@Composable
+private fun ReorderList(day: PlanDay, onMove: (PlanExercise, Int) -> Unit) {
+    val container = LocalAppContainer.current
+    val c = GymFit.colors
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        item {
+            Text(
+                "Use the arrows to change the order. Sets and reps stay with each exercise.",
+                style = GymFitType.meta, color = c.inkMuted, modifier = Modifier.padding(start = 8.dp, end = 8.dp, bottom = 8.dp),
+            )
+        }
+        itemsIndexed(day.exercises, key = { _, e -> e.id }) { i, entry ->
+            val ex = container.catalog.get(entry.exerciseId)
+            Row(
+                Modifier.fillMaxWidth().animateItem().clip(RoundedCornerShape(14.dp)).background(c.surface).border(1.dp, c.hairline, RoundedCornerShape(14.dp)).padding(start = 12.dp, top = 6.dp, bottom = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("${i + 1}", style = GymFitType.titleSm, color = c.inkSubtle, modifier = Modifier.width(24.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(ex?.name ?: entry.exerciseId, style = GymFitType.bodyStrong, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(prescription(entry.sets, entry.reps, entry.restSec), style = GymFitType.caption, color = c.inkMuted)
+                }
+                IconAction(Icons.Filled.KeyboardArrowUp, "Move ${ex?.name} up", onClick = { onMove(entry, -1) }, tint = if (i > 0) c.ink else c.hairline)
+                IconAction(Icons.Filled.KeyboardArrowDown, "Move ${ex?.name} down", onClick = { onMove(entry, 1) }, tint = if (i < day.exercises.lastIndex) c.ink else c.hairline)
+                Icon(Icons.Filled.DragHandle, contentDescription = null, tint = c.inkSubtle, modifier = Modifier.padding(end = 10.dp).size(20.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun ExerciseMenuSheet(
+    entry: PlanExercise,
+    ex: Exercise?,
+    index: Int,
+    total: Int,
+    dayName: String,
+    onDismiss: () -> Unit,
+    onSwap: () -> Unit,
+    onEdit: () -> Unit,
+    onHowTo: () -> Unit,
+    onReorder: () -> Unit,
+    onRemove: () -> Unit,
+) {
+    val c = GymFit.colors
+    GfSheet(onDismiss) {
+        Row(Modifier.padding(start = 20.dp, end = 20.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (ex != null) ExerciseThumb(ex)
+            Spacer(Modifier.width(12.dp))
+            Column {
+                Text(ex?.name ?: "Exercise", style = GymFitType.titleSm, color = c.ink)
+                Text("Exercise ${index + 1} of $total · ${prescription(entry.sets, entry.reps, entry.restSec)}", style = GymFitType.meta, color = c.inkMuted)
+            }
+        }
+        Hairline()
+        SheetRow(Icons.Filled.SwapHoriz, "Swap for another exercise", onClick = onSwap)
+        SheetRow(Icons.Outlined.Edit, "Edit sets, reps and rest", onClick = onEdit)
+        SheetRow(Icons.Outlined.PlayCircle, "How to do it", onClick = onHowTo)
+        SheetRow(Icons.Outlined.SwapVert, "Change order", onClick = onReorder)
+        SheetRow(Icons.Outlined.Delete, "Remove from $dayName", danger = true, onClick = onRemove)
+    }
+}
+
+@Composable
+fun SheetRow(icon: ImageVector, text: String, danger: Boolean = false, onClick: () -> Unit) {
+    val c = GymFit.colors
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 20.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, contentDescription = null, tint = if (danger) c.danger else c.inkMuted, modifier = Modifier.size(20.dp))
+        Spacer(Modifier.width(16.dp))
+        Text(text, style = GymFitType.body.copy(fontSize = GymFitType.bodyStrong.fontSize, fontWeight = GymFitType.bodyStrong.fontWeight), color = if (danger) c.danger else c.ink)
     }
 }
 
 @Composable
 private fun AddDayDialog(plan: Plan, onDismiss: () -> Unit, onAdd: (String, List<Muscle>) -> Unit) {
+    val c = GymFit.colors
     var name by remember { mutableStateOf("Day ${plan.days.size + 1}") }
     var focus by remember { mutableStateOf<List<Muscle>>(emptyList()) }
     val method = WorkoutMethods.byId(plan.methodId)
     val suggestions: List<Pair<String, List<Muscle>>> = buildList {
         method?.days?.forEach { add(it.name to it.focus) }
-        if (plan.methodId == WorkoutMethods.SINGLE_MUSCLE.id || plan.methodId == WorkoutMethods.CUSTOM.id) {
-            addAll(WorkoutMethods.singleMuscleDayOptions)
-        }
+        if (plan.methodId == WorkoutMethods.SINGLE_MUSCLE.id || plan.methodId == WorkoutMethods.CUSTOM.id) addAll(WorkoutMethods.singleMuscleDayOptions)
     }.distinctBy { it.first }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Add a day") },
+        containerColor = c.surface,
+        title = { Text("Add a day", style = GymFitType.title, color = c.ink) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                OutlinedTextField(name, { name = it.take(40) }, label = { Text("Day name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                OutlinedTextField(name, { name = it.take(40) }, label = { Text("Day name") }, singleLine = true, modifier = Modifier.fillMaxWidth(), colors = gfTextFieldColors(), shape = RoundedCornerShape(12.dp))
                 if (suggestions.isNotEmpty()) {
-                    Text("Quick pick", style = MaterialTheme.typography.labelMedium)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        suggestions.forEach { (n, f) ->
-                            FilterChip(selected = name == n, onClick = { name = n; focus = f }, label = { Text(n) })
-                        }
+                    Overline("Quick pick")
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        suggestions.forEach { (n, f) -> GfChip(n, selected = name == n, onClick = { name = n; focus = f }, height = 40.dp) }
                     }
                 }
             }
         },
-        confirmButton = { TextButton(enabled = name.isNotBlank(), onClick = { onAdd(name.trim(), focus); onDismiss() }) { Text("Add") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        confirmButton = { TextButton(enabled = name.isNotBlank(), onClick = { onAdd(name.trim(), focus); onDismiss() }) { Text("Add", color = c.accentText) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel", color = c.ink) } },
     )
 }

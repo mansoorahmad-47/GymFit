@@ -22,13 +22,19 @@ import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import com.gymfit.app.ui.theme.GymFitType
+import com.gymfit.app.ui.theme.GymFit
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.background
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
@@ -58,14 +64,26 @@ import kotlinx.coroutines.launch
 /** "Claude · claude-sonnet-5-5 ▾" — opens the model picker. */
 @Composable
 fun ModelChip(settings: AppSettings, provider: AiProvider, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val c = GymFit.colors
     val model = settings.modelFor(provider).ifBlank { "choose model" }
-    AssistChip(
-        onClick = onClick,
-        label = { Text("${provider.shortLabel} · $model", maxLines = 1, overflow = TextOverflow.Ellipsis) },
-        leadingIcon = { Icon(Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp)) },
-        trailingIcon = { Icon(Icons.Default.ArrowDropDown, contentDescription = "Change model", modifier = Modifier.size(18.dp)) },
-        modifier = modifier.widthIn(max = 240.dp),
-    )
+    Row(
+        modifier
+            .widthIn(max = 220.dp)
+            .heightIn(min = 40.dp)
+            .clip(RoundedCornerShape(999.dp))
+            .background(c.surfaceRaised)
+            .clickable(role = Role.Button, onClickLabel = "Change model", onClick = onClick)
+            .padding(start = 12.dp, end = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = c.accentText, modifier = Modifier.size(16.dp))
+        Text(
+            "${provider.shortLabel} · $model", maxLines = 1, overflow = TextOverflow.Ellipsis,
+            style = GymFitType.meta.copy(fontWeight = GymFitType.bodyStrong.fontWeight), color = c.ink,
+            modifier = Modifier.weight(1f, fill = false).padding(start = 6.dp),
+        )
+        Icon(Icons.Default.ArrowDropDown, contentDescription = null, tint = c.inkMuted, modifier = Modifier.size(20.dp))
+    }
 }
 
 /**

@@ -1,7 +1,6 @@
-@file:OptIn(ExperimentalMaterial3Api::class)
-
 package com.gymfit.app.ui.library
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -9,23 +8,18 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.PrimaryTabRow
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -35,6 +29,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.gymfit.app.LocalAppContainer
 import com.gymfit.app.bodymap.BodyMapPair
@@ -43,58 +38,65 @@ import com.gymfit.app.data.model.Equipment
 import com.gymfit.app.data.model.Muscle
 import com.gymfit.app.data.model.MuscleGroup
 import com.gymfit.app.ui.AppNavigator
-import com.gymfit.app.ui.components.ExerciseRow
-import com.gymfit.app.ui.components.SectionHeader
+import com.gymfit.app.ui.components.ExerciseListRow
+import com.gymfit.app.ui.components.GfCard
+import com.gymfit.app.ui.components.GfChip
+import com.gymfit.app.ui.components.Hairline
+import com.gymfit.app.ui.components.Overline
+import com.gymfit.app.ui.components.ScreenTitle
+import com.gymfit.app.ui.components.SegmentedTabs
+import com.gymfit.app.ui.components.equipmentMeta
+import com.gymfit.app.ui.components.gfTextFieldColors
+import com.gymfit.app.ui.theme.GymFit
+import com.gymfit.app.ui.theme.GymFitType
 
 @Composable
 fun LibraryScreen(nav: AppNavigator) {
+    val c = GymFit.colors
+    val total = LocalAppContainer.current.catalog.all.size
     var tab by rememberSaveable { mutableIntStateOf(0) }
-    Scaffold(topBar = { TopAppBar(title = { Text("Exercises") }) }) { padding ->
-        Column(Modifier.padding(top = padding.calculateTopPadding()).fillMaxSize()) {
-            PrimaryTabRow(selectedTabIndex = tab) {
-                Tab(tab == 0, { tab = 0 }, text = { Text("By muscle") })
-                Tab(tab == 1, { tab = 1 }, text = { Text("All exercises") })
-            }
-            if (tab == 0) MuscleExplorer(nav) else AllExercises(nav)
-        }
+    Column(Modifier.fillMaxSize().background(c.bg)) {
+        ScreenTitle("Exercises")
+        SegmentedTabs(listOf("By muscle", "All $total"), tab, { tab = it }, Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp))
+        if (tab == 0) MuscleExplorer(nav) else AllExercises(nav)
     }
 }
 
 @Composable
 private fun MuscleExplorer(nav: AppNavigator) {
+    val c = GymFit.colors
     val catalog = LocalAppContainer.current.catalog
     val counts = remember { Muscle.entries.associateWith { m -> catalog.all.count { m in it.primary } } }
-    LazyColumn(contentPadding = PaddingValues(16.dp)) {
+    LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
         item {
-            Text(
-                "Tap a muscle on the body to see every exercise that trains it.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        item {
-            BodyMapPair(
-                primary = emptySet(), secondary = emptySet(),
-                onMuscleClick = { nav.muscle(it.id) },
-                modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp, horizontal = 16.dp),
-            )
+            GfCard(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp), padding = PaddingValues(start = 12.dp, end = 12.dp, top = 16.dp, bottom = 12.dp)) {
+                BodyMapPair(
+                    primary = emptySet(), secondary = emptySet(),
+                    onMuscleClick = { nav.muscle(it.id) },
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
+                )
+                Text(
+                    "Tap a muscle to see what trains it", style = GymFitType.caption, color = c.inkSubtle,
+                    modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 8.dp),
+                )
+            }
         }
         MuscleGroup.entries.forEach { g ->
-            item(key = g.name) { SectionHeader(g.label) }
+            item(key = g.name) { Overline(g.label, Modifier.padding(start = 24.dp, top = 22.dp, bottom = 4.dp)) }
             items(Muscle.inGroup(g), key = { it.id }) { m ->
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .clickable { nav.muscle(m.id) }
-                        .padding(vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(Modifier.weight(1f)) {
-                        Text(m.label, style = MaterialTheme.typography.bodyLarge)
-                        Text(m.anatomical, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Column(Modifier.padding(start = 24.dp)) {
+                    Hairline()
+                    Row(
+                        Modifier.fillMaxWidth().heightIn(min = 60.dp).clickable(role = Role.Button) { nav.muscle(m.id) }.padding(end = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
+                            Text(m.label, style = GymFitType.bodyStrong, color = c.ink)
+                            Text(m.anatomical, style = GymFitType.caption, color = c.inkMuted)
+                        }
+                        Text("${counts[m]}", style = GymFitType.meta, color = c.inkMuted, modifier = Modifier.padding(end = 4.dp))
+                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = c.inkSubtle)
                     }
-                    Text("${counts[m]} exercises", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
                 }
             }
         }
@@ -103,6 +105,7 @@ private fun MuscleExplorer(nav: AppNavigator) {
 
 @Composable
 private fun AllExercises(nav: AppNavigator) {
+    val c = GymFit.colors
     val catalog = LocalAppContainer.current.catalog
     var query by rememberSaveable { mutableStateOf("") }
     var category by rememberSaveable { mutableStateOf<Category?>(null) }
@@ -114,26 +117,28 @@ private fun AllExercises(nav: AppNavigator) {
         item {
             OutlinedTextField(
                 query, { query = it },
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                placeholder = { Text("Search exercises, machines, muscles") },
-                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                singleLine = true,
+                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp),
+                placeholder = { Text("Search exercises, machines, muscles", color = c.inkMuted) },
+                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null, tint = c.inkMuted) },
+                singleLine = true, colors = gfTextFieldColors(), shape = RoundedCornerShape(12.dp),
             )
         }
         item {
-            LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(Category.entries) { c ->
-                    FilterChip(selected = category == c, onClick = { category = if (category == c) null else c }, label = { Text(c.label) })
-                }
+            LazyRow(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                items(Category.entries) { k -> GfChip(k.label, selected = category == k, onClick = { category = if (category == k) null else k }, height = 40.dp) }
             }
         }
         item {
-            LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(Equipment.entries) { e ->
-                    FilterChip(selected = equipment == e, onClick = { equipment = if (equipment == e) null else e }, label = { Text(e.label) })
-                }
+            LazyRow(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                items(Equipment.entries) { e -> GfChip(e.label, selected = equipment == e, onClick = { equipment = if (equipment == e) null else e }, height = 40.dp) }
             }
         }
-        items(results, key = { it.id }) { ex -> ExerciseRow(ex, onClick = { nav.exercise(ex.id) }) }
+        item { Overline(if (results.size == 1) "1 exercise" else "${results.size} exercises", Modifier.padding(start = 24.dp, top = 18.dp, bottom = 4.dp)) }
+        items(results, key = { it.id }) { ex ->
+            ExerciseListRow(ex, ex.primary.joinToString(" · ") { it.label } + " · " + ex.equipment.label, onClick = { nav.exercise(ex.id) })
+        }
     }
 }
+
+/** Muscle list row meta, reused by [MuscleScreen]. */
+internal fun muscleRowMeta(ex: com.gymfit.app.data.model.Exercise): String = equipmentMeta(ex)

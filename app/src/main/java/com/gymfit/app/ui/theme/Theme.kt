@@ -1,95 +1,192 @@
 package com.gymfit.app.ui.theme
 
 import android.app.Activity
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
+import com.gymfit.app.R
 import com.gymfit.app.data.settings.ThemeMode
 
-private val DarkColors = darkColorScheme(
-    primary = Color(0xFFFF8A5C),
-    onPrimary = Color(0xFF3A1000),
-    primaryContainer = Color(0xFF5E2410),
-    onPrimaryContainer = Color(0xFFFFDBCF),
-    secondary = Color(0xFF5ED3C6),
-    onSecondary = Color(0xFF00201D),
-    secondaryContainer = Color(0xFF14403B),
-    onSecondaryContainer = Color(0xFFB4F1E8),
-    tertiary = Color(0xFFFFC857),
-    onTertiary = Color(0xFF3A2A00),
-    tertiaryContainer = Color(0xFF574100),
-    onTertiaryContainer = Color(0xFFFFE08F),
-    background = Color(0xFF0E1114),
-    onBackground = Color(0xFFE5E8EC),
-    surface = Color(0xFF0E1114),
-    onSurface = Color(0xFFE5E8EC),
-    surfaceVariant = Color(0xFF242A31),
-    onSurfaceVariant = Color(0xFFA6AFBA),
-    surfaceContainerLowest = Color(0xFF090B0E),
-    surfaceContainerLow = Color(0xFF13171B),
-    surfaceContainer = Color(0xFF171B20),
-    surfaceContainerHigh = Color(0xFF1E2329),
-    surfaceContainerHighest = Color(0xFF272D34),
-    outline = Color(0xFF4C5560),
-    outlineVariant = Color(0xFF2F363E),
-    error = Color(0xFFFF8A80),
-    onError = Color(0xFF410002),
+/**
+ * GymFit design system tokens (design-tokens.json / design-system.md).
+ * Colour roles beyond Material's live here; read them with [GymFit.colors].
+ */
+@Immutable
+data class GymFitColors(
+    val bg: Color,
+    val surface: Color,
+    val surfaceRaised: Color,
+    val surfaceBar: Color,
+    val hairline: Color,
+    val borderControl: Color,
+    val ink: Color,
+    val inkMuted: Color,
+    val inkSubtle: Color,
+    val accent: Color,
+    val onAccent: Color,
+    val accentText: Color,
+    val musclePrimary: Color,
+    val muscleSecondary: Color,
+    val danger: Color,
+    val focusRing: Color,
+    val scrim: Color,
+    val isDark: Boolean,
 )
 
-private val LightColors = lightColorScheme(
-    primary = Color(0xFFC8460E),
-    onPrimary = Color.White,
-    primaryContainer = Color(0xFFFFDBCF),
-    onPrimaryContainer = Color(0xFF3A1000),
-    secondary = Color(0xFF006A62),
-    onSecondary = Color.White,
-    secondaryContainer = Color(0xFFB4F1E8),
-    onSecondaryContainer = Color(0xFF00201D),
-    tertiary = Color(0xFF7A5900),
-    onTertiary = Color.White,
-    tertiaryContainer = Color(0xFFFFE08F),
-    onTertiaryContainer = Color(0xFF261A00),
-    background = Color(0xFFF9F9FB),
-    onBackground = Color(0xFF15191D),
-    surface = Color(0xFFF9F9FB),
-    onSurface = Color(0xFF15191D),
-    surfaceVariant = Color(0xFFE3E7EC),
-    onSurfaceVariant = Color(0xFF515A64),
-    surfaceContainerLowest = Color.White,
-    surfaceContainerLow = Color(0xFFF3F4F7),
-    surfaceContainer = Color(0xFFEDEFF2),
-    surfaceContainerHigh = Color(0xFFE7EAEE),
-    surfaceContainerHighest = Color(0xFFE0E4E9),
-    outline = Color(0xFF7C858F),
-    outlineVariant = Color(0xFFCBD1D8),
+val DarkTokens = GymFitColors(
+    bg = Color(0xFF111316),
+    surface = Color(0xFF1B1E22),
+    surfaceRaised = Color(0xFF2A2E34),
+    surfaceBar = Color(0xFF15171A),
+    hairline = Color(0xFF24282D),
+    borderControl = Color(0xFF6B717A),
+    ink = Color(0xFFF4F4F1),
+    inkMuted = Color(0xFFA6ACB3),
+    inkSubtle = Color(0xFF959BA2),
+    accent = Color(0xFFFF6B35),
+    onAccent = Color(0xFF111316),
+    accentText = Color(0xFFFF8A5C),
+    musclePrimary = Color(0xFFFF5A4A),
+    muscleSecondary = Color(0xFFFFC56B),
+    danger = Color(0xFFFF8A80),
+    focusRing = Color(0xFFFFB08F),
+    scrim = Color(0x9E000000),
+    isDark = true,
 )
+
+val LightTokens = GymFitColors(
+    bg = Color(0xFFF6F6F3),
+    surface = Color(0xFFFFFFFF),
+    surfaceRaised = Color(0xFFECEDEF),
+    surfaceBar = Color(0xFFFFFFFF),
+    hairline = Color(0xFFE3E5E8),
+    borderControl = Color(0xFF7E848C),
+    ink = Color(0xFF111316),
+    inkMuted = Color(0xFF4F555C),
+    inkSubtle = Color(0xFF5F656D),
+    accent = Color(0xFFFF6B35),
+    onAccent = Color(0xFF111316),
+    accentText = Color(0xFFB03D0C),
+    musclePrimary = Color(0xFFA81E14),
+    muscleSecondary = Color(0xFFB87600),
+    danger = Color(0xFFB3261E),
+    focusRing = Color(0xFFB03D0C),
+    scrim = Color(0x7A111316),
+    isDark = false,
+)
+
+val SpaceGrotesk = FontFamily(
+    Font(R.font.space_grotesk, FontWeight.Medium),
+    Font(R.font.space_grotesk, FontWeight.Bold),
+)
+
+val Inter = FontFamily(
+    Font(R.font.inter, FontWeight.Normal),
+    Font(R.font.inter, FontWeight.Medium),
+    Font(R.font.inter, FontWeight.SemiBold),
+    Font(R.font.inter, FontWeight.Bold),
+)
+
+/** The design system's named text styles. */
+object GymFitType {
+    val display = TextStyle(fontFamily = SpaceGrotesk, fontWeight = FontWeight.Bold, fontSize = 40.sp, lineHeight = 40.sp, letterSpacing = (-0.01).em)
+    val title = TextStyle(fontFamily = SpaceGrotesk, fontWeight = FontWeight.Bold, fontSize = 22.sp, lineHeight = 28.sp, letterSpacing = (-0.01).em)
+    val titleSm = TextStyle(fontFamily = SpaceGrotesk, fontWeight = FontWeight.Bold, fontSize = 18.sp, lineHeight = 24.sp)
+    val heading = TextStyle(fontFamily = SpaceGrotesk, fontWeight = FontWeight.Bold, fontSize = 28.sp, lineHeight = 32.sp, letterSpacing = (-0.01).em)
+    val stat = TextStyle(fontFamily = SpaceGrotesk, fontWeight = FontWeight.Bold, fontSize = 22.sp, lineHeight = 26.sp, fontFeatureSettings = "tnum")
+    val button = TextStyle(fontFamily = Inter, fontWeight = FontWeight.Bold, fontSize = 16.sp, lineHeight = 20.sp)
+    val bodyStrong = TextStyle(fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, lineHeight = 20.sp)
+    val body = TextStyle(fontFamily = Inter, fontWeight = FontWeight.Normal, fontSize = 14.sp, lineHeight = 21.sp)
+    val meta = TextStyle(fontFamily = Inter, fontWeight = FontWeight.Normal, fontSize = 13.sp, lineHeight = 18.sp)
+    val caption = TextStyle(fontFamily = Inter, fontWeight = FontWeight.Normal, fontSize = 12.sp, lineHeight = 16.sp)
+    val overline = TextStyle(fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, lineHeight = 14.sp, letterSpacing = 0.16.em)
+}
+
+val LocalGymFitColors = staticCompositionLocalOf { DarkTokens }
+
+object GymFit {
+    val colors: GymFitColors
+        @Composable get() = LocalGymFitColors.current
+}
+
+private fun schemeFrom(t: GymFitColors) = if (t.isDark) {
+    darkColorScheme(
+        primary = t.accent, onPrimary = t.onAccent,
+        primaryContainer = t.surfaceRaised, onPrimaryContainer = t.ink,
+        secondary = t.accentText, onSecondary = t.onAccent,
+        secondaryContainer = t.surfaceRaised, onSecondaryContainer = t.ink,
+        tertiary = t.muscleSecondary, onTertiary = t.onAccent,
+        tertiaryContainer = t.surfaceRaised, onTertiaryContainer = t.ink,
+        background = t.bg, onBackground = t.ink,
+        surface = t.bg, onSurface = t.ink,
+        surfaceVariant = t.surfaceRaised, onSurfaceVariant = t.inkMuted,
+        surfaceContainerLowest = t.bg, surfaceContainerLow = t.surfaceBar,
+        surfaceContainer = t.surface, surfaceContainerHigh = t.surface,
+        surfaceContainerHighest = t.surfaceRaised,
+        outline = t.borderControl, outlineVariant = t.hairline,
+        error = t.danger, onError = t.onAccent,
+        errorContainer = t.surfaceRaised, onErrorContainer = t.danger,
+        scrim = Color.Black,
+    )
+} else {
+    lightColorScheme(
+        primary = t.accent, onPrimary = t.onAccent,
+        primaryContainer = t.surfaceRaised, onPrimaryContainer = t.ink,
+        secondary = t.accentText, onSecondary = Color.White,
+        secondaryContainer = t.surfaceRaised, onSecondaryContainer = t.ink,
+        tertiary = t.muscleSecondary, onTertiary = Color.White,
+        tertiaryContainer = t.surfaceRaised, onTertiaryContainer = t.ink,
+        background = t.bg, onBackground = t.ink,
+        surface = t.bg, onSurface = t.ink,
+        surfaceVariant = t.surfaceRaised, onSurfaceVariant = t.inkMuted,
+        surfaceContainerLowest = t.surface, surfaceContainerLow = t.surface,
+        surfaceContainer = t.surface, surfaceContainerHigh = t.surface,
+        surfaceContainerHighest = t.surfaceRaised,
+        outline = t.borderControl, outlineVariant = t.hairline,
+        error = t.danger, onError = Color.White,
+        errorContainer = t.surfaceRaised, onErrorContainer = t.danger,
+    )
+}
 
 private val AppTypography = Typography().run {
     copy(
-        headlineLarge = headlineLarge.copy(fontWeight = FontWeight.Bold),
-        headlineMedium = headlineMedium.copy(fontWeight = FontWeight.Bold),
-        headlineSmall = headlineSmall.copy(fontWeight = FontWeight.SemiBold),
-        titleLarge = titleLarge.copy(fontWeight = FontWeight.SemiBold),
-        titleMedium = titleMedium.copy(fontWeight = FontWeight.SemiBold),
+        displayLarge = displayLarge.copy(fontFamily = SpaceGrotesk),
+        displayMedium = displayMedium.copy(fontFamily = SpaceGrotesk),
+        displaySmall = GymFitType.display,
+        headlineLarge = headlineLarge.copy(fontFamily = SpaceGrotesk, fontWeight = FontWeight.Bold),
+        headlineMedium = GymFitType.heading,
+        headlineSmall = GymFitType.title,
+        titleLarge = GymFitType.title,
+        titleMedium = GymFitType.bodyStrong.copy(fontSize = 16.sp),
+        titleSmall = GymFitType.bodyStrong,
+        bodyLarge = bodyLarge.copy(fontFamily = Inter),
+        bodyMedium = GymFitType.body,
+        bodySmall = GymFitType.meta,
+        labelLarge = labelLarge.copy(fontFamily = Inter, fontWeight = FontWeight.SemiBold),
+        labelMedium = labelMedium.copy(fontFamily = Inter, fontWeight = FontWeight.SemiBold),
+        labelSmall = labelSmall.copy(fontFamily = Inter),
     )
 }
 
 @Composable
 fun GymFitTheme(
     themeMode: ThemeMode = ThemeMode.SYSTEM,
-    dynamicColor: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val dark = when (themeMode) {
@@ -97,13 +194,7 @@ fun GymFitTheme(
         ThemeMode.LIGHT -> false
         ThemeMode.DARK -> true
     }
-    val context = LocalContext.current
-    val colors = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
-            if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        dark -> DarkColors
-        else -> LightColors
-    }
+    val tokens = if (dark) DarkTokens else LightTokens
     val view = LocalView.current
     if (!view.isInEditMode) {
         SideEffect {
@@ -114,5 +205,7 @@ fun GymFitTheme(
             }
         }
     }
-    MaterialTheme(colorScheme = colors, typography = AppTypography, content = content)
+    CompositionLocalProvider(LocalGymFitColors provides tokens) {
+        MaterialTheme(colorScheme = schemeFrom(tokens), typography = AppTypography, content = content)
+    }
 }

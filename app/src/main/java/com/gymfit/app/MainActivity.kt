@@ -40,7 +40,7 @@ class MainActivity : ComponentActivity() {
             val settings by container.settings.settings.collectAsStateWithLifecycle(initialValue = null)
             val s = settings ?: return@setContent
             CompositionLocalProvider(LocalAppContainer provides container) {
-                GymFitTheme(themeMode = s.theme, dynamicColor = s.dynamicColor) {
+                GymFitTheme(themeMode = s.theme) {
                     NotificationPermissionOnce(s)
                     GymFitApp(openUpdateRequest)
                 }

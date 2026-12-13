@@ -2,7 +2,6 @@ package com.gymfit.app.anim
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -12,27 +11,24 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.gymfit.app.LocalAppContainer
 import com.gymfit.app.data.model.Exercise
-
-/** Muscle highlight colours, shared by the animation and the body map. */
-object MuscleColors {
-    val Primary = Color(0xFFFF4D3D)
-    val Secondary = Color(0xFFFFB020)
-}
+import com.gymfit.app.ui.theme.GymFit
 
 @Composable
 fun rememberFigureColors(): FigureColors {
-    val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
-    return remember(dark) {
+    val tokens = GymFit.colors
+    val dark = tokens.isDark
+    val mp = tokens.musclePrimary
+    val ms = tokens.muscleSecondary
+    return remember(dark, mp, ms) {
         if (dark) FigureColors(
             body = Color(0xFFC9D1DC),
             bodyFar = Color(0xFF7D8794),
-            primary = MuscleColors.Primary,
-            secondary = MuscleColors.Secondary,
+            primary = mp,
+            secondary = ms,
             metal = Color(0xFFB5BEC9),
             metalDark = Color(0xFF8994A1),
             plate = Color(0xFF5B6573),
@@ -43,8 +39,8 @@ fun rememberFigureColors(): FigureColors {
         ) else FigureColors(
             body = Color(0xFF4E5968),
             bodyFar = Color(0xFFA3ADB9),
-            primary = MuscleColors.Primary,
-            secondary = MuscleColors.Secondary,
+            primary = mp,
+            secondary = ms,
             metal = Color(0xFF8C96A2),
             metalDark = Color(0xFF59636F),
             plate = Color(0xFF2E3641),

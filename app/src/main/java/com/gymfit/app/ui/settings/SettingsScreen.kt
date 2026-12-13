@@ -1,22 +1,24 @@
-@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
-
 package com.gymfit.app.ui.settings
 
-import android.os.Build
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.foundation.text.input.clearText
@@ -24,29 +26,16 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
-import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -56,6 +45,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -66,137 +58,139 @@ import com.gymfit.app.ai.AiProvider
 import com.gymfit.app.data.settings.AppSettings
 import com.gymfit.app.data.settings.ThemeMode
 import com.gymfit.app.ui.AppNavigator
-import com.gymfit.app.ui.components.InfoTag
+import com.gymfit.app.ui.components.GfCard
+import com.gymfit.app.ui.components.GfSwitch
+import com.gymfit.app.ui.components.Hairline
 import com.gymfit.app.ui.components.ModelPickerSheet
-import com.gymfit.app.ui.components.SectionHeader
+import com.gymfit.app.ui.components.Overline
+import com.gymfit.app.ui.components.PrimaryButton
+import com.gymfit.app.ui.components.ScreenTitle
+import com.gymfit.app.ui.components.SecondaryButton
+import com.gymfit.app.ui.components.SegmentedTabs
+import com.gymfit.app.ui.components.Tag
+import com.gymfit.app.ui.components.TextAction
+import com.gymfit.app.ui.components.gfTextFieldColors
+import com.gymfit.app.ui.theme.GymFit
+import com.gymfit.app.ui.theme.GymFitType
+import com.gymfit.app.update.UpdateStatus
 import kotlinx.coroutines.launch
 
 @Composable
 fun SettingsScreen(nav: AppNavigator) {
     val container = LocalAppContainer.current
+    val c = GymFit.colors
     val settings by container.settings.settings.collectAsStateWithLifecycle(initialValue = null)
+    val update by container.updater.status.collectAsStateWithLifecycle()
     val s = settings ?: return
     val scope = rememberCoroutineScope()
-    var expanded by remember { mutableStateOf(s.provider) }
+    var expanded by remember { mutableStateOf<AiProvider?>(null) }
+    val activeProvider = s.provider?.takeIf { s.hasKey(it) } ?: AiProvider.entries.firstOrNull { s.hasKey(it) }
 
-    Scaffold(topBar = { TopAppBar(title = { Text("Settings") }) }) { padding ->
-        LazyColumn(Modifier.imePadding(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = padding.calculateTopPadding(), bottom = 32.dp)) {
-            item { SectionHeader("AI coach") }
+    Column(Modifier.fillMaxSize().background(c.bg)) {
+        ScreenTitle("Settings")
+        LazyColumn(Modifier.imePadding(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 32.dp)) {
+            item { SectionLabel("AI coach") }
+            item {
+                GfCard(Modifier.fillMaxWidth(), padding = PaddingValues(0.dp)) {
+                    AiProvider.entries.forEachIndexed { i, p ->
+                        if (i > 0) Hairline()
+                        ProviderRow(
+                            provider = p, settings = s, inUse = p == activeProvider,
+                            expanded = expanded == p,
+                            onToggle = { expanded = if (expanded == p) null else p },
+                            onMakeActive = { scope.launch { container.settings.update { it.copy(aiProvider = p.id) } } },
+                        )
+                    }
+                }
+            }
             item {
                 Text(
                     "Use your own API key. It's stored encrypted on this phone and only sent to the provider you choose.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(bottom = 8.dp),
+                    style = GymFitType.caption, color = c.inkMuted, modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 8.dp),
                 )
-            }
-            items(AiProvider.entries, key = { it.id }) { p ->
-                ProviderCard(
-                    provider = p,
-                    settings = s,
-                    active = s.provider == p || (s.provider == null && s.hasKey(p) && AiProvider.entries.first { s.hasKey(it) } == p),
-                    expanded = expanded == p,
-                    onToggle = { expanded = if (expanded == p) null else p },
-                    onMakeActive = { scope.launch { container.settings.update { it.copy(aiProvider = p.id) } } },
-                )
-                Spacer(Modifier.size(8.dp))
             }
 
-            item { SectionHeader("Appearance") }
+            item { SectionLabel("Appearance") }
             item {
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    ThemeMode.entries.forEachIndexed { i, mode ->
-                        SegmentedButton(
-                            selected = s.theme == mode,
-                            onClick = { scope.launch { container.settings.update { it.copy(theme = mode) } } },
-                            shape = SegmentedButtonDefaults.itemShape(i, ThemeMode.entries.size),
-                        ) { Text(mode.name.lowercase().replaceFirstChar { it.uppercase() }) }
-                    }
-                }
-            }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                item {
-                    SwitchRow("Wallpaper colours", "Use Material You colours from your wallpaper", s.dynamicColor) { v ->
-                        scope.launch { container.settings.update { it.copy(dynamicColor = v) } }
-                    }
-                }
+                val modes = ThemeMode.entries
+                SegmentedTabs(
+                    modes.map { m -> m.name.lowercase().replaceFirstChar { it.uppercase() } },
+                    modes.indexOf(s.theme),
+                    { i -> scope.launch { container.settings.update { it.copy(theme = modes[i]) } } },
+                )
             }
 
-            item { SectionHeader("App updates") }
+            item { SectionLabel("App updates") }
             if (container.updater.supported) {
                 item {
-                    SwitchRow("Check for updates", "Look for new versions on GitHub twice a day", s.autoUpdateCheck) { v ->
-                        scope.launch {
-                            container.settings.update { it.copy(autoUpdateCheck = v) }
-                            container.updater.scheduleBackgroundChecks()
+                    GfCard(Modifier.fillMaxWidth(), padding = PaddingValues(0.dp)) {
+                        SwitchRow("Check for updates", "Twice a day on GitHub", s.autoUpdateCheck) { v ->
+                            scope.launch {
+                                container.settings.update { it.copy(autoUpdateCheck = v) }
+                                container.updater.scheduleBackgroundChecks()
+                            }
+                        }
+                        Hairline()
+                        SwitchRow("Download and install", "Installs over this app; your plans are kept", s.autoDownloadUpdates, enabled = s.autoUpdateCheck) { v ->
+                            scope.launch { container.settings.update { it.copy(autoDownloadUpdates = v) } }
+                        }
+                        Hairline()
+                        SwitchRow("Only on Wi-Fi", "No mobile data for downloads", s.wifiOnlyDownloads, enabled = s.autoUpdateCheck && s.autoDownloadUpdates) { v ->
+                            scope.launch { container.settings.update { it.copy(wifiOnlyDownloads = v) } }
                         }
                     }
                 }
                 item {
-                    SwitchRow(
-                        "Download & install automatically",
-                        "New versions download in the background and install over this app. Your plans are kept.",
-                        s.autoDownloadUpdates,
-                        enabled = s.autoUpdateCheck,
-                    ) { v -> scope.launch { container.settings.update { it.copy(autoDownloadUpdates = v) } } }
-                }
-                item {
-                    SwitchRow("Only on Wi-Fi", "Don't use mobile data for automatic downloads", s.wifiOnlyDownloads, enabled = s.autoUpdateCheck && s.autoDownloadUpdates) { v ->
-                        scope.launch { container.settings.update { it.copy(wifiOnlyDownloads = v) } }
-                    }
-                }
-                item {
+                    val ready = update is UpdateStatus.Available || update is UpdateStatus.ReadyToInstall
                     Row(
-                        Modifier.fillMaxWidth().clickable { nav.update() }.padding(vertical = 14.dp),
+                        Modifier.fillMaxWidth().padding(top = 8.dp).heightIn(min = 56.dp).clickable(role = Role.Button) { nav.update() }.padding(horizontal = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Column(Modifier.weight(1f)) {
-                            Text("Check now", style = MaterialTheme.typography.bodyLarge)
-                            Text("Version ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+                        Text(if (ready) "Update available" else "Check now", style = GymFitType.bodyStrong, color = c.accentText)
+                        if (ready) Box(Modifier.padding(start = 8.dp).size(8.dp).background(c.accent, CircleShape))
+                        Text(" · version ${BuildConfig.VERSION_NAME}", style = GymFitType.meta, color = c.inkMuted, modifier = Modifier.weight(1f))
+                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = c.inkSubtle)
                     }
                 }
             } else {
-                item {
-                    Text(
-                        container.updater.unsupportedReason,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+                item { Text(container.updater.unsupportedReason, style = GymFitType.body, color = c.inkMuted, modifier = Modifier.padding(horizontal = 8.dp)) }
             }
 
-            item { SectionHeader("About") }
+            item { SectionLabel("About") }
             item { AboutSection() }
         }
     }
 }
 
 @Composable
+private fun SectionLabel(text: String) = Overline(text, Modifier.padding(start = 8.dp, top = 24.dp, bottom = 8.dp))
+
+@Composable
 private fun SwitchRow(title: String, subtitle: String, checked: Boolean, enabled: Boolean = true, onChange: (Boolean) -> Unit) {
+    val c = GymFit.colors
     Row(
-        Modifier.fillMaxWidth().clickable(enabled = enabled) { onChange(!checked) }.padding(vertical = 10.dp),
+        Modifier.fillMaxWidth().heightIn(min = 64.dp).clickable(enabled = enabled, role = Role.Switch) { onChange(!checked) }.padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f).padding(end = 12.dp)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge, color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(title, style = GymFitType.bodyStrong, color = if (enabled) c.ink else c.inkSubtle)
+            Text(subtitle, style = GymFitType.caption, color = c.inkMuted, modifier = Modifier.padding(top = 2.dp))
         }
-        Switch(checked, onChange, enabled = enabled)
+        GfSwitch(checked, onChange, enabled = enabled)
     }
 }
 
 @Composable
-private fun ProviderCard(
+private fun ProviderRow(
     provider: AiProvider,
     settings: AppSettings,
-    active: Boolean,
+    inUse: Boolean,
     expanded: Boolean,
     onToggle: () -> Unit,
     onMakeActive: () -> Unit,
 ) {
     val container = LocalAppContainer.current
+    val c = GymFit.colors
     val scope = rememberCoroutineScope()
     val uri = LocalUriHandler.current
     val hasKey = settings.hasKey(provider)
@@ -223,109 +217,108 @@ private fun ProviderCard(
         }
     }
 
-    Card(Modifier.fillMaxWidth()) {
-        Row(Modifier.fillMaxWidth().clickable(onClick = onToggle).padding(start = 4.dp, end = 12.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            RadioButton(selected = active, onClick = { if (hasKey) onMakeActive() else onToggle() })
-            Column(Modifier.weight(1f)) {
-                Text(provider.label, style = MaterialTheme.typography.titleSmall)
-                Text(
-                    if (hasKey) "Connected · ${settings.modelFor(provider).ifBlank { "choose a model" }}" else "Not connected",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (hasKey) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+    val model = settings.modelFor(provider)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 64.dp)
+            .clickable(role = Role.Button, onClick = onToggle)
+            .semantics { stateDescription = if (expanded) "Expanded" else "Collapsed" }
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(if (provider == AiProvider.CUSTOM) "Azure / OpenAI-compatible" else provider.label, style = GymFitType.bodyStrong, color = c.ink)
+            Text(
+                when {
+                    inUse -> "In use · " + model.ifBlank { "choose a model" }
+                    hasKey -> "Connected · " + model.ifBlank { "choose a model" }
+                    else -> "Not connected"
+                },
+                style = GymFitType.caption, color = if (inUse) c.accentText else c.inkMuted, modifier = Modifier.padding(top = 2.dp),
+            )
+        }
+        Icon(if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown, contentDescription = null, tint = c.inkSubtle)
+    }
+    AnimatedVisibility(expanded) {
+        Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (provider == AiProvider.CUSTOM) {
+                OutlinedTextField(
+                    baseUrl, { baseUrl = it.trim() },
+                    label = { Text("Base URL") },
+                    placeholder = { Text("https://openrouter.ai/api/v1") },
+                    supportingText = { Text("Azure OpenAI: https://<resource>.openai.azure.com/openai/v1, then choose one of your deployments as the model.") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                    colors = gfTextFieldColors(), shape = RoundedCornerShape(12.dp),
                 )
             }
-            if (hasKey) Icon(Icons.Default.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-        }
-        AnimatedVisibility(expanded) {
-            Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                HorizontalDivider()
-                if (provider == AiProvider.CUSTOM) {
-                    OutlinedTextField(
-                        baseUrl, { baseUrl = it.trim() },
-                        label = { Text("Base URL") },
-                        placeholder = { Text("https://openrouter.ai/api/v1") },
-                        supportingText = {
-                            Text("Azure OpenAI: https://<resource>.openai.azure.com/openai/v1 and enter your deployment name as the model.")
-                        },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth(),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
-                    )
-                }
-                OutlinedSecureTextField(
-                    state = keyState,
-                    label = { Text(if (hasKey) "Replace API key" else "API key") },
-                    placeholder = { Text(provider.keyHint) },
-                    textObfuscationMode = if (showKey) TextObfuscationMode.Visible else TextObfuscationMode.RevealLastTyped,
-                    trailingIcon = {
-                        IconButton(onClick = { showKey = !showKey }) {
-                            Icon(if (showKey) Icons.Default.VisibilityOff else Icons.Default.Visibility, contentDescription = if (showKey) "Hide key" else "Show key")
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                provider.keyUrl?.let { url ->
-                    TextButton(onClick = { uri.openUri(url) }, contentPadding = PaddingValues(0.dp)) {
-                        Text("Get a ${provider.shortLabel} API key")
-                        Spacer(Modifier.size(4.dp))
-                        Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
+            OutlinedSecureTextField(
+                state = keyState,
+                label = { Text(if (hasKey) "Replace API key" else "API key") },
+                placeholder = { Text(provider.keyHint) },
+                textObfuscationMode = if (showKey) TextObfuscationMode.Visible else TextObfuscationMode.RevealLastTyped,
+                trailingIcon = {
+                    IconButton(onClick = { showKey = !showKey }) {
+                        Icon(if (showKey) Icons.Filled.VisibilityOff else Icons.Filled.Visibility, contentDescription = if (showKey) "Hide key" else "Show key", tint = c.inkMuted)
                     }
+                },
+                modifier = Modifier.fillMaxWidth(),
+                colors = gfTextFieldColors(), shape = RoundedCornerShape(12.dp),
+            )
+            provider.keyUrl?.let { url ->
+                Row(Modifier.clickable(role = Role.Button) { uri.openUri(url) }.heightIn(min = 40.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("Get a ${provider.shortLabel} API key", style = GymFitType.bodyStrong, color = c.accentText)
+                    Spacer(Modifier.width(4.dp))
+                    Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, tint = c.accentText, modifier = Modifier.size(16.dp))
                 }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Model", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(
-                            settings.modelFor(provider).ifBlank { if (hasKey) "Not chosen yet" else "Picked for you when you save your key" },
-                            style = MaterialTheme.typography.bodyLarge,
-                        )
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Overline("Model")
+                    Text(model.ifBlank { if (hasKey) "Not chosen yet" else "Picked for you when you save your key" }, style = GymFitType.body, color = c.ink, modifier = Modifier.padding(top = 2.dp))
+                }
+                SecondaryButton("Change", onClick = { if (hasKey && !busy) picking = true }, height = 40.dp, textColor = if (hasKey) c.ink else c.inkSubtle)
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                PrimaryButton("Save and test", enabled = !busy && (key.isNotBlank() || hasKey), height = 48.dp, onClick = {
+                    run {
+                        container.settings.update { s ->
+                            s.copy(aiProvider = provider.id, customBaseUrl = if (provider == AiProvider.CUSTOM) baseUrl else s.customBaseUrl)
+                        }
+                        if (key.isNotBlank()) container.settings.setApiKey(provider, key)
+                        keyState.clearText()
+                        // Fetch the models this key can use; picks a default if none is chosen yet.
+                        val listProblem = try {
+                            container.coach.refreshModels(provider)
+                            null
+                        } catch (e: Exception) {
+                            e.message?.substringBefore("\n\n")
+                        }
+                        val chosen = container.settings.current().modelFor(provider)
+                        if (chosen.isBlank()) {
+                            picking = true
+                            "Key saved. Now choose a model" + (listProblem?.let { " (couldn't load the list: $it)" } ?: "") + "."
+                        } else {
+                            val reply = container.coach.test(provider)
+                            "Connected to $chosen (\"$reply\")."
+                        }
                     }
-                    OutlinedButton(enabled = hasKey && !busy, onClick = { picking = true }) { Text("Change") }
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Button(enabled = !busy && (key.isNotBlank() || hasKey), onClick = {
-                        run {
-                            container.settings.update { s ->
-                                s.copy(
-                                    aiProvider = provider.id,
-                                    customBaseUrl = if (provider == AiProvider.CUSTOM) baseUrl else s.customBaseUrl,
-                                )
-                            }
-                            if (key.isNotBlank()) container.settings.setApiKey(provider, key)
-                            keyState.clearText()
-                            // Fetch the models this key can use; picks a default if none is chosen yet.
-                            val listProblem = try {
-                                container.coach.refreshModels(provider)
-                                null
-                            } catch (e: Exception) {
-                                e.message?.substringBefore("\n\n")
-                            }
-                            val model = container.settings.current().modelFor(provider)
-                            if (model.isBlank()) {
-                                picking = true
-                                "Key saved. Now choose a model" + (listProblem?.let { " (couldn't load the list: $it)" } ?: "") + "."
-                            } else {
-                                val reply = container.coach.test(provider)
-                                "Connected to $model (\"$reply\")."
-                            }
-                        }
-                    }) { Text("Save & test") }
-                    if (busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-                }
-                message?.let { (ok, text) ->
-                    Text(text, style = MaterialTheme.typography.bodySmall, color = if (ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
-                }
-                if (picking) {
-                    ModelPickerSheet(listOf(provider), onDismiss = { picking = false }, switchProvider = false)
-                }
-                if (hasKey) {
-                    TextButton(onClick = {
-                        scope.launch {
-                            container.settings.setApiKey(provider, "")
-                            container.settings.update { s -> if (s.aiProvider == provider.id) s.copy(aiProvider = null) else s }
-                            message = true to "Key removed."
-                        }
-                    }, contentPadding = PaddingValues(0.dp)) { Text("Remove key", color = MaterialTheme.colorScheme.error) }
-                }
+                })
+                if (busy) CircularProgressIndicator(Modifier.size(20.dp), color = c.accent, trackColor = c.surfaceRaised, strokeWidth = 2.dp)
+                if (hasKey && !inUse && !busy) TextAction("Use this one", onClick = onMakeActive)
+            }
+            message?.let { (ok, text) -> Text(text, style = GymFitType.meta, color = if (ok) c.accentText else c.danger) }
+            if (picking) ModelPickerSheet(listOf(provider), onDismiss = { picking = false }, switchProvider = false)
+            if (hasKey) {
+                TextAction("Remove key", color = c.danger, onClick = {
+                    scope.launch {
+                        container.settings.setApiKey(provider, "")
+                        container.settings.update { s -> if (s.aiProvider == provider.id) s.copy(aiProvider = null) else s }
+                        message = true to "Key removed."
+                    }
+                })
             }
         }
     }
@@ -335,27 +328,24 @@ private fun ProviderCard(
 private fun AboutSection() {
     val uri = LocalUriHandler.current
     val container = LocalAppContainer.current
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    val c = GymFit.colors
+    Column(Modifier.padding(horizontal = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("GymFit ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.bodyLarge)
-            InfoTag(if (BuildConfig.SELF_UPDATE) "GitHub build" else "Play build")
-            if (BuildConfig.DEBUG) InfoTag("debug")
+            Text("GymFit ${BuildConfig.VERSION_NAME}", style = GymFitType.bodyStrong, color = c.ink)
+            Tag(if (BuildConfig.SELF_UPDATE) "GitHub build" else "Play build")
+            if (BuildConfig.DEBUG) Tag("debug")
         }
-        Text(
-            "${container.catalog.all.size} exercises with animations and muscle maps.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        Text("${container.catalog.all.size} exercises with movement guides and muscle maps.", style = GymFitType.meta, color = c.inkMuted)
         Text(
             "Exercise guidance is general information, not medical advice. Stop if something hurts and consult a professional.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = GymFitType.meta, color = c.inkMuted,
         )
+        Text("Fonts: Inter and Space Grotesk, SIL Open Font License 1.1.", style = GymFitType.caption, color = c.inkSubtle)
         if (container.updater.supported) {
-            TextButton(onClick = { uri.openUri("https://github.com/${BuildConfig.UPDATE_REPO}") }, contentPadding = PaddingValues(0.dp)) {
-                Text("Source code & releases")
-                Spacer(Modifier.size(4.dp))
-                Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
+            Row(Modifier.clickable(role = Role.Button) { uri.openUri("https://github.com/${BuildConfig.UPDATE_REPO}") }.heightIn(min = 40.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("Source code and releases", style = GymFitType.bodyStrong, color = c.accentText)
+                Spacer(Modifier.width(4.dp))
+                Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, tint = c.accentText, modifier = Modifier.size(16.dp))
             }
         }
     }

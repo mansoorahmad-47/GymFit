@@ -21,7 +21,8 @@ import kotlinx.coroutines.launch
 /** State for the AI coach: the plan builder form, generated plan preview and chat. */
 class CoachViewModel(private val container: AppContainer) : ViewModel() {
 
-    // Plan builder
+    // Plan builder (a 5-step wizard)
+    var step by mutableIntStateOf(0)
     var methodId by mutableStateOf(WorkoutMethods.PPL6.id)
     var goal by mutableStateOf(AiCoach.GOALS.first())
     var level by mutableStateOf(AiCoach.LEVELS[1])
@@ -117,6 +118,7 @@ class CoachViewModel(private val container: AppContainer) : ViewModel() {
 
     fun discardResult() {
         result = null
+        step = 0
     }
 
     fun save(onSaved: (String) -> Unit) {
@@ -124,6 +126,7 @@ class CoachViewModel(private val container: AppContainer) : ViewModel() {
         viewModelScope.launch {
             container.plans.save(plan, makeActive = true)
             result = null
+            step = 0
             onSaved(plan.id)
         }
     }

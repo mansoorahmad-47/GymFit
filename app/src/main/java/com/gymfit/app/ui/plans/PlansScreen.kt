@@ -1,41 +1,31 @@
-@file:OptIn(ExperimentalMaterial3Api::class)
+@file:OptIn(ExperimentalLayoutApi::class)
 
 package com.gymfit.app.ui.plans
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material.icons.filled.MoreHoriz
+import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,53 +38,44 @@ import com.gymfit.app.data.plans.PlansState
 import com.gymfit.app.ui.AppNavigator
 import com.gymfit.app.ui.components.ConfirmDialog
 import com.gymfit.app.ui.components.EmptyState
-import com.gymfit.app.ui.components.InfoTag
+import com.gymfit.app.ui.components.GfCard
+import com.gymfit.app.ui.components.IconAction
+import com.gymfit.app.ui.components.Overline
+import com.gymfit.app.ui.components.PrimaryButton
+import com.gymfit.app.ui.components.ScreenTitle
+import com.gymfit.app.ui.components.Tag
+import com.gymfit.app.ui.theme.GymFit
+import com.gymfit.app.ui.theme.GymFitType
 import kotlinx.coroutines.launch
 
 @Composable
 fun PlansScreen(nav: AppNavigator) {
     val container = LocalAppContainer.current
+    val c = GymFit.colors
     val state by container.plans.state.collectAsStateWithLifecycle(initialValue = PlansState())
-    val plans = state.plans.sortedByDescending { it.updatedAt }
-    val scope = rememberCoroutineScope()
+    val plans = state.plans.sortedWith(compareByDescending<Plan> { it.id == state.activePlanId }.thenByDescending { it.updatedAt })
     var deleting by remember { mutableStateOf<Plan?>(null) }
 
-    Scaffold(
-        topBar = { TopAppBar(title = { Text("My plans") }) },
-        floatingActionButton = {
-            if (plans.isNotEmpty()) {
-                ExtendedFloatingActionButton(
-                    onClick = { nav.methods() },
-                    icon = { Icon(Icons.Default.Add, contentDescription = null) },
-                    text = { Text("New plan") },
-                )
-            }
-        },
-    ) { padding ->
-        if (plans.isEmpty()) {
-            Box(Modifier.padding(padding).fillMaxWidth()) {
-                EmptyState(
-                    Icons.Default.CalendarMonth,
-                    "No plans yet",
-                    "Create a plan from a method like Push Pull Legs, or let the AI coach build one for you.",
-                ) {
-                    Button(onClick = { nav.methods() }) { Text("Create a plan") }
-                }
-            }
-            return@Scaffold
+    Column(Modifier.fillMaxSize().background(c.bg)) {
+        ScreenTitle("My plans") {
+            if (plans.isNotEmpty()) PrimaryButton("New plan", onClick = { nav.methods() }, icon = Icons.Filled.Add, height = 44.dp)
         }
-        LazyColumn(
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = padding.calculateTopPadding() + 8.dp, bottom = 96.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
+        if (plans.isEmpty()) {
+            EmptyState(
+                Icons.Outlined.CalendarMonth, "No plans yet",
+                "Create a plan from a method like Push Pull Legs, or let the AI coach build one for you.",
+                Modifier.padding(16.dp),
+            ) { PrimaryButton("Create a plan", onClick = { nav.methods() }, modifier = Modifier.fillMaxWidth()) }
+            return@Column
+        }
+        LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             items(plans, key = { it.id }) { plan ->
-                val active = plan.id == state.activePlanId
                 PlanCard(
                     plan = plan,
-                    active = active,
+                    active = plan.id == state.activePlanId,
                     onOpen = { nav.plan(plan.id) },
-                    onActivate = { scope.launch { container.plans.setActive(plan.id) } },
-                    onDuplicate = { scope.launch { container.plans.duplicate(plan.id) } },
+                    onActivate = { container.appScope.launch { container.plans.setActive(plan.id) } },
+                    onDuplicate = { container.appScope.launch { container.plans.duplicate(plan.id) } },
                     onDelete = { deleting = plan },
                 )
             }
@@ -106,57 +87,40 @@ fun PlansScreen(nav: AppNavigator) {
             title = "Delete plan?",
             message = "\"${p.name}\" and all its days will be removed.",
             confirmLabel = "Delete",
-            onConfirm = { scope.launch { container.plans.delete(p.id) } },
+            onConfirm = { container.appScope.launch { container.plans.delete(p.id) } },
             onDismiss = { deleting = null },
         )
     }
 }
 
 @Composable
-private fun PlanCard(
-    plan: Plan,
-    active: Boolean,
-    onOpen: () -> Unit,
-    onActivate: () -> Unit,
-    onDuplicate: () -> Unit,
-    onDelete: () -> Unit,
-) {
+private fun PlanCard(plan: Plan, active: Boolean, onOpen: () -> Unit, onActivate: () -> Unit, onDuplicate: () -> Unit, onDelete: () -> Unit) {
+    val c = GymFit.colors
     var menu by remember { mutableStateOf(false) }
-    Card(
-        onClick = onOpen,
-        modifier = Modifier.fillMaxWidth(),
-        colors = if (active) CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer) else CardDefaults.cardColors(),
-    ) {
-        Row(Modifier.padding(start = 16.dp, top = 12.dp, bottom = 12.dp, end = 4.dp), verticalAlignment = Alignment.Top) {
+    GfCard(Modifier.fillMaxWidth(), selected = active, onClick = onOpen) {
+        Row(verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    if (active) InfoTag("ACTIVE", color = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f))
-                    if (plan.source == "ai") {
-                        Icon(Icons.Default.AutoAwesome, contentDescription = "Made by AI", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(0.dp))
-                    }
+                when {
+                    active -> Overline("Current plan", Modifier.padding(bottom = 4.dp), color = c.accentText)
+                    plan.source == "ai" -> Overline("Made by AI coach", Modifier.padding(bottom = 4.dp), color = c.accentText)
                 }
-                Text(plan.name, style = MaterialTheme.typography.titleMedium)
+                Text(plan.name, style = GymFitType.title.copy(fontSize = GymFitType.titleSm.fontSize * 1.1f), color = c.ink)
                 Text(
                     "${WorkoutMethods.byId(plan.methodId)?.name ?: "Custom"} · ${plan.days.size} days · ${plan.days.sumOf { it.exercises.size }} exercises",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(Modifier.width(4.dp))
-                Text(
-                    plan.days.joinToString("  ·  ") { it.name },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
+                    style = GymFitType.meta, color = c.inkMuted, modifier = Modifier.padding(top = 2.dp),
                 )
             }
             Box {
-                IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, contentDescription = "Plan options") }
-                DropdownMenu(menu, onDismissRequest = { menu = false }) {
-                    if (!active) DropdownMenuItem(text = { Text("Set as current plan") }, onClick = { menu = false; onActivate() })
-                    DropdownMenuItem(text = { Text("Duplicate") }, onClick = { menu = false; onDuplicate() })
-                    DropdownMenuItem(text = { Text("Delete") }, onClick = { menu = false; onDelete() })
+                IconAction(Icons.Filled.MoreHoriz, "Options for ${plan.name}", onClick = { menu = true }, tint = c.inkSubtle, modifier = Modifier.padding(top = 0.dp))
+                DropdownMenu(menu, onDismissRequest = { menu = false }, containerColor = c.surfaceRaised) {
+                    if (!active) DropdownMenuItem(text = { Text("Set as current plan", color = c.ink) }, onClick = { menu = false; onActivate() })
+                    DropdownMenuItem(text = { Text("Duplicate", color = c.ink) }, onClick = { menu = false; onDuplicate() })
+                    DropdownMenuItem(text = { Text("Delete", color = c.danger) }, onClick = { menu = false; onDelete() })
                 }
             }
+        }
+        FlowRow(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            plan.days.forEach { Tag(it.name) }
         }
     }
 }

@@ -1,9 +1,12 @@
-@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@file:OptIn(ExperimentalLayoutApi::class)
 
 package com.gymfit.app.ui.coach
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -12,9 +15,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -26,25 +32,10 @@ import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.Key
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -55,6 +46,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -67,16 +62,46 @@ import com.gymfit.app.data.methods.WorkoutMethods
 import com.gymfit.app.data.model.Equipment
 import com.gymfit.app.data.model.Muscle
 import com.gymfit.app.ui.AppNavigator
+import com.gymfit.app.ui.components.BottomActionBar
 import com.gymfit.app.ui.components.EmptyState
+import com.gymfit.app.ui.components.GfCard
+import com.gymfit.app.ui.components.GfChip
+import com.gymfit.app.ui.components.IconAction
 import com.gymfit.app.ui.components.IntSlider
 import com.gymfit.app.ui.components.ModelChip
 import com.gymfit.app.ui.components.ModelPickerSheet
-import com.gymfit.app.ui.components.SectionHeader
+import com.gymfit.app.ui.components.Overline
+import com.gymfit.app.ui.components.PrimaryButton
+import com.gymfit.app.ui.components.RadioDot
+import com.gymfit.app.ui.components.ScreenTitle
+import com.gymfit.app.ui.components.SecondaryButton
+import com.gymfit.app.ui.components.SegmentedTabs
+import com.gymfit.app.ui.components.TextAction
+import com.gymfit.app.ui.components.gfTextFieldColors
+import com.gymfit.app.ui.components.prettyReps
 import com.gymfit.app.ui.navigation.SettingsRoute
+import com.gymfit.app.ui.theme.GymFit
+import com.gymfit.app.ui.theme.GymFitType
+
+private val STEP_NAMES = listOf("Method", "Goal", "Experience", "Equipment", "Time & notes")
+
+private val GOAL_NOTES = mapOf(
+    "Build muscle" to "More size: moderate weights, 8–12 reps",
+    "Get stronger" to "Heavier lifts, lower reps, longer rest",
+    "Lose fat" to "Keep muscle while you diet, shorter rest",
+    "General fitness" to "A balanced mix for health and energy",
+)
+
+private val LEVEL_NOTES = mapOf(
+    "Beginner" to "Less than a year of regular training",
+    "Intermediate" to "1–3 years, you know the main lifts",
+    "Advanced" to "3+ years, chasing small gains",
+)
 
 @Composable
 fun CoachScreen(nav: AppNavigator) {
     val container = LocalAppContainer.current
+    val c = GymFit.colors
     val vm: CoachViewModel = viewModel { CoachViewModel(container) }
     val settings by container.settings.settings.collectAsStateWithLifecycle(initialValue = null)
     val s = settings ?: return
@@ -96,208 +121,235 @@ fun CoachScreen(nav: AppNavigator) {
         }
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("AI Coach") },
-                actions = {
-                    if (provider != null) ModelChip(s, provider, onClick = { pickingModel = true }, modifier = Modifier.padding(end = 8.dp))
-                },
-            )
-        },
-    ) { padding ->
-        Column(Modifier.padding(top = padding.calculateTopPadding()).fillMaxSize()) {
-            if (provider == null) {
-                EmptyState(
-                    Icons.Default.Key,
-                    "Connect your AI",
-                    "Add an API key for ChatGPT (OpenAI), Claude (Anthropic) or Gemini (Google) in Settings. " +
-                        "The coach then builds plans and picks exercises for you, and answers training questions.",
-                ) {
-                    Button(onClick = { nav.tab(SettingsRoute) }) { Text("Open settings") }
-                }
-                return@Column
-            }
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
-                listOf("Plan builder", "Chat").forEachIndexed { i, label ->
-                    SegmentedButton(selected = mode == i, onClick = { mode = i }, shape = SegmentedButtonDefaults.itemShape(i, 2)) { Text(label) }
-                }
-            }
-            if (mode == 0) PlanBuilder(vm, nav) else Chat(vm, onPlanReady = { mode = 0 })
+    Column(Modifier.fillMaxSize().background(c.bg)) {
+        ScreenTitle("AI Coach") {
+            if (provider != null) ModelChip(s, provider, onClick = { pickingModel = true })
         }
+        if (provider == null) {
+            EmptyState(
+                Icons.Filled.Key,
+                "Connect your AI",
+                "Add an API key for ChatGPT (OpenAI), Claude (Anthropic), Gemini (Google) or Azure OpenAI in Settings. " +
+                    "The coach then builds plans, picks the exercises for every day, and answers training questions.",
+                Modifier.padding(16.dp),
+            ) { PrimaryButton("Open settings", onClick = { nav.tab(SettingsRoute) }, modifier = Modifier.fillMaxWidth()) }
+            return@Column
+        }
+        SegmentedTabs(listOf("Build a plan", "Chat"), mode, { mode = it }, Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp))
+        if (mode == 0) PlanBuilder(vm, nav) else Chat(vm, onPlanReady = { mode = 0 })
     }
 
     if (pickingModel) {
-        ModelPickerSheet(
-            providers = configured,
-            onDismiss = { pickingModel = false },
-            onConnectAnother = { nav.tab(SettingsRoute) },
-        )
+        ModelPickerSheet(providers = configured, onDismiss = { pickingModel = false }, onConnectAnother = { nav.tab(SettingsRoute) })
     }
 }
 
 @Composable
 private fun PlanBuilder(vm: CoachViewModel, nav: AppNavigator) {
+    val c = GymFit.colors
     val result = vm.result
     if (result != null) {
         PlanPreview(result, onSave = { vm.save { id -> nav.newPlan(id) } }, onRetry = vm::generate, onDiscard = vm::discardResult)
         return
     }
-    LazyColumn(Modifier.imePadding(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp)) {
-        item { SectionHeader("Method") }
-        item {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                WorkoutMethods.all.forEach { m ->
-                    FilterChip(selected = vm.methodId == m.id, onClick = { vm.methodId = m.id }, label = { Text(m.name) })
+    if (vm.generating) {
+        GfCard(Modifier.fillMaxWidth().padding(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                CircularProgressIndicator(Modifier.size(24.dp), color = c.accent, trackColor = c.surfaceRaised, strokeWidth = 3.dp)
+                Spacer(Modifier.width(14.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("Building your plan", style = GymFitType.bodyStrong, color = c.ink)
+                    Text("Picking exercises for every day. This can take up to a minute.", style = GymFitType.meta, color = c.inkMuted)
                 }
             }
+            TextAction("Cancel", onClick = vm::cancel, modifier = Modifier.align(Alignment.End).padding(top = 8.dp))
         }
-        if (vm.methodId == WorkoutMethods.CUSTOM.id) {
-            item {
-                Text("Training days: ${vm.customDays}", style = MaterialTheme.typography.bodyMedium)
-                IntSlider(vm.customDays, 2..7) { vm.customDays = it }
-            }
-        } else {
-            item {
-                Text(
-                    "Days: " + (WorkoutMethods.byId(vm.methodId)?.days?.joinToString { it.name } ?: ""),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 4.dp),
-                )
+        return
+    }
+
+    val step = vm.step.coerceIn(STEP_NAMES.indices)
+    val method = WorkoutMethods.byId(vm.methodId)
+    Column(Modifier.fillMaxSize()) {
+        Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 18.dp), verticalAlignment = Alignment.CenterVertically) {
+            Overline("Step ${step + 1} of ${STEP_NAMES.size} · ${STEP_NAMES[step]}", Modifier.weight(1f))
+            if (step > 0 && method != null) Text(method.name, style = GymFitType.caption, color = c.inkMuted)
+        }
+        Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 8.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            STEP_NAMES.indices.forEach { i ->
+                Box(Modifier.weight(1f).height(4.dp).clip(RoundedCornerShape(2.dp)).background(if (i <= step) c.accent else c.surfaceRaised))
             }
         }
-        item { SectionHeader("Goal") }
-        item { ChoiceChips(AiCoach.GOALS, vm.goal) { vm.goal = it } }
-        item { SectionHeader("Experience") }
-        item { ChoiceChips(AiCoach.LEVELS, vm.level) { vm.level = it } }
-        item { SectionHeader("Equipment you have") }
-        item {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Equipment.entries.forEach { e ->
-                    FilterChip(
-                        selected = e in vm.equipment,
-                        onClick = { vm.equipment = if (e in vm.equipment) vm.equipment - e else vm.equipment + e },
-                        label = { Text(e.label) },
-                    )
+        LazyColumn(Modifier.weight(1f).imePadding(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            when (step) {
+                0 -> {
+                    item { Question("Which way do you want to split your week?") }
+                    items(WorkoutMethods.all, key = { it.id }) { m ->
+                        ChoiceCard(m.name, "${m.daysPerWeek} · ${m.level}", vm.methodId == m.id) { vm.methodId = m.id }
+                    }
+                    if (vm.methodId == WorkoutMethods.CUSTOM.id) item {
+                        SliderBlock("Training days", "${vm.customDays} days") { IntSlider(vm.customDays, 2..7) { vm.customDays = it } }
+                    }
+                }
+                1 -> {
+                    item { Question("What's your main goal?") }
+                    items(AiCoach.GOALS) { g -> ChoiceCard(g, GOAL_NOTES[g].orEmpty(), vm.goal == g) { vm.goal = g } }
+                }
+                2 -> {
+                    item { Question("How long have you been training?") }
+                    items(AiCoach.LEVELS) { l -> ChoiceCard(l, LEVEL_NOTES[l].orEmpty(), vm.level == l) { vm.level = l } }
+                }
+                3 -> {
+                    item { Question("What can you use at your gym?") }
+                    item {
+                        Text("The coach only picks exercises for the equipment you select.", style = GymFitType.meta, color = c.inkMuted, modifier = Modifier.padding(horizontal = 8.dp))
+                    }
+                    item {
+                        FlowRow(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Equipment.entries.forEach { e ->
+                                GfChip(e.label, selected = e in vm.equipment, onClick = { vm.equipment = if (e in vm.equipment) vm.equipment - e else vm.equipment + e })
+                            }
+                        }
+                    }
+                    item {
+                        val all = vm.equipment.size == Equipment.entries.size
+                        TextAction(if (all) "Clear all" else "Select all", onClick = { vm.equipment = if (all) emptySet() else Equipment.entries.toSet() })
+                    }
+                }
+                else -> {
+                    item { Question("How long are your sessions?") }
+                    item { SliderBlock("Session length", "${vm.sessionMinutes} min") { IntSlider(vm.sessionMinutes, 30..120, step = 5) { vm.sessionMinutes = it } } }
+                    item { SliderBlock("Exercises per day", "${vm.exercisesPerDay}") { IntSlider(vm.exercisesPerDay, 3..9) { vm.exercisesPerDay = it } } }
+                    item { Overline("Muscles to focus on (optional)", Modifier.padding(start = 8.dp, top = 12.dp)) }
+                    item {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Muscle.entries.forEach { m ->
+                                GfChip(m.label, selected = m in vm.priorities, height = 40.dp, onClick = { vm.priorities = if (m in vm.priorities) vm.priorities - m else vm.priorities + m })
+                            }
+                        }
+                    }
+                    item {
+                        OutlinedTextField(
+                            vm.notes, { vm.notes = it.take(500) },
+                            label = { Text("Anything else? Injuries, preferences…") },
+                            modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                            minLines = 2, colors = gfTextFieldColors(), shape = RoundedCornerShape(12.dp),
+                        )
+                    }
                 }
             }
+            vm.error?.let { item { ErrorCard(it) } }
         }
-        item {
-            SectionHeader("Session length: ${vm.sessionMinutes} min")
-            IntSlider(vm.sessionMinutes, 30..120, step = 5) { vm.sessionMinutes = it }
-            Text("Exercises per day: ${vm.exercisesPerDay}", style = MaterialTheme.typography.titleMedium)
-            IntSlider(vm.exercisesPerDay, 3..9) { vm.exercisesPerDay = it }
-        }
-        item { SectionHeader("Muscles to prioritise (optional)") }
-        item {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Muscle.entries.forEach { m ->
-                    FilterChip(
-                        selected = m in vm.priorities,
-                        onClick = { vm.priorities = if (m in vm.priorities) vm.priorities - m else vm.priorities + m },
-                        label = { Text(m.label) },
-                    )
-                }
-            }
-        }
-        item {
-            OutlinedTextField(
-                vm.notes, { vm.notes = it.take(500) },
-                label = { Text("Anything else? Injuries, preferences…") },
-                modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
-                minLines = 2,
+        BottomActionBar {
+            if (step > 0) SecondaryButton("Back", onClick = { vm.step = step - 1 }, height = 52.dp, radius = 16.dp)
+            val last = step == STEP_NAMES.lastIndex
+            PrimaryButton(
+                if (last) "Build my plan" else "Next: ${STEP_NAMES[step + 1].lowercase()}",
+                onClick = { if (last) vm.generate() else vm.step = step + 1 },
+                enabled = step != 3 || vm.equipment.isNotEmpty(),
+                icon = if (last) Icons.Filled.AutoAwesome else null,
+                modifier = Modifier.weight(1f),
             )
-        }
-        item {
-            Spacer(Modifier.size(16.dp))
-            vm.error?.let { ErrorCard(it) }
-            if (vm.generating) {
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 8.dp)) {
-                    CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 3.dp)
-                    Spacer(Modifier.size(12.dp))
-                    Text("Building your plan… this can take up to a minute.", Modifier.weight(1f))
-                    TextButton(onClick = vm::cancel) { Text("Cancel") }
-                }
-            } else {
-                Button(onClick = vm::generate, modifier = Modifier.fillMaxWidth(), enabled = vm.equipment.isNotEmpty()) {
-                    Icon(Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.size(8.dp))
-                    Text("Generate my plan")
-                }
-            }
         }
     }
 }
 
 @Composable
-private fun ChoiceChips(options: List<String>, selected: String, onSelect: (String) -> Unit) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        options.forEach { o -> FilterChip(selected = o == selected, onClick = { onSelect(o) }, label = { Text(o) }) }
+private fun Question(text: String) {
+    Text(text, style = GymFitType.title, color = GymFit.colors.ink, modifier = Modifier.padding(start = 8.dp, end = 8.dp, bottom = 8.dp))
+}
+
+@Composable
+private fun ChoiceCard(title: String, note: String, selected: Boolean, onClick: () -> Unit) {
+    val c = GymFit.colors
+    val shape = RoundedCornerShape(16.dp)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 72.dp)
+            .clip(shape)
+            .background(c.surface)
+            .border(if (selected) 2.dp else 1.dp, if (selected) c.accent else c.hairline, shape)
+            .clickable(role = Role.RadioButton, onClick = onClick)
+            .semantics { this.selected = selected }
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RadioDot(selected)
+        Spacer(Modifier.width(14.dp))
+        Column {
+            Text(title, style = GymFitType.bodyStrong, color = c.ink)
+            if (note.isNotBlank()) Text(note, style = GymFitType.meta, color = c.inkMuted, modifier = Modifier.padding(top = 2.dp))
+        }
+    }
+}
+
+@Composable
+private fun SliderBlock(label: String, value: String, slider: @Composable () -> Unit) {
+    val c = GymFit.colors
+    GfCard(Modifier.fillMaxWidth(), padding = PaddingValues(horizontal = 16.dp, vertical = 12.dp), radius = 16.dp) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(label, style = GymFitType.bodyStrong, color = c.ink, modifier = Modifier.weight(1f))
+            Text(value, style = GymFitType.stat, color = c.ink)
+        }
+        slider()
     }
 }
 
 @Composable
 private fun ErrorCard(message: String) {
-    Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
-        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
-    ) {
-        Text(message, Modifier.padding(14.dp), color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.bodyMedium)
+    val c = GymFit.colors
+    GfCard(Modifier.fillMaxWidth().padding(vertical = 8.dp), padding = PaddingValues(14.dp), radius = 16.dp) {
+        Text("Something went wrong", style = GymFitType.bodyStrong, color = c.danger)
+        Text(message, style = GymFitType.meta, color = c.ink, modifier = Modifier.padding(top = 4.dp))
     }
 }
 
 @Composable
 private fun PlanPreview(generated: GeneratedPlan, onSave: () -> Unit, onRetry: () -> Unit, onDiscard: () -> Unit) {
+    val c = GymFit.colors
     val catalog = LocalAppContainer.current.catalog
     val plan = generated.plan
-    LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item {
-            Text(plan.name, style = MaterialTheme.typography.headlineSmall)
-            Text(
-                "${WorkoutMethods.byId(plan.methodId)?.name ?: "Custom"} · ${plan.days.size} days",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            if (plan.notes.isNotBlank()) {
-                Spacer(Modifier.size(8.dp))
-                Text(plan.notes, style = MaterialTheme.typography.bodyMedium)
+    Column(Modifier.fillMaxSize()) {
+        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            item {
+                Column(Modifier.padding(horizontal = 8.dp)) {
+                    Overline("Your new plan", color = c.accentText)
+                    Text(plan.name, style = GymFitType.heading, color = c.ink, modifier = Modifier.padding(top = 4.dp))
+                    Text(
+                        "${WorkoutMethods.byId(plan.methodId)?.name ?: "Custom"} · ${plan.days.size} days · ${plan.days.sumOf { it.exercises.size }} exercises",
+                        style = GymFitType.meta, color = c.inkMuted, modifier = Modifier.padding(top = 2.dp),
+                    )
+                    if (plan.notes.isNotBlank()) Text(plan.notes, style = GymFitType.body, color = c.ink, modifier = Modifier.padding(top = 10.dp))
+                    if (generated.skipped.isNotEmpty()) {
+                        Text(
+                            "Left out (not in the exercise library): ${generated.skipped.joinToString()}",
+                            style = GymFitType.meta, color = c.danger, modifier = Modifier.padding(top = 8.dp),
+                        )
+                    }
+                }
             }
-            if (generated.skipped.isNotEmpty()) {
-                Spacer(Modifier.size(8.dp))
-                Text(
-                    "Left out (not in the exercise library): ${generated.skipped.joinToString()}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error,
-                )
-            }
-        }
-        items(plan.days, key = { it.id }) { day ->
-            Card(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(14.dp)) {
-                    Text(day.name, style = MaterialTheme.typography.titleMedium)
-                    Spacer(Modifier.size(6.dp))
+            items(plan.days, key = { it.id }) { day ->
+                GfCard(Modifier.fillMaxWidth(), radius = 16.dp) {
+                    Text(day.name, style = GymFitType.titleSm, color = c.ink)
                     day.exercises.forEach { e ->
-                        Row(Modifier.padding(vertical = 3.dp)) {
-                            Text(catalog.get(e.exerciseId)?.name ?: e.exerciseId, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-                            Text("${e.sets} × ${e.reps}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+                        Row(Modifier.padding(top = 8.dp)) {
+                            Text(catalog.get(e.exerciseId)?.name ?: e.exerciseId, Modifier.weight(1f), style = GymFitType.body, color = c.ink)
+                            Text("${e.sets} × ${prettyReps(e.reps)}", style = GymFitType.meta, color = c.inkMuted)
                         }
                     }
                 }
             }
-        }
-        item {
-            Button(onClick = onSave, modifier = Modifier.fillMaxWidth()) { Text("Save plan") }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
-                OutlinedButton(onClick = onRetry, modifier = Modifier.weight(1f)) { Text("Try again") }
-                OutlinedButton(onClick = onDiscard, modifier = Modifier.weight(1f)) { Text("Change options") }
+            item {
+                Text(
+                    "After saving you can swap, add or remove any exercise.",
+                    style = GymFitType.meta, color = c.inkMuted, modifier = Modifier.padding(horizontal = 8.dp),
+                )
             }
-            Text(
-                "After saving you can swap, add or remove any exercise.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 8.dp),
-            )
+        }
+        BottomActionBar {
+            SecondaryButton("Change answers", onClick = onDiscard, height = 52.dp, radius = 16.dp)
+            IconAction(Icons.Filled.AutoAwesome, "Build again", onClick = onRetry, tint = c.accentText)
+            PrimaryButton("Save plan", onClick = onSave, modifier = Modifier.weight(1f))
         }
     }
 }
@@ -311,6 +363,7 @@ private val STARTERS = listOf(
 
 @Composable
 private fun Chat(vm: CoachViewModel, onPlanReady: () -> Unit) {
+    val c = GymFit.colors
     var input by rememberSaveable { mutableStateOf("") }
     val listState = rememberLazyListState()
     LaunchedEffect(vm.messages.size, vm.sending) {
@@ -327,55 +380,67 @@ private fun Chat(vm: CoachViewModel, onPlanReady: () -> Unit) {
             if (vm.messages.isEmpty()) {
                 item {
                     Text(
-                        "Ask anything about training, or describe the plan you want and tap \"Create plan\".",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        "Ask anything about training, or describe the plan you want and tap \"Create plan from this chat\".",
+                        style = GymFitType.body, color = c.inkMuted, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                     )
                 }
-                items(STARTERS) { s -> AssistChip(onClick = { vm.send(s) }, label = { Text(s) }) }
+                items(STARTERS) { s ->
+                    Text(
+                        s, style = GymFitType.body, color = c.ink,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .border(1.dp, c.borderControl, RoundedCornerShape(14.dp))
+                            .clickable(role = Role.Button) { vm.send(s) }
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                    )
+                }
             }
             items(vm.messages) { m -> Bubble(m) }
             if (vm.sending) {
                 item {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                        Spacer(Modifier.size(8.dp))
-                        Text("Thinking…", style = MaterialTheme.typography.bodySmall)
+                        CircularProgressIndicator(Modifier.size(18.dp), color = c.accent, trackColor = c.surfaceRaised, strokeWidth = 2.dp)
+                        Spacer(Modifier.width(8.dp))
+                        Text("Thinking…", style = GymFitType.meta, color = c.inkMuted)
                     }
                 }
             }
             vm.chatError?.let { item { ErrorCard(it) } }
         }
         if (vm.messages.isNotEmpty()) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                AssistChip(
-                    onClick = { vm.planFromChat(onPlanReady) },
-                    enabled = !vm.generating && !vm.sending,
-                    label = { Text(if (vm.generating) "Creating plan…" else "Create plan from this chat") },
-                    leadingIcon = { Icon(Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp)) },
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                SecondaryButton(
+                    if (vm.generating) "Creating plan…" else "Create plan from this chat",
+                    onClick = { if (!vm.generating && !vm.sending) vm.planFromChat(onPlanReady) },
+                    icon = Icons.Filled.AutoAwesome, tonal = true, height = 40.dp,
                 )
                 Spacer(Modifier.weight(1f))
-                IconButton(onClick = vm::clearChat) { Icon(Icons.Default.DeleteSweep, contentDescription = "Clear chat") }
+                IconAction(Icons.Filled.DeleteSweep, "Clear chat", onClick = vm::clearChat, tint = c.inkMuted)
             }
         }
-        Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().background(c.surfaceBar).padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(
                 input, { input = it },
                 modifier = Modifier.weight(1f),
-                placeholder = { Text("Message your coach") },
-                maxLines = 5,
-                shape = RoundedCornerShape(24.dp),
+                placeholder = { Text("Message your coach", color = c.inkMuted) },
+                maxLines = 5, colors = gfTextFieldColors(), shape = RoundedCornerShape(24.dp),
             )
-            IconButton(
-                onClick = { vm.send(input); input = "" },
-                enabled = input.isNotBlank() && !vm.sending,
-            ) { Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Send") }
+            Spacer(Modifier.width(8.dp))
+            val canSend = input.isNotBlank() && !vm.sending
+            Box(
+                Modifier.size(48.dp).clip(RoundedCornerShape(999.dp)).background(if (canSend) c.accent else c.surfaceRaised)
+                    .clickable(enabled = canSend, role = Role.Button) { vm.send(input); input = "" },
+                contentAlignment = Alignment.Center,
+            ) { Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Send", tint = if (canSend) c.onAccent else c.inkSubtle, modifier = Modifier.size(20.dp)) }
         }
     }
 }
 
 @Composable
 private fun Bubble(m: ChatMessage) {
+    val c = GymFit.colors
     val mine = m.role == ChatMessage.Role.USER
     Row(Modifier.fillMaxWidth(), horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start) {
         SelectionContainer {
@@ -384,15 +449,12 @@ private fun Bubble(m: ChatMessage) {
                 modifier = Modifier
                     .widthIn(max = 320.dp)
                     .background(
-                        if (mine) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
-                        RoundedCornerShape(
-                            topStart = 18.dp, topEnd = 18.dp,
-                            bottomStart = if (mine) 18.dp else 4.dp, bottomEnd = if (mine) 4.dp else 18.dp,
-                        ),
+                        if (mine) c.surfaceRaised else c.surface,
+                        RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp, bottomStart = if (mine) 18.dp else 4.dp, bottomEnd = if (mine) 4.dp else 18.dp),
                     )
                     .padding(horizontal = 14.dp, vertical = 10.dp),
-                color = if (mine) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
-                style = MaterialTheme.typography.bodyMedium,
+                color = c.ink,
+                style = GymFitType.body,
             )
         }
     }

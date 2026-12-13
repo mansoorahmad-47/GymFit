@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -28,7 +27,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.gymfit.app.LocalAppContainer
-import com.gymfit.app.anim.MuscleColors
+import com.gymfit.app.ui.theme.GymFit
+import com.gymfit.app.ui.theme.GymFitType
 import com.gymfit.app.data.model.Muscle
 import kotlinx.serialization.Serializable
 import com.gymfit.app.core.AppJson
@@ -129,11 +129,13 @@ fun MuscleBodyMap(
     onMuscleClick: ((Muscle) -> Unit)? = null,
 ) {
     val map = LocalAppContainer.current.bodyMap.map ?: return
-    val scheme = MaterialTheme.colorScheme
-    val outlineColor = scheme.surfaceContainerHighest
-    val idleColor = lerp(scheme.surfaceContainerHighest, scheme.onSurface, 0.22f)
-    val seamColor = scheme.surface
-    val selectColor = scheme.primary
+    val tokens = GymFit.colors
+    val outlineColor = tokens.surfaceRaised
+    val idleColor = lerp(tokens.surfaceRaised, tokens.ink, 0.14f)
+    val seamColor = tokens.surface
+    val selectColor = tokens.accent
+    val musclePrimary = tokens.musclePrimary
+    val muscleSecondary = tokens.muscleSecondary
     val paths = remember(map, side) {
         map.outline.map { smoothClosedPath(it) } to
             map.regions(side).map { r -> r.muscle to r.halves.map { smoothClosedPath(it) } }
@@ -166,8 +168,8 @@ fun MuscleBodyMap(
             paths.first.forEach { drawPath(it, outlineColor) }
             for ((muscle, halves) in paths.second) {
                 val fill = when (muscle) {
-                    in primary -> MuscleColors.Primary
-                    in secondary -> MuscleColors.Secondary
+                    in primary -> musclePrimary
+                    in secondary -> muscleSecondary
                     else -> idleColor
                 }
                 halves.forEach {
@@ -201,8 +203,8 @@ fun BodyMapPair(
                     MuscleBodyMap(side, Modifier.fillMaxWidth().padding(horizontal = 8.dp), primary, secondary, selected, onMuscleClick)
                     Text(
                         if (side == BodySide.FRONT) "Front" else "Back",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = GymFitType.caption,
+                        color = GymFit.colors.inkSubtle,
                     )
                 }
             }
@@ -214,8 +216,8 @@ fun BodyMapPair(
 @Composable
 fun MuscleLegend(modifier: Modifier = Modifier) {
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-        LegendDot(MuscleColors.Primary, "Primary")
-        LegendDot(MuscleColors.Secondary, "Secondary")
+        LegendDot(GymFit.colors.musclePrimary, "Main")
+        LegendDot(GymFit.colors.muscleSecondary, "Helping")
     }
 }
 
@@ -223,6 +225,6 @@ fun MuscleLegend(modifier: Modifier = Modifier) {
 private fun LegendDot(color: Color, label: String) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Canvas(Modifier.size(10.dp)) { drawCircle(color) }
-        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(label, style = GymFitType.caption, color = GymFit.colors.inkMuted)
     }
 }

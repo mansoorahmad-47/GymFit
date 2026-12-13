@@ -3,7 +3,19 @@ package com.gymfit.app.ui
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.only
@@ -22,14 +34,27 @@ import androidx.compose.material.icons.outlined.FitnessCenter
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.gymfit.app.LocalAppContainer
+import com.gymfit.app.ui.components.Hairline
+import com.gymfit.app.ui.theme.GymFit
+import com.gymfit.app.ui.theme.GymFitType
+import com.gymfit.app.update.UpdateStatus
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.lifecycle.Lifecycle
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -127,21 +152,20 @@ fun GymFitApp(openUpdateRequest: MutableStateFlow<Boolean>) {
         }
     }
 
+    val updateStatus by LocalAppContainer.current.updater.status.collectAsStateWithLifecycle()
+    val updateReady = updateStatus is UpdateStatus.Available || updateStatus is UpdateStatus.ReadyToInstall
+
     Scaffold(
         contentWindowInsets = WindowInsets(0),
+        containerColor = GymFit.colors.bg,
+        contentColor = GymFit.colors.ink,
         bottomBar = {
             AnimatedVisibility(onTab, enter = expandVertically(), exit = shrinkVertically()) {
-                NavigationBar {
-                    for (t in tabs) {
-                        val selected = destination?.hierarchy?.any { it.hasRoute(t.route::class) } == true
-                        NavigationBarItem(
-                            selected = selected,
-                            onClick = { navigator.tab(t.route) },
-                            icon = { Icon(if (selected) t.selectedIcon else t.icon, contentDescription = null) },
-                            label = { Text(t.label, maxLines = 1) },
-                        )
-                    }
-                }
+                GfNavBar(
+                    isSelected = { t -> destination?.hierarchy?.any { it.hasRoute(t.route::class) } == true },
+                    onSelect = { navigator.tab(it.route) },
+                    settingsBadge = updateReady,
+                )
             }
         },
     ) { padding ->
@@ -170,6 +194,42 @@ fun GymFitApp(openUpdateRequest: MutableStateFlow<Boolean>) {
             }
             composable<ExerciseDetailRoute> { ExerciseDetailScreen(navigator, it.toRoute<ExerciseDetailRoute>().exerciseId) }
             composable<MuscleRoute> { MuscleScreen(navigator, it.toRoute<MuscleRoute>().muscleId) }
+        }
+    }
+}
+
+@Composable
+private fun GfNavBar(isSelected: (Tab) -> Boolean, onSelect: (Tab) -> Unit, settingsBadge: Boolean) {
+    val c = GymFit.colors
+    Column(Modifier.fillMaxWidth().background(c.surfaceBar)) {
+        Hairline()
+        Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 4.dp, vertical = 8.dp)) {
+            for (t in tabs) {
+                val on = isSelected(t)
+                val badge = settingsBadge && t.route == SettingsRoute
+                Column(
+                    Modifier
+                        .weight(1f)
+                        .heightIn(min = 56.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable(role = Role.Tab) { onSelect(t) }
+                        .semantics(mergeDescendants = true) {
+                            selected = on
+                            contentDescription = if (badge) "${t.label}, update ready" else t.label
+                        },
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    Box(
+                        Modifier.size(width = 56.dp, height = 30.dp).clip(RoundedCornerShape(999.dp)).background(if (on) c.surfaceRaised else Color.Transparent),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(if (on) t.selectedIcon else t.icon, contentDescription = null, tint = if (on) c.accentText else c.inkSubtle, modifier = Modifier.size(22.dp))
+                        if (badge) Box(Modifier.align(Alignment.TopEnd).padding(top = 3.dp, end = 13.dp).size(8.dp).background(c.accent, CircleShape))
+                    }
+                    Text(t.label, style = GymFitType.caption.copy(fontWeight = FontWeight.SemiBold), color = if (on) c.ink else c.inkSubtle, maxLines = 1, modifier = Modifier.padding(top = 4.dp))
+                }
+            }
         }
     }
 }

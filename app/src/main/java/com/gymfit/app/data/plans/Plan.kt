@@ -41,4 +41,6 @@ data class Plan(
 data class PlansState(
     val plans: List<Plan> = emptyList(),
     val activePlanId: String? = null,
+    /** plan id -> id of the day the user last opened in it */
+    val lastOpenedDays: Map<String, String> = emptyMap(),
 )
