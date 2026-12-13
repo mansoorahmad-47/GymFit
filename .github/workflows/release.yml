@@ -45,7 +45,8 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon testGithubReleaseUnitTest assembleGithubRelease bundlePlayRelease
+          # AGP 9 only creates unit-test tasks for the debug build type.
+          ./gradlew --no-daemon testGithubDebugUnitTest assembleGithubRelease bundlePlayRelease
 
       - name: Collect outputs
         run: |
