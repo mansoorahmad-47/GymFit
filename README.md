@@ -77,33 +77,32 @@ app. They can check for updates but can't install them.
    release: Android treats a different id as a different app, and both updates and Play
    Store listings depend on it.
 2. **Create the signing key.** Every release must be signed with the *same* key, or
-   Android refuses to install the update over the existing app.
+   Android refuses to install the update over the existing app. Use the alias `gymfit`
+   and a single password:
    ```powershell
-   keytool -genkeypair -v -keystore gymfit-release.jks -keyalg RSA -keysize 4096 -validity 10000 -alias gymfit
+   keytool -genkeypair -v -keystore gymfit-release.jks -storetype PKCS12 -keyalg RSA -keysize 4096 -validity 10000 -alias gymfit
    ```
-   Back up the `.jks` file and its passwords somewhere safe, such as a password manager.
-   If you lose it, existing users can't update anymore. `*.jks` and
-   `keystore.properties` are git-ignored, so never commit them.
-3. **Add repository secrets** (GitHub → Settings → Secrets and variables → Actions):
+   Keep the `.jks` file and its password outside the project and back them up, for
+   example in a password manager. If you lose them, existing users can't update
+   anymore. `*.jks` and `keystore.properties` are git-ignored, so never commit them.
+3. **Add 2 repository secrets** (GitHub → Settings → Secrets and variables → Actions →
+   **New repository secret**):
 
-   | Secret | Value |
-   |--------|-------|
-   | `KEYSTORE_BASE64` | the keystore as base64 (command below) |
-   | `SIGNING_STORE_PASSWORD` | keystore password |
-   | `SIGNING_KEY_ALIAS` | `gymfit` (the alias above) |
-   | `SIGNING_KEY_PASSWORD` | key password |
+   | Name | Secret |
+   |------|--------|
+   | `KEYSTORE_BASE64` | the keystore file as text (command below) |
+   | `KEYSTORE_PASSWORD` | the keystore password |
 
    ```powershell
    [Convert]::ToBase64String([IO.File]::ReadAllBytes("gymfit-release.jks")) | Set-Clipboard
    ```
 4. **Make the repository public.** The app reads releases through the public GitHub API
    without a token.
-5. (Optional) For local signed builds, create `keystore.properties` in the project root:
+5. (Optional) For signed builds on your own PC, create `keystore.properties` in the
+   project root:
    ```properties
-   storeFile=gymfit-release.jks
+   storeFile=D:/path/to/gymfit-release.jks
    storePassword=…
-   keyAlias=gymfit
-   keyPassword=…
    ```
 
 ## Releasing a new version

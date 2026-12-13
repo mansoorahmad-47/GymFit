@@ -24,9 +24,11 @@ val updateRepo: String = System.getenv("GITHUB_REPOSITORY")?.takeIf { it.isNotBl
     ?: providers.gradleProperty("gymfit.updateRepo").get()
 
 // ---------------------------------------------------------------------------
-// Release signing. CI: environment variables. Local: keystore.properties
-// (never commit it). The SAME key must sign every release, otherwise Android
-// refuses to install the update over the existing app.
+// Release signing. CI: KEYSTORE_PASSWORD (+ SIGNING_STORE_FILE set by the
+// workflow). Local: keystore.properties (never commit it). The key alias
+// defaults to "gymfit" and the key password to the keystore password.
+// The SAME key must sign every release, otherwise Android refuses to
+// install the update over the existing app.
 // ---------------------------------------------------------------------------
 val keystoreProps = Properties().apply {
     val f = rootProject.file("keystore.properties")
@@ -58,9 +60,10 @@ android {
         if (storePath != null) {
             create("release") {
                 storeFile = rootProject.file(storePath)
-                storePassword = signingValue("SIGNING_STORE_PASSWORD", "storePassword")
-                keyAlias = signingValue("SIGNING_KEY_ALIAS", "keyAlias")
-                keyPassword = signingValue("SIGNING_KEY_PASSWORD", "keyPassword")
+                val password = signingValue("KEYSTORE_PASSWORD", "storePassword")
+                storePassword = password
+                keyAlias = signingValue("SIGNING_KEY_ALIAS", "keyAlias") ?: "gymfit"
+                keyPassword = signingValue("SIGNING_KEY_PASSWORD", "keyPassword") ?: password
             }
         }
     }
