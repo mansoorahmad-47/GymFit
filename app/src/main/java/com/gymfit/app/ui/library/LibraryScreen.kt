@@ -13,12 +13,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -44,9 +41,9 @@ import com.gymfit.app.ui.components.GfChip
 import com.gymfit.app.ui.components.Hairline
 import com.gymfit.app.ui.components.Overline
 import com.gymfit.app.ui.components.ScreenTitle
+import com.gymfit.app.ui.components.SearchField
 import com.gymfit.app.ui.components.SegmentedTabs
 import com.gymfit.app.ui.components.equipmentMeta
-import com.gymfit.app.ui.components.gfTextFieldColors
 import com.gymfit.app.ui.theme.GymFit
 import com.gymfit.app.ui.theme.GymFitType
 
@@ -55,10 +52,14 @@ fun LibraryScreen(nav: AppNavigator) {
     val c = GymFit.colors
     val total = LocalAppContainer.current.catalog.all.size
     var tab by rememberSaveable { mutableIntStateOf(0) }
+    var query by rememberSaveable { mutableStateOf("") }
+    val searching = query.isNotBlank()
     Column(Modifier.fillMaxSize().background(c.bg)) {
         ScreenTitle("Exercises")
-        SegmentedTabs(listOf("By muscle", "All $total"), tab, { tab = it }, Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp))
-        if (tab == 0) MuscleExplorer(nav) else AllExercises(nav)
+        SearchField(query, { query = it }, "Search exercises, machines, muscles", Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp))
+        // Typing searches every exercise whichever tab is open; clearing the box brings the tab back.
+        if (!searching) SegmentedTabs(listOf("By muscle", "All $total"), tab, { tab = it }, Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp))
+        if (!searching && tab == 0) MuscleExplorer(nav) else AllExercises(nav, query)
     }
 }
 
@@ -104,25 +105,15 @@ private fun MuscleExplorer(nav: AppNavigator) {
 }
 
 @Composable
-private fun AllExercises(nav: AppNavigator) {
+private fun AllExercises(nav: AppNavigator, query: String) {
     val c = GymFit.colors
     val catalog = LocalAppContainer.current.catalog
-    var query by rememberSaveable { mutableStateOf("") }
     var category by rememberSaveable { mutableStateOf<Category?>(null) }
     var equipment by rememberSaveable { mutableStateOf<Equipment?>(null) }
     val results = remember(query, category, equipment) {
         catalog.search(query = query, categories = setOfNotNull(category), equipment = setOfNotNull(equipment))
     }
     LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
-        item {
-            OutlinedTextField(
-                query, { query = it },
-                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp),
-                placeholder = { Text("Search exercises, machines, muscles", color = c.inkMuted) },
-                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null, tint = c.inkMuted) },
-                singleLine = true, colors = gfTextFieldColors(), shape = RoundedCornerShape(12.dp),
-            )
-        }
         item {
             LazyRow(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 items(Category.entries) { k -> GfChip(k.label, selected = category == k, onClick = { category = if (category == k) null else k }, height = 40.dp) }
@@ -136,6 +127,14 @@ private fun AllExercises(nav: AppNavigator) {
         item { Overline(if (results.size == 1) "1 exercise" else "${results.size} exercises", Modifier.padding(start = 24.dp, top = 18.dp, bottom = 4.dp)) }
         items(results, key = { it.id }) { ex ->
             ExerciseListRow(ex, ex.primary.joinToString(" · ") { it.label } + " · " + ex.equipment.label, onClick = { nav.exercise(ex.id) })
+        }
+        if (results.isEmpty()) {
+            item {
+                Text(
+                    if (query.isNotBlank()) "Nothing matches \u201c${query.trim()}\u201d. Try a shorter word or another filter." else "No exercises with these filters.",
+                    style = GymFitType.body, color = c.inkMuted, modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp),
+                )
+            }
         }
     }
 }

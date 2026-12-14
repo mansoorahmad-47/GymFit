@@ -51,14 +51,12 @@ class ExerciseCatalog(private val context: Context) {
         categories: Set<Category> = emptySet(),
         primaryOnly: Boolean = true,
     ): List<Exercise> {
-        val q = normalize(query)
-        return all.filter { ex ->
-            (q.isEmpty() || normalize(ex.name).contains(q) || ex.allMuscles.any { normalize(it.label).contains(q) } ||
-                normalize(ex.equipment.label).contains(q)) &&
-                (muscles.isEmpty() || (if (primaryOnly) ex.primary else ex.allMuscles).any { it in muscles }) &&
+        val filtered = all.filter { ex ->
+            (muscles.isEmpty() || (if (primaryOnly) ex.primary else ex.allMuscles).any { it in muscles }) &&
                 (equipment.isEmpty() || ex.equipment in equipment) &&
                 (categories.isEmpty() || ex.category in categories)
         }
+        return ExerciseSearch.filter(filtered, query)
     }
 
     /**

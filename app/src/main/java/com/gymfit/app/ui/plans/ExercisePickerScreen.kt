@@ -26,13 +26,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -66,8 +63,8 @@ import com.gymfit.app.ui.components.IconAction
 import com.gymfit.app.ui.components.MuscleFigure
 import com.gymfit.app.ui.components.Overline
 import com.gymfit.app.ui.components.PrimaryButton
+import com.gymfit.app.ui.components.SearchField
 import com.gymfit.app.ui.components.SecondaryButton
-import com.gymfit.app.ui.components.gfTextFieldColors
 import com.gymfit.app.ui.theme.GymFit
 import com.gymfit.app.ui.theme.GymFitType
 import kotlinx.coroutines.launch
@@ -107,7 +104,6 @@ fun ExercisePickerScreen(nav: AppNavigator, planId: String, dayId: String, repla
     val tabs = remember(focus) { tabsFor(focus) }
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var equipment by rememberSaveable { mutableStateOf<Equipment?>(null) }
-    var searching by rememberSaveable { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
     var equipMenu by remember { mutableStateOf(false) }
 
@@ -139,23 +135,21 @@ fun ExercisePickerScreen(nav: AppNavigator, planId: String, dayId: String, repla
         GfTopBar(
             onBack = nav::back,
             title = if (replacing != null) "Replace " + (container.catalog.get(replacing.exerciseId)?.name ?: "exercise") else "Add to ${day?.name ?: "day"}",
-        ) {
-            IconAction(if (searching) Icons.Filled.Close else Icons.Filled.Search, if (searching) "Close search" else "Search", onClick = { searching = !searching; if (!searching) query = "" })
-        }
-        if (searching) {
-            OutlinedTextField(
-                query, { query = it },
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                placeholder = { Text("Search exercises, machines, muscles", color = c.inkMuted) },
-                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null, tint = c.inkMuted) },
-                singleLine = true, colors = gfTextFieldColors(), shape = RoundedCornerShape(12.dp),
-            )
-        }
+        )
+        SearchField(query, { query = it }, "Search exercises, machines, muscles", Modifier.padding(horizontal = 16.dp))
 
         LazyColumn(Modifier.weight(1f).then(if (replacing != null) Modifier.navigationBarsPadding() else Modifier), contentPadding = PaddingValues(bottom = 16.dp)) {
             if (query.isNotBlank()) {
                 val found = searchResults.filter(::offered)
-                item { Overline("${found.size} results", Modifier.padding(start = 24.dp, top = 16.dp, bottom = 4.dp)) }
+                item { Overline(if (found.size == 1) "1 result" else "${found.size} results", Modifier.padding(start = 24.dp, top = 16.dp, bottom = 4.dp)) }
+                if (found.isEmpty()) {
+                    item {
+                        Text(
+                            "Nothing matches \u201c${query.trim()}\u201d. Try a shorter word.",
+                            style = GymFitType.body, color = c.inkMuted, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
+                        )
+                    }
+                }
                 items(found, key = { "s-" + it.id }) { ex -> PickerRow(ex, ex.id in inDay, replacing != null, nav) { toggle(ex) } }
                 return@LazyColumn
             }
