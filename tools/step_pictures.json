@@ -165,5 +165,55 @@
       2,
       3
     ]
+  },
+  "lying_leg_raise": {
+    "panels": [
+      1,
+      2,
+      3,
+      5
+    ]
+  },
+  "reverse_crunch": {
+    "panels": [
+      6,
+      2,
+      3,
+      5
+    ]
+  },
+  "dead_bug": {
+    "panels": [
+      1,
+      2,
+      5,
+      4
+    ]
+  },
+  "hollow_body_hold": {
+    "panels": [
+      1,
+      2,
+      4,
+      5
+    ]
+  },
+  "plank_shoulder_taps": {
+    "panels": [
+      1,
+      2,
+      5,
+      6,
+      5
+    ]
+  },
+  "captains_chair_knee_raise": {
+    "panels": [
+      1,
+      2,
+      3,
+      4,
+      6
+    ]
   }
 }
