@@ -67,6 +67,16 @@ class ClipRepository(private val context: Context) {
     }
 
     fun uriFor(resId: Int): Uri = "android.resource://${context.packageName}/$resId".toUri()
+
+    private val stepIds = HashMap<String, Int>()
+
+    /** Picture for instruction step [index] (0-based): res/drawable-nodpi/step_<exercise id>_<index + 1>. */
+    @SuppressLint("DiscouragedApi")
+    fun stepPictureFor(exercise: Exercise, index: Int): Int? {
+        val name = "step_${exercise.id}_${index + 1}"
+        val id = stepIds.getOrPut(name) { context.resources.getIdentifier(name, "drawable", context.packageName) }
+        return id.takeIf { it != 0 }
+    }
 }
 
 /** What the media area is showing. */

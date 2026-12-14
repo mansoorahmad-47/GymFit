@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Exercise clips (res/raw/clip_<exercise id>.mp4) are looked up by name at runtime,
+<!-- Exercise clips (res/raw/clip_<exercise id>.mp4) and step pictures
+     (res/drawable-nodpi/step_<exercise id>_<step>.webp) are looked up by name at runtime,
      so resource shrinking must keep them. -->
 <resources xmlns:tools="http://schemas.android.com/tools"
-    tools:keep="@raw/clip_*" />
+    tools:keep="@raw/clip_*,@drawable/step_*" />

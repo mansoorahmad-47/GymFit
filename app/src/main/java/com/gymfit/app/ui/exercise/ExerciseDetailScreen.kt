@@ -1,6 +1,13 @@
 package com.gymfit.app.ui.exercise
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
@@ -20,9 +27,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.FormatListBulleted
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
@@ -33,9 +43,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -74,7 +84,10 @@ import com.gymfit.app.ui.theme.GymFitType
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-/** Form coach: the movement clip with one instruction step at a time. */
+/**
+ * Form coach: the movement video (swipe for the app's animation). "Steps" slides the media over to
+ * a picture of each instruction step, with Previous / Next.
+ */
 @Composable
 fun ExerciseDetailScreen(nav: AppNavigator, exerciseId: String) {
     val container = LocalAppContainer.current
@@ -82,7 +95,11 @@ fun ExerciseDetailScreen(nav: AppNavigator, exerciseId: String) {
     val exercise = remember(exerciseId) { container.catalog.get(exerciseId) } ?: return
     val substitutes = remember(exerciseId) { container.catalog.substitutes(exercise) }
     val steps = exercise.instructions.ifEmpty { listOfNotNull(exercise.description.ifBlank { null }) }
-    var step by rememberSaveable { mutableIntStateOf(0) }
+    var showSteps by rememberSaveable { mutableStateOf(false) }
+    val stepPager = rememberPagerState(pageCount = { steps.size })
+    val step = stepPager.currentPage
+    val scope = rememberCoroutineScope()
+    fun goTo(i: Int) { scope.launch { stepPager.animateScrollToPage(i.coerceIn(0, (steps.size - 1).coerceAtLeast(0))) } }
     var playing by rememberSaveable { mutableStateOf(true) }
     var slow by rememberSaveable { mutableStateOf(false) }
     var open by rememberSaveable { mutableStateOf("") }
@@ -94,13 +111,30 @@ fun ExerciseDetailScreen(nav: AppNavigator, exerciseId: String) {
         GfTopBar(onBack = nav::back, title = exercise.name)
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = 24.dp)) {
             item {
-                ExerciseMedia(
+                // "Steps" slides from the video to the step pictures and "Video" slides back.
+                AnimatedContent(
+                    targetState = showSteps && steps.isNotEmpty(),
+                    transitionSpec = {
+                        val dir = if (targetState) 1 else -1
+                        (slideInHorizontally { it * dir } + fadeIn()) togetherWith (slideOutHorizontally { -it * dir } + fadeOut()) using SizeTransform(clip = true)
+                    },
+                    label = "media",
+                ) { stepsShown ->
+                val mediaModifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth().heightIn(max = 420.dp).aspectRatio(4f / 3f)
+                if (stepsShown) {
+                    StepPicturePager(exercise, steps, stepPager, mediaModifier) {
+                        Badge("Step ${step + 1} of ${steps.size}", Modifier.align(Alignment.TopStart).padding(10.dp))
+                        MediaPill(
+                            "Video", selected = false, Modifier.align(Alignment.TopEnd).padding(10.dp),
+                            icon = { Icon(Icons.Filled.Videocam, contentDescription = null, tint = c.ink, modifier = Modifier.size(16.dp)) },
+                        ) { showSteps = false }
+                    }
+                } else ExerciseMedia(
                     exercise,
-                    Modifier.padding(horizontal = 16.dp).fillMaxWidth().heightIn(max = 420.dp).aspectRatio(4f / 3f),
+                    mediaModifier,
                     playing = playing, speed = if (slow) 0.5f else 1f, showFallbackLabel = true,
                     indicatorAlignment = Alignment.BottomStart,
                 ) {
-                    if (steps.size > 1) Badge("Step ${step + 1} of ${steps.size}", Modifier.align(Alignment.TopStart).padding(10.dp))
                     MediaPill(
                         if (slow) "0.5× slow" else "1× speed", selected = slow,
                         Modifier.align(Alignment.TopEnd).padding(10.dp),
@@ -111,8 +145,20 @@ fun ExerciseDetailScreen(nav: AppNavigator, exerciseId: String) {
                         icon = { Icon(if (playing) Icons.Filled.Pause else Icons.Filled.PlayArrow, contentDescription = null, tint = c.ink, modifier = Modifier.size(16.dp)) },
                     ) { playing = !playing }
                 }
+                }
             }
-            if (steps.isNotEmpty()) {
+            if (steps.isNotEmpty() && !showSteps) {
+                item {
+                    // Only the button until it is used; the steps then show one picture at a time.
+                    PrimaryButton(
+                        if (steps.size > 1) "Steps (${steps.size})" else "How to do it",
+                        onClick = { scope.launch { stepPager.scrollToPage(0) }; showSteps = true },
+                        icon = Icons.AutoMirrored.Filled.FormatListBulleted,
+                        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp),
+                    )
+                }
+            }
+            if (steps.isNotEmpty() && showSteps) {
                 item {
                     if (steps.size > 1) {
                         Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 16.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -132,9 +178,9 @@ fun ExerciseDetailScreen(nav: AppNavigator, exerciseId: String) {
                     )
                     if (steps.size > 1) {
                         Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            SecondaryButton("Previous", onClick = { if (step > 0) step-- }, modifier = Modifier.weight(1f), height = 52.dp, radius = 16.dp, textColor = if (step > 0) c.ink else c.inkSubtle)
+                            SecondaryButton("Previous", onClick = { if (step > 0) goTo(step - 1) }, modifier = Modifier.weight(1f), height = 52.dp, radius = 16.dp, textColor = if (step > 0) c.ink else c.inkSubtle)
                             val last = step >= steps.lastIndex
-                            PrimaryButton(if (last) "Start over" else "Next step", onClick = { step = if (last) 0 else step + 1 }, modifier = Modifier.weight(1.4f))
+                            PrimaryButton(if (last) "Done" else "Next step", onClick = { if (last) showSteps = false else goTo(step + 1) }, modifier = Modifier.weight(1.4f))
                         }
                     }
                 }

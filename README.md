@@ -40,9 +40,11 @@ Gemini design a plan for you.
 - **In-app updates (GitHub build).** Each time you open the app it checks GitHub Releases
   and pops up "Update available". **Update now** downloads the new APK, verifies it and
   installs it **over** the existing app, so your plans are kept.
-- **Realistic exercise clips.** All 13 chest exercises have a realistic, AI-generated video
-  with the working muscles glowing; other exercises show the animated figure until they get
-  a clip (see "Exercise clips" below).
+- **Realistic exercise clips.** The chest exercises and a growing set of others have a
+  realistic, AI-generated video with the working muscles glowing; the rest show the animated
+  figure until they get a clip (see "Exercise clips" below).
+- **Step pictures.** On an exercise's page, **Steps** swaps the video for one picture per
+  instruction step; swipe or use Previous / Next to walk through them.
 - A dark-first design system (light theme too), and offline-first storage (nothing leaves
   the phone except AI requests you make).
 
@@ -59,7 +61,9 @@ app/src/github/             self-updater (GitHub Releases + PackageInstaller)
 app/src/play/               Google Play build: no self-updater
 app/src/main/res/font/      Inter and Space Grotesk (SIL OFL 1.1, licences in assets/licenses/)
 app/src/main/res/raw/       optional exercise clips: clip_<exercise id>.mp4
+app/src/main/res/drawable-nodpi/  step pictures: step_<exercise id>_<step number>.webp
 tools/animation-preview.html  browser preview of animations and body map (for editing content)
+tools/clip_process.py, tools/step_pictures.py  prepare clips and step pictures (see "Exercise clips")
 design-system.md, design-tokens.json  colours, type, spacing and component rules for the UI
 ```
 
@@ -245,6 +249,30 @@ python tools/clip_process.py raw/ --ffmpeg path/to/ffmpeg.exe --sheets sheets/
 `clip_process.py` cuts each clip at a point where the movement repeats exactly, so it loops
 seamlessly at normal speed, shrinks it to 480p without sound (about 100–250 KB), and writes
 it to `res/raw`. `--sheets` writes a contact sheet per clip to check the form by eye.
+
+### Step pictures
+
+The **Steps** view shows `res/drawable-nodpi/step_<exercise id>_<step number>.webp` for each
+instruction step (step numbers start at 1); a step without a picture shows the animated
+figure frozen in the position that step describes. The pictures come from two sources, both
+made with Muse:
+
+- a storyboard image per exercise: a 3×2 grid of panels, panel N showing step N;
+- for exercises without a storyboard, the exercise's raw 8-second video, where each step
+  gets the frame that matches it (the start, the far end of the first rep, or halfway back).
+
+```
+python tools/step_pictures.py grids/ --videos raw/ --ffmpeg path/to/ffmpeg.exe --sheet check.png
+python tools/step_pictures.py grids/ --only push_up,plank --ffmpeg path/to/ffmpeg.exe --sheet check.png
+```
+
+Each picture is cropped to 4:3 around the man and his equipment and saved as a small WebP
+(about 5–15 KB). `--sheet` tiles every new picture, one exercise per row, to check them by eye.
+A storyboard wins over a video when an exercise has both. `tools/step_pictures.json` holds
+the fixes made after checking: `panels` picks a different panel for a step, `flip` mirrors a
+step's picture, `grid` gives a storyboard drawn in another layout (for example `[2, 3]`),
+and for videos `phases` (S start, F far end, M halfway back) or `frames` (seconds) picks
+each step's frame.
 
 `./gradlew testGithubDebugUnitTest` checks that every exercise points to a valid
 animation, valid muscles and valid substitutes, and that every animation solves to valid
