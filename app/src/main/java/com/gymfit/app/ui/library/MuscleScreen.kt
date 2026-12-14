@@ -11,9 +11,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -27,16 +33,23 @@ import com.gymfit.app.ui.components.Overline
 import com.gymfit.app.ui.theme.GymFit
 import com.gymfit.app.ui.theme.GymFitType
 
+/**
+ * One muscle and its exercises. Tapping another muscle on the body map switches this page to it
+ * rather than opening a new page, so Back always leaves the muscle page in one step.
+ */
 @Composable
 fun MuscleScreen(nav: AppNavigator, muscleId: String) {
-    val muscle = Muscle.fromId(muscleId) ?: return
+    var shownId by rememberSaveable(muscleId) { mutableStateOf(muscleId) }
+    val muscle = Muscle.fromId(shownId) ?: return
     val c = GymFit.colors
     val catalog = LocalAppContainer.current.catalog
     val (primary, secondary) = remember(muscle) { catalog.forMuscle(muscle) }
+    val list = rememberLazyListState()
+    LaunchedEffect(muscle) { if (list.firstVisibleItemIndex > 0) list.scrollToItem(0) }
 
     Column(Modifier.fillMaxSize().background(c.bg).navigationBarsPadding()) {
         GfTopBar(onBack = nav::back, overline = muscle.group.label)
-        LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
+        LazyColumn(state = list, contentPadding = PaddingValues(bottom = 24.dp)) {
             item {
                 Row(Modifier.padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
@@ -48,7 +61,7 @@ fun MuscleScreen(nav: AppNavigator, muscleId: String) {
                     Spacer(Modifier.width(12.dp))
                     BodyMapPair(
                         primary = setOf(muscle), secondary = emptySet(), selected = muscle,
-                        onMuscleClick = { if (it != muscle) nav.muscle(it.id) },
+                        onMuscleClick = { shownId = it.id },
                         showLegend = false,
                         modifier = Modifier.width(150.dp),
                     )

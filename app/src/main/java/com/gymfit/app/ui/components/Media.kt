@@ -2,9 +2,11 @@ package com.gymfit.app.ui.components
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.SurfaceTexture
 import android.media.MediaPlayer
 import android.net.Uri
-import android.widget.VideoView
+import android.view.Surface
+import android.view.TextureView
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -12,6 +14,7 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -27,7 +30,12 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -43,6 +51,8 @@ import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.net.toUri
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.gymfit.app.LocalAppContainer
 import com.gymfit.app.anim.ExerciseAnimation
 import com.gymfit.app.anim.ExerciseThumbnail
@@ -164,31 +174,94 @@ private fun setSpeed(mp: MediaPlayer, speed: Float) {
     }
 }
 
+/**
+ * A muted, looping clip drawn into a TextureView. Unlike VideoView's SurfaceView, a TextureView is
+ * part of the normal drawing, so it slides and fades with the screen during transitions instead of
+ * flashing or lagging behind. Plays only while [playing] and the screen is at least started.
+ */
 @Composable
 private fun ClipPlayer(uri: Uri, playing: Boolean, speed: Float, name: String, modifier: Modifier) {
-    val player = remember(uri) { arrayOfNulls<MediaPlayer>(1) }
-    AndroidView(
-        modifier = modifier.semantics { contentDescription = "Video showing how to do $name" },
-        factory = { ctx ->
-            VideoView(ctx).apply {
-                setOnPreparedListener { mp ->
-                    player[0] = mp
-                    mp.isLooping = true
-                    mp.setVolume(0f, 0f)
-                    if (playing) {
-                        setSpeed(mp, speed)
-                        start()
-                    }
+    val clip = remember(uri) { LoopingClip(uri) }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val state by lifecycle.currentStateFlow.collectAsState()
+    val play = playing && state.isAtLeast(Lifecycle.State.STARTED)
+    LaunchedEffect(clip, play, speed) { clip.set(play, speed) }
+    Box(modifier.semantics { contentDescription = "Video showing how to do $name" }, contentAlignment = Alignment.Center) {
+        AndroidView(
+            modifier = Modifier.aspectRatio(clip.aspect),
+            factory = { ctx -> TextureView(ctx).apply { surfaceTextureListener = clip.listener(ctx) } },
+            onRelease = { clip.release() },
+        )
+    }
+}
+
+/** One MediaPlayer bound to a TextureView's surface; recreated whenever the surface comes back. */
+private class LoopingClip(private val uri: Uri) {
+    /** Width / height of the video; the clips are 854x480. */
+    var aspect by mutableFloatStateOf(16f / 9f)
+        private set
+    private var player: MediaPlayer? = null
+    private var surface: Surface? = null
+    private var prepared = false
+    private var playing = false
+    private var speed = 1f
+
+    fun listener(context: Context) = object : TextureView.SurfaceTextureListener {
+        override fun onSurfaceTextureAvailable(texture: SurfaceTexture, width: Int, height: Int) = open(context, Surface(texture))
+        override fun onSurfaceTextureSizeChanged(texture: SurfaceTexture, width: Int, height: Int) = Unit
+        override fun onSurfaceTextureDestroyed(texture: SurfaceTexture): Boolean {
+            release()
+            return true
+        }
+        override fun onSurfaceTextureUpdated(texture: SurfaceTexture) = Unit
+    }
+
+    fun set(playing: Boolean, speed: Float) {
+        this.playing = playing
+        this.speed = speed
+        apply()
+    }
+
+    private fun open(context: Context, target: Surface) {
+        release()
+        surface = target
+        player = MediaPlayer().apply {
+            try {
+                setSurface(target)
+                setDataSource(context, uri)
+                isLooping = true
+                setVolume(0f, 0f)
+                setOnVideoSizeChangedListener { _, w, h -> if (w > 0 && h > 0) aspect = w.toFloat() / h }
+                setOnPreparedListener {
+                    prepared = true
+                    if (!playing) seekTo(0) // shows the first frame instead of an empty box
+                    apply()
                 }
-                setVideoURI(uri)
+                prepareAsync()
+            } catch (_: Exception) {
+                release()
             }
-        },
-        update = { view ->
-            player[0]?.let { mp -> if (playing) setSpeed(mp, speed) }
-            if (playing && !view.isPlaying) view.start() else if (!playing && view.isPlaying) view.pause()
-        },
-        onRelease = { it.stopPlayback() },
-    )
+        }
+    }
+
+    private fun apply() {
+        val mp = player?.takeIf { prepared } ?: return
+        try {
+            if (playing) {
+                setSpeed(mp, speed)
+                if (!mp.isPlaying) mp.start()
+            } else if (mp.isPlaying) mp.pause()
+        } catch (_: IllegalStateException) {
+        }
+    }
+
+    fun release() {
+        player?.release()
+        player = null
+        prepared = false
+        surface?.release()
+        surface = null
+    }
 }
 
 /** Small square thumbnail for lists (still frame of the movement). */

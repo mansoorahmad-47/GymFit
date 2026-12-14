@@ -1,15 +1,23 @@
 package com.gymfit.app.ui
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -39,10 +47,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -57,6 +70,7 @@ import com.gymfit.app.ui.theme.GymFitType
 import com.gymfit.app.update.UpdateStatus
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.lifecycle.Lifecycle
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -139,13 +153,29 @@ class AppNavigator(private val nav: NavHostController) {
     fun calendar() = nav.navigate(CalendarRoute) { launchSingleTop = true }
 }
 
+private fun NavBackStackEntry.isTab() = tabs.any { t -> destination.hierarchy.any { it.hasRoute(t.route::class) } }
+
+/** Switching tabs cross-fades; opening a screen slides it in from the side, going back slides it out. */
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.betweenTabs() = initialState.isTab() && targetState.isTab()
+
+/** Material's emphasized decelerate curve: quick start, gentle landing. */
+private val Emphasized = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
+private const val SLIDE_MS = 320
+private const val FADE_MS = 160
+
+private val tabEnter: EnterTransition = fadeIn(tween(FADE_MS))
+private val tabExit: ExitTransition = fadeOut(tween(FADE_MS))
+private val openEnter: EnterTransition = slideInHorizontally(tween(SLIDE_MS, easing = Emphasized)) { it }
+private val openExit: ExitTransition = slideOutHorizontally(tween(SLIDE_MS, easing = Emphasized)) { -it / 5 }
+private val backEnter: EnterTransition = slideInHorizontally(tween(SLIDE_MS, easing = Emphasized)) { -it / 5 }
+private val backExit: ExitTransition = slideOutHorizontally(tween(SLIDE_MS, easing = Emphasized)) { it }
+
 @Composable
 fun GymFitApp(openUpdateRequest: MutableStateFlow<Boolean>) {
     val nav = rememberNavController()
     val navigator = androidx.compose.runtime.remember(nav) { AppNavigator(nav) }
     val backStack by nav.currentBackStackEntryAsState()
     val destination = backStack?.destination
-    val onTab = tabs.any { t -> destination?.hierarchy?.any { it.hasRoute(t.route::class) } == true }
 
     LaunchedEffect(Unit) {
         openUpdateRequest.collect { open ->
@@ -159,19 +189,33 @@ fun GymFitApp(openUpdateRequest: MutableStateFlow<Boolean>) {
     val updateStatus by LocalAppContainer.current.updater.status.collectAsStateWithLifecycle()
     val updateReady = updateStatus is UpdateStatus.Available || updateStatus is UpdateStatus.ReadyToInstall
 
+    /** A tab's screen with the tab bar under it. The bar belongs to the page, so it slides away with it. */
+    @Composable
+    fun TabPage(route: Any, content: @Composable () -> Unit) {
+        var barHeight by remember { mutableIntStateOf(0) }
+        val barDp = with(LocalDensity.current) { barHeight.toDp() }
+        Column(Modifier.fillMaxSize().background(GymFit.colors.bg)) {
+            // The bar covers the bottom inset (and sits under the keyboard), so the screen above it must not pad for it again.
+            Box(Modifier.weight(1f).consumeWindowInsets(PaddingValues(bottom = barDp))) { content() }
+            GfNavBar(
+                isSelected = { it.route == route },
+                onSelect = { navigator.tab(it.route) },
+                settingsBadge = updateReady,
+                modifier = Modifier.onSizeChanged { barHeight = it.height },
+            )
+        }
+    }
+
+    /** Every other screen: opaque, so the one sliding over it hides it completely. */
+    @Composable
+    fun Page(content: @Composable () -> Unit) {
+        Box(Modifier.fillMaxSize().background(GymFit.colors.bg)) { content() }
+    }
+
     Scaffold(
         contentWindowInsets = WindowInsets(0),
         containerColor = GymFit.colors.bg,
         contentColor = GymFit.colors.ink,
-        bottomBar = {
-            AnimatedVisibility(onTab, enter = expandVertically(), exit = shrinkVertically()) {
-                GfNavBar(
-                    isSelected = { t -> destination?.hierarchy?.any { it.hasRoute(t.route::class) } == true },
-                    onSelect = { navigator.tab(it.route) },
-                    settingsBadge = updateReady,
-                )
-            }
-        },
     ) { padding ->
         NavHost(
             navController = nav,
@@ -180,25 +224,29 @@ fun GymFitApp(openUpdateRequest: MutableStateFlow<Boolean>) {
                 .padding(padding)
                 .consumeWindowInsets(padding)
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
+            enterTransition = { if (betweenTabs()) tabEnter else openEnter },
+            exitTransition = { if (betweenTabs()) tabExit else openExit },
+            popEnterTransition = { if (betweenTabs()) tabEnter else backEnter },
+            popExitTransition = { if (betweenTabs()) tabExit else backExit },
         ) {
-            composable<HomeRoute> { HomeScreen(navigator) }
-            composable<PlansRoute> { PlansScreen(navigator) }
-            composable<LibraryRoute> { LibraryScreen(navigator) }
-            composable<CoachRoute> { CoachScreen(navigator) }
-            composable<SettingsRoute> { SettingsScreen(navigator) }
-            composable<UpdateRoute> { UpdateScreen(navigator) }
-            composable<CalendarRoute> { CalendarScreen(navigator) }
-            composable<MethodsRoute> { MethodsScreen(navigator, it.toRoute<MethodsRoute>().methodId) }
+            composable<HomeRoute> { TabPage(HomeRoute) { HomeScreen(navigator) } }
+            composable<PlansRoute> { TabPage(PlansRoute) { PlansScreen(navigator) } }
+            composable<LibraryRoute> { TabPage(LibraryRoute) { LibraryScreen(navigator) } }
+            composable<CoachRoute> { TabPage(CoachRoute) { CoachScreen(navigator) } }
+            composable<SettingsRoute> { TabPage(SettingsRoute) { SettingsScreen(navigator) } }
+            composable<UpdateRoute> { Page { UpdateScreen(navigator) } }
+            composable<CalendarRoute> { Page { CalendarScreen(navigator) } }
+            composable<MethodsRoute> { Page { MethodsScreen(navigator, it.toRoute<MethodsRoute>().methodId) } }
             composable<PlanEditorRoute> {
                 val r = it.toRoute<PlanEditorRoute>()
-                PlanEditorScreen(navigator, r.planId, r.dayId)
+                Page { PlanEditorScreen(navigator, r.planId, r.dayId) }
             }
             composable<ExercisePickerRoute> {
                 val r = it.toRoute<ExercisePickerRoute>()
-                ExercisePickerScreen(navigator, r.planId, r.dayId, r.replaceEntryId)
+                Page { ExercisePickerScreen(navigator, r.planId, r.dayId, r.replaceEntryId) }
             }
-            composable<ExerciseDetailRoute> { ExerciseDetailScreen(navigator, it.toRoute<ExerciseDetailRoute>().exerciseId) }
-            composable<MuscleRoute> { MuscleScreen(navigator, it.toRoute<MuscleRoute>().muscleId) }
+            composable<ExerciseDetailRoute> { Page { ExerciseDetailScreen(navigator, it.toRoute<ExerciseDetailRoute>().exerciseId) } }
+            composable<MuscleRoute> { Page { MuscleScreen(navigator, it.toRoute<MuscleRoute>().muscleId) } }
         }
     }
     // The update screen already shows the same thing.
@@ -206,9 +254,9 @@ fun GymFitApp(openUpdateRequest: MutableStateFlow<Boolean>) {
 }
 
 @Composable
-private fun GfNavBar(isSelected: (Tab) -> Boolean, onSelect: (Tab) -> Unit, settingsBadge: Boolean) {
+private fun GfNavBar(isSelected: (Tab) -> Boolean, onSelect: (Tab) -> Unit, settingsBadge: Boolean, modifier: Modifier = Modifier) {
     val c = GymFit.colors
-    Column(Modifier.fillMaxWidth().background(c.surfaceBar)) {
+    Column(modifier.fillMaxWidth().background(c.surfaceBar)) {
         Hairline()
         Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 4.dp, vertical = 8.dp)) {
             for (t in tabs) {
