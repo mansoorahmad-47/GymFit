@@ -1,5 +1,5 @@
 """Makes one picture per instruction step for the exercise page's "Steps" view, from AI-generated storyboard grids
-(Muse) or, for exercises without a grid, from frames of the exercise's video.
+(Muse, or Nano Banana in Google Flow) or, for exercises without a grid, from frames of the exercise's video.
 
 Usage:  python tools/step_pictures.py <grid dir or image> [--videos <video dir or file>] [--only id,id]
             [--ffmpeg path] [--panels 1,2,3,5,6] [--cols 3] [--rows 2] [--size 640x480] [--sheet out.png]
@@ -85,7 +85,8 @@ def to_4x3(ffmpeg: str, grid: Path, box: tuple[int, int, int, int], dest: Path, 
            flip: bool = False, pad_wide: bool = False) -> None:
     x, y, w, h = box
     ow, oh = size
-    crop = f"crop={w}:{h}:{x}:{y}" + (",hflip" if flip else "")
+    # RGB first: cropping a 4:2:0 picture (a JPEG grid) rounds odd sizes down, which breaks the edge crops below
+    crop = f"format=rgb24,crop={w}:{h}:{x}:{y}" + (",hflip" if flip else "")
     if pad_wide and w * oh > h * ow:
         # too wide to crop without cutting the body off (a video frame of someone lying down): heighten it with the
         # frame's own top and bottom rows, blurred, and fade the frame into them
