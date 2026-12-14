@@ -475,6 +475,12 @@ private class FigurePainter(
                 val sides = if (side || g == "handN") listOf(Side.N) else listOf(Side.N, Side.F)
                 for (s in sides) circle(j.hand(s), 1.4f, c.metalDark)
             }
+            Equipment.PLATE -> {
+                // A weight plate held at both edges, face toward the camera in front view.
+                val p = lerp(j.hand(Side.N), j.hand(Side.F), .5f)
+                circle(p, 4.2f, c.plate)
+                circle(p, 1f, c.metal)
+            }
             Equipment.AB_WHEEL -> {
                 val p = lerp(j.hand(Side.N), j.hand(Side.F), .5f) + Vec(0f, 1.2f)
                 circle(p, 3.6f, c.plate)

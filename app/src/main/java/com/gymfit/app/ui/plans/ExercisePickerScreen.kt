@@ -90,7 +90,7 @@ private fun tabsFor(focus: List<Muscle>): List<MuscleTab> {
 }
 
 private val EQUIPMENT_GROUPS = listOf(
-    "Free weights" to setOf(Equipment.BARBELL, Equipment.DUMBBELL, Equipment.EZ_BAR, Equipment.KETTLEBELL),
+    "Free weights" to setOf(Equipment.BARBELL, Equipment.DUMBBELL, Equipment.EZ_BAR, Equipment.KETTLEBELL, Equipment.PLATE),
     "Machines & cables" to setOf(Equipment.MACHINE, Equipment.CABLE, Equipment.SMITH),
     "Bodyweight" to setOf(Equipment.BODYWEIGHT, Equipment.AB_WHEEL),
 )

@@ -52,6 +52,7 @@ enum class Equipment(val id: String, val label: String) {
     SMITH("smith", "Smith Machine"),
     BODYWEIGHT("bodyweight", "Bodyweight"),
     KETTLEBELL("kettlebell", "Kettlebell"),
+    PLATE("plate", "Weight Plate"),
     AB_WHEEL("ab_wheel", "Ab Wheel");
 
     companion object {

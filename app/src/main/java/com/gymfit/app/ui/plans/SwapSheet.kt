@@ -43,7 +43,7 @@ import kotlinx.coroutines.launch
 /** What is free right now, as equipment groups. */
 private val FREE_OPTIONS: List<Pair<String, Set<Equipment>?>> = listOf(
     "Anything" to null,
-    "Dumbbells" to setOf(Equipment.DUMBBELL, Equipment.KETTLEBELL),
+    "Dumbbells or a plate" to setOf(Equipment.DUMBBELL, Equipment.KETTLEBELL, Equipment.PLATE),
     "Barbell" to setOf(Equipment.BARBELL, Equipment.EZ_BAR),
     "Machine" to setOf(Equipment.MACHINE),
     "Cable" to setOf(Equipment.CABLE),
