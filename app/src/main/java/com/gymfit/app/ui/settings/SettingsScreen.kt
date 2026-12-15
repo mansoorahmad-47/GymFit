@@ -505,7 +505,10 @@ private fun AddApiSheet(onDismiss: () -> Unit, onAdded: (String) -> Unit) {
                                 container.settings.saveCustomEndpoint(entry, rawKey = key, makeActive = true)
                                 val ep = container.settings.current().endpointById(entry.id)
                                 if (ep != null) {
-                                    runCatching { container.coach.refreshModels(ep) }
+                                    try {
+                                        container.coach.refreshModels(ep)
+                                    } catch (_: Exception) {
+                                    }
                                 }
                                 busy = false
                                 onAdded(entry.id)

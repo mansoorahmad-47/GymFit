@@ -1,14 +1,18 @@
 package com.gymfit.app.data.chat
 
+import android.content.ContentResolver
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.ImageDecoder
 import android.graphics.Matrix
 import android.media.ExifInterface
 import android.net.Uri
+import android.os.Build
 import android.util.Base64
 import com.gymfit.app.ai.ChatImageData
 import com.gymfit.app.data.plans.newId
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
@@ -30,55 +34,90 @@ class ChatImageStore(context: Context) {
     fun fileOf(fileName: String): File = File(dir, fileName)
 
     suspend fun saveFromUri(uri: Uri): StoredChatImage? = withContext(Dispatchers.IO) {
-        val resolver = appContext.contentResolver
-        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) } ?: return@withContext null
-        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return@withContext null
+        try {
+            val bmp = decodeNormalizedBitmap(appContext.contentResolver, uri) ?: return@withContext null
+            val longest = maxOf(bmp.width, bmp.height)
+            val finalBmp = if (longest > MAX_DIM) {
+                val (w, h) = computeTargetSize(bmp.width, bmp.height, MAX_DIM)
+                Bitmap.createScaledBitmap(bmp, w, h, true).also {
+                    if (it !== bmp) bmp.recycle()
+                }
+            } else {
+                bmp
+            }
 
-        val orientation = runCatching {
-            resolver.openInputStream(uri)?.use { ExifInterface(it).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL) }
-        }.getOrNull() ?: ExifInterface.ORIENTATION_NORMAL
-
-        var sample = 1
-        while (bounds.outWidth / sample > MAX_DIM * 2 || bounds.outHeight / sample > MAX_DIM * 2) {
-            sample *= 2
+            dir.mkdirs()
+            val fileName = "${newId()}.jpg"
+            val dest = fileOf(fileName)
+            FileOutputStream(dest).use { out ->
+                finalBmp.compress(Bitmap.CompressFormat.JPEG, 82, out)
+            }
+            finalBmp.recycle()
+            StoredChatImage(fileName = fileName, mimeType = "image/jpeg")
+        } catch (e: Exception) {
+            if (e is CancellationException) throw e
+            null
         }
+    }
+
+    private fun decodeNormalizedBitmap(resolver: ContentResolver, uri: Uri): Bitmap? {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        val boundsOpened = resolver.openInputStream(uri)?.use {
+            BitmapFactory.decodeStream(it, null, bounds)
+            true
+        } ?: false
+
+        val sample = if (boundsOpened && bounds.outWidth > 0 && bounds.outHeight > 0) {
+            computeSampleSize(bounds.outWidth, bounds.outHeight, MAX_DIM)
+        } else 1
+
         val decoded = resolver.openInputStream(uri)?.use {
             BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = sample })
-        } ?: return@withContext null
+        }
+        if (decoded != null) {
+            val orientation = try {
+                resolver.openInputStream(uri)?.use {
+                    ExifInterface(it).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)
+                }
+            } catch (_: Exception) {
+                null
+            } ?: ExifInterface.ORIENTATION_NORMAL
+            return rotateIfNeeded(decoded, orientation)
+        }
+        return decodeWithImageDecoder(resolver, uri)
+    }
 
-        val rotated = rotateIfNeeded(decoded, orientation)
-        val longest = maxOf(rotated.width, rotated.height)
-        val finalBmp = if (longest > MAX_DIM) {
-            val scale = MAX_DIM.toFloat() / longest
-            val w = (rotated.width * scale).toInt().coerceAtLeast(1)
-            val h = (rotated.height * scale).toInt().coerceAtLeast(1)
-            Bitmap.createScaledBitmap(rotated, w, h, true).also {
-                if (it !== rotated) rotated.recycle()
+    private fun decodeWithImageDecoder(resolver: ContentResolver, uri: Uri): Bitmap? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return null
+        val source = ImageDecoder.createSource(resolver, uri)
+        return ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
+            decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+            val size = info.size
+            if (size.width > MAX_DIM || size.height > MAX_DIM) {
+                val (tw, th) = computeTargetSize(size.width, size.height, MAX_DIM)
+                decoder.setTargetSize(tw, th)
             }
-        } else {
-            rotated
         }
-
-        dir.mkdirs()
-        val fileName = "${newId()}.jpg"
-        val dest = fileOf(fileName)
-        FileOutputStream(dest).use { out ->
-            finalBmp.compress(Bitmap.CompressFormat.JPEG, 82, out)
-        }
-        finalBmp.recycle()
-        StoredChatImage(fileName = fileName, mimeType = "image/jpeg")
     }
 
     suspend fun loadBase64(img: StoredChatImage): ChatImageData? = withContext(Dispatchers.IO) {
         val file = fileOf(img.fileName)
         if (!file.exists()) return@withContext null
-        val bytes = runCatching { file.readBytes() }.getOrNull() ?: return@withContext null
+        val bytes = try {
+            file.readBytes()
+        } catch (_: Exception) {
+            return@withContext null
+        }
         ChatImageData(mimeType = img.mimeType, base64 = Base64.encodeToString(bytes, Base64.NO_WRAP))
     }
 
     fun deleteFiles(fileNames: Collection<String>) {
-        fileNames.forEach { runCatching { fileOf(it).delete() } }
+        fileNames.forEach {
+            try {
+                fileOf(it).delete()
+            } catch (_: Exception) {
+            }
+        }
     }
 
     private fun rotateIfNeeded(bmp: Bitmap, orientation: Int): Bitmap {
@@ -97,5 +136,22 @@ class ChatImageStore(context: Context) {
     companion object {
         private const val MAX_DIM = 1024
         const val MAX_ATTACHMENTS = 4
+
+        internal fun computeSampleSize(width: Int, height: Int, maxDim: Int = MAX_DIM): Int {
+            if (width <= 0 || height <= 0 || maxDim <= 0) return 1
+            var sample = 1
+            while (width / sample > maxDim * 2 || height / sample > maxDim * 2) {
+                sample *= 2
+            }
+            return sample
+        }
+
+        internal fun computeTargetSize(width: Int, height: Int, maxDim: Int = MAX_DIM): Pair<Int, Int> {
+            if (width <= 0 || height <= 0) return 1 to 1
+            val longest = maxOf(width, height)
+            if (longest <= maxDim || maxDim <= 0) return width to height
+            val scale = maxDim.toFloat() / longest
+            return (width * scale).toInt().coerceAtLeast(1) to (height * scale).toInt().coerceAtLeast(1)
+        }
     }
 }

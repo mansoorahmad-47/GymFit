@@ -4,7 +4,6 @@ import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -156,33 +155,21 @@ class AppNavigator(private val nav: NavHostController) {
 
 private fun NavBackStackEntry.isTab() = tabs.any { t -> destination.hierarchy.any { it.hasRoute(t.route::class) } }
 
-private fun NavBackStackEntry.tabIndex(): Int = tabs.indexOfFirst { t -> destination.hierarchy.any { it.hasRoute(t.route::class) } }
-
-/** Switching tabs fades cleanly with subtle direction awareness; push/back uses Material 3 Shared Axis X. */
+/** Switching tabs crossfades cleanly; push/back uses 100% opaque horizontal card slides with zero text bleed-through. */
 private fun AnimatedContentTransitionScope<NavBackStackEntry>.betweenTabs() = initialState.isTab() && targetState.isTab()
 
-private fun AnimatedContentTransitionScope<NavBackStackEntry>.tabForward(): Boolean = targetState.tabIndex() >= initialState.tabIndex()
-
 private val openEnter: EnterTransition =
-    slideInHorizontally(tween(260, easing = FastOutSlowInEasing)) { (it * 0.22f).toInt() } +
-        fadeIn(tween(200, easing = LinearOutSlowInEasing))
+    slideInHorizontally(tween(260, easing = FastOutSlowInEasing)) { it }
 private val openExit: ExitTransition =
-    slideOutHorizontally(tween(260, easing = FastOutSlowInEasing)) { -(it * 0.10f).toInt() } +
-        fadeOut(tween(160))
+    slideOutHorizontally(tween(260, easing = FastOutSlowInEasing)) { -it / 4 }
 private val backEnter: EnterTransition =
-    slideInHorizontally(tween(240, easing = FastOutSlowInEasing)) { -(it * 0.10f).toInt() } +
-        fadeIn(tween(200, easing = LinearOutSlowInEasing))
+    slideInHorizontally(tween(240, easing = FastOutSlowInEasing)) { -it / 4 }
 private val backExit: ExitTransition =
-    slideOutHorizontally(tween(220, easing = FastOutSlowInEasing)) { (it * 0.24f).toInt() } +
-        fadeOut(tween(160))
+    slideOutHorizontally(tween(240, easing = FastOutSlowInEasing)) { it }
 
-private fun tabEnterTransition(forward: Boolean): EnterTransition =
-    slideInHorizontally(tween(200, easing = FastOutSlowInEasing)) { ((if (forward) 0.06f else -0.06f) * it).toInt() } +
-        fadeIn(tween(180))
+private fun tabEnterTransition(): EnterTransition = fadeIn(tween(150))
 
-private fun tabExitTransition(forward: Boolean): ExitTransition =
-    slideOutHorizontally(tween(200, easing = FastOutSlowInEasing)) { ((if (forward) -0.06f else 0.06f) * it).toInt() } +
-        fadeOut(tween(140))
+private fun tabExitTransition(): ExitTransition = fadeOut(tween(120))
 
 @Composable
 fun GymFitApp(openUpdateRequest: MutableStateFlow<Boolean>) {
@@ -238,10 +225,10 @@ fun GymFitApp(openUpdateRequest: MutableStateFlow<Boolean>) {
                 .padding(padding)
                 .consumeWindowInsets(padding)
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
-            enterTransition = { if (betweenTabs()) tabEnterTransition(tabForward()) else openEnter },
-            exitTransition = { if (betweenTabs()) tabExitTransition(tabForward()) else openExit },
-            popEnterTransition = { if (betweenTabs()) tabEnterTransition(tabForward()) else backEnter },
-            popExitTransition = { if (betweenTabs()) tabExitTransition(tabForward()) else backExit },
+            enterTransition = { if (betweenTabs()) tabEnterTransition() else openEnter },
+            exitTransition = { if (betweenTabs()) tabExitTransition() else openExit },
+            popEnterTransition = { if (betweenTabs()) tabEnterTransition() else backEnter },
+            popExitTransition = { if (betweenTabs()) tabExitTransition() else backExit },
             sizeTransform = { null },
         ) {
             composable<HomeRoute> { TabPage(HomeRoute) { HomeScreen(navigator) } }

@@ -266,9 +266,9 @@ private class LoopingClip(private val uri: Uri) {
         prepared = false
         if (mp != null || s != null) {
             mediaReleaseExecutor.execute {
-                runCatching { mp?.setSurface(null) }
-                runCatching { mp?.release() }
-                runCatching { s?.release() }
+                try { mp?.setSurface(null) } catch (_: Exception) {}
+                try { mp?.release() } catch (_: Exception) {}
+                try { s?.release() } catch (_: Exception) {}
             }
         }
     }

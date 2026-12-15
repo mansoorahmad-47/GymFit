@@ -504,13 +504,19 @@ private fun Chat(vm: CoachViewModel, onPlanReady: () -> Unit) {
             }
         }
         Row(Modifier.fillMaxWidth().background(c.surfaceBar).padding(horizontal = 8.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconAction(
-                Icons.Outlined.AddPhotoAlternate,
-                "Attach photos",
-                enabled = !vm.sending && vm.pendingImages.size < ChatImageStore.MAX_ATTACHMENTS,
-                tint = if (vm.pendingImages.size < ChatImageStore.MAX_ATTACHMENTS) c.inkMuted else c.inkSubtle,
-                onClick = { photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
-            )
+            if (vm.attachingImages) {
+                Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(Modifier.size(18.dp), color = c.accent, strokeWidth = 2.dp)
+                }
+            } else {
+                IconAction(
+                    Icons.Outlined.AddPhotoAlternate,
+                    "Attach photos",
+                    enabled = !vm.sending && vm.pendingImages.size < ChatImageStore.MAX_ATTACHMENTS,
+                    tint = if (vm.pendingImages.size < ChatImageStore.MAX_ATTACHMENTS) c.inkMuted else c.inkSubtle,
+                    onClick = { photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                )
+            }
             OutlinedTextField(
                 input, { input = it },
                 modifier = Modifier.weight(1f),
@@ -518,7 +524,7 @@ private fun Chat(vm: CoachViewModel, onPlanReady: () -> Unit) {
                 maxLines = 5, colors = gfTextFieldColors(), shape = RoundedCornerShape(24.dp),
             )
             Spacer(Modifier.width(8.dp))
-            val canSend = (input.isNotBlank() || vm.pendingImages.isNotEmpty()) && !vm.sending
+            val canSend = (input.isNotBlank() || vm.pendingImages.isNotEmpty()) && !vm.sending && !vm.attachingImages
             Box(
                 Modifier.size(48.dp).clip(RoundedCornerShape(999.dp)).background(if (canSend) c.accent else c.surfaceRaised)
                     .clickable(enabled = canSend, role = Role.Button) { vm.send(input); input = "" },

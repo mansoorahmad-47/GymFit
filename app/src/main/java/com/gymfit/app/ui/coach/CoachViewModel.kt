@@ -72,6 +72,8 @@ class CoachViewModel(private val container: AppContainer) : ViewModel() {
         private set
     var pendingImages by mutableStateOf<List<StoredChatImage>>(emptyList())
         private set
+    var attachingImages by mutableStateOf(false)
+        private set
 
     private var planJob: Job? = null
     private var chatJob: Job? = null
@@ -80,9 +82,23 @@ class CoachViewModel(private val container: AppContainer) : ViewModel() {
         if (uris.isEmpty()) return
         val remaining = ChatImageStore.MAX_ATTACHMENTS - pendingImages.size
         if (remaining <= 0) return
+        val toLoad = uris.take(remaining)
         viewModelScope.launch {
-            val saved = uris.take(remaining).mapNotNull { container.chats.imageStore.saveFromUri(it) }
-            if (saved.isNotEmpty()) pendingImages = (pendingImages + saved).take(ChatImageStore.MAX_ATTACHMENTS)
+            attachingImages = true
+            chatError = null
+            try {
+                val saved = toLoad.mapNotNull { container.chats.imageStore.saveFromUri(it) }
+                if (saved.isNotEmpty()) pendingImages = (pendingImages + saved).take(ChatImageStore.MAX_ATTACHMENTS)
+                if (saved.size < toLoad.size) {
+                    chatError = if (saved.isEmpty()) {
+                        "Couldn't read the selected photo. Try another image."
+                    } else {
+                        "Some photos couldn't be attached."
+                    }
+                }
+            } finally {
+                attachingImages = false
+            }
         }
     }
 
