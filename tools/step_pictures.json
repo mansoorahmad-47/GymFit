@@ -71,7 +71,13 @@
     "phases": "SFFMS"
   },
   "romanian_deadlift": {
-    "phases": "SSMFS"
+    "frames": [
+      0.0,
+      0.35,
+      1.04,
+      1.73,
+      3.45
+    ]
   },
   "seated_leg_curl": {
     "frames": [
@@ -168,10 +174,10 @@
   "smith_machine_calf_raise": {
     "panels": [
       1,
-      2,
+      3,
       6,
-      2,
-      3
+      4,
+      2
     ]
   },
   "lying_leg_raise": {
@@ -261,6 +267,256 @@
     "grid": [
       2,
       2
+    ]
+  },
+  "decline_bench_press": {
+    "panels": [
+      1,
+      2,
+      3,
+      4,
+      6
+    ]
+  },
+  "machine_chest_press": {
+    "panels": [
+      1,
+      2,
+      3,
+      6,
+      4
+    ]
+  },
+  "tricep_pushdown": {
+    "panels": [
+      1,
+      2,
+      3,
+      4,
+      6
+    ]
+  },
+  "back_extension_machine": {
+    "panels": [
+      1,
+      2,
+      3,
+      5,
+      4
+    ]
+  },
+  "bodyweight_squat": {
+    "panels": [
+      1,
+      2,
+      4,
+      5
+    ]
+  },
+  "sumo_squat": {
+    "panels": [
+      1,
+      2,
+      2,
+      4,
+      6
+    ]
+  },
+  "assisted_dip_machine": {
+    "frames": [
+      0.0,
+      0.36,
+      1.09,
+      1.82,
+      2.91
+    ]
+  },
+  "dumbbell_kickback": {
+    "frames": [
+      1.18,
+      1.37,
+      2.14,
+      2.9,
+      1.56
+    ]
+  },
+  "straight_arm_pulldown": {
+    "frames": [
+      0.0,
+      0.33,
+      1.31,
+      1.96,
+      0.65
+    ]
+  },
+  "hip_abduction_machine": {
+    "frames": [
+      0.0,
+      0.82,
+      2.45,
+      4.5,
+      2.05
+    ]
+  },
+  "russian_twist": {
+    "frames": [
+      0.0,
+      0.59,
+      3.55,
+      4.73,
+      5.91
+    ]
+  },
+  "single_leg_glute_bridge": {
+    "frames": [
+      2.05,
+      2.45,
+      3.68,
+      1.23
+    ]
+  },
+  "lateral_lunge": {
+    "frames": [
+      0.0,
+      1.09,
+      1.82,
+      2.55,
+      0.36
+    ]
+  },
+  "ab_crunch_machine": {
+    "frames": [
+      0.0,
+      1.0,
+      2.0,
+      3.5,
+      4.5
+    ]
+  },
+  "scissor_kicks": {
+    "frames": [
+      0.0,
+      0.5,
+      1.0,
+      2.5,
+      3.5
+    ]
+  },
+  "side_lying_external_rotation": {
+    "frames": [
+      0.0,
+      1.05,
+      1.58,
+      2.37,
+      1.32
+    ]
+  },
+  "leg_press": {
+    "frames": [
+      0.15,
+      0.4,
+      2.25,
+      1.15,
+      0.15
+    ]
+  },
+  "pendulum_squat": {
+    "frames": [
+      0.15,
+      0.65,
+      1.65,
+      2.4,
+      1.2
+    ]
+  },
+  "hack_squat": {
+    "frames": [
+      0.15,
+      0.65,
+      2.35,
+      1.4,
+      0.25
+    ]
+  },
+  "machine_lateral_raise": {
+    "frames": [
+      0.15,
+      0.55,
+      2.25,
+      2.5,
+      1.4
+    ]
+  },
+  "low_row_machine": {
+    "frames": [
+      0.15,
+      0.75,
+      1.85,
+      2.35,
+      1.35
+    ]
+  },
+  "face_pull": {
+    "frames": [
+      0.15,
+      0.65,
+      1.85,
+      2.35,
+      1.35
+    ]
+  },
+  "fire_hydrant": {
+    "frames": [
+      0.15,
+      0.9,
+      2.35,
+      2.5,
+      1.65
+    ]
+  },
+  "archer_push_up": {
+    "frames": [
+      0.15,
+      0.75,
+      2.35,
+      1.5,
+      0.25
+    ]
+  },
+  "chin_up": {
+    "frames": [
+      0.15,
+      0.45,
+      2.15,
+      2.4,
+      1.15
+    ]
+  },
+  "close_grip_bench_press": {
+    "frames": [
+      0.15,
+      0.45,
+      2.35,
+      1.25,
+      0.25
+    ]
+  },
+  "ez_bar_reverse_curl": {
+    "frames": [
+      0.15,
+      0.65,
+      1.85,
+      2.35,
+      1.35
+    ]
+  },
+  "side_plank": {
+    "frames": [
+      0.15,
+      0.65,
+      2.15,
+      2.5,
+      2.35
     ]
   }
 }
