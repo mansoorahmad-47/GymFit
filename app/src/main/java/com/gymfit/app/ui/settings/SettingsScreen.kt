@@ -17,15 +17,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Visibility
@@ -53,17 +56,22 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.gymfit.app.BuildConfig
 import com.gymfit.app.LocalAppContainer
+import com.gymfit.app.ai.AiClient
 import com.gymfit.app.ai.AiException
 import com.gymfit.app.ai.AiProvider
+import com.gymfit.app.data.settings.AiEndpoint
 import com.gymfit.app.data.settings.AppSettings
+import com.gymfit.app.data.settings.CustomApiEndpoint
 import com.gymfit.app.data.settings.ThemeMode
 import com.gymfit.app.ui.AppNavigator
 import com.gymfit.app.ui.components.GfCard
+import com.gymfit.app.ui.components.GfSheet
 import com.gymfit.app.ui.components.GfSwitch
 import com.gymfit.app.ui.components.Hairline
 import com.gymfit.app.ui.components.ModelPickerSheet
 import com.gymfit.app.ui.components.Overline
 import com.gymfit.app.ui.components.PrimaryButton
+import com.gymfit.app.ui.components.RadioDot
 import com.gymfit.app.ui.components.ScreenTitle
 import com.gymfit.app.ui.components.SecondaryButton
 import com.gymfit.app.ui.components.SegmentedTabs
@@ -83,8 +91,10 @@ fun SettingsScreen(nav: AppNavigator) {
     val update by container.updater.status.collectAsStateWithLifecycle()
     val s = settings ?: return
     val scope = rememberCoroutineScope()
-    var expanded by remember { mutableStateOf<AiProvider?>(null) }
-    val activeProvider = s.provider?.takeIf { s.hasKey(it) } ?: AiProvider.entries.firstOrNull { s.hasKey(it) }
+    var expandedId by remember { mutableStateOf<String?>(null) }
+    var addingApi by remember { mutableStateOf(false) }
+    val endpoints = s.settingsEndpoints()
+    val activeEndpoint = s.activeEndpoint()
 
     Column(Modifier.fillMaxSize().background(c.bg)) {
         ScreenTitle("Settings")
@@ -92,20 +102,31 @@ fun SettingsScreen(nav: AppNavigator) {
             item { SectionLabel("AI coach") }
             item {
                 GfCard(Modifier.fillMaxWidth(), padding = PaddingValues(0.dp)) {
-                    AiProvider.entries.forEachIndexed { i, p ->
+                    endpoints.forEachIndexed { i, ep ->
                         if (i > 0) Hairline()
-                        ProviderRow(
-                            provider = p, settings = s, inUse = p == activeProvider,
-                            expanded = expanded == p,
-                            onToggle = { expanded = if (expanded == p) null else p },
-                            onMakeActive = { scope.launch { container.settings.update { it.copy(aiProvider = p.id) } } },
+                        EndpointRow(
+                            endpoint = ep,
+                            settings = s,
+                            inUse = ep.id == activeEndpoint?.id,
+                            expanded = expandedId == ep.id,
+                            onToggle = { expandedId = if (expandedId == ep.id) null else ep.id },
+                            onMakeActive = { scope.launch { container.settings.update { it.copy(aiProvider = ep.id) } } },
                         )
                     }
                 }
             }
             item {
+                SecondaryButton(
+                    "Add API connection",
+                    onClick = { addingApi = true },
+                    icon = Icons.Filled.Add,
+                    height = 46.dp,
+                    modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+                )
+            }
+            item {
                 Text(
-                    "Use your own API key. It's stored encrypted on this phone and only sent to the provider you choose.",
+                    "Use your own API keys (OpenAI, Claude, Gemini, Azure OpenAI, OpenRouter, Groq…). Keys are stored encrypted on this phone and you can add as many connections as you need.",
                     style = GymFitType.caption, color = c.inkMuted, modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 8.dp),
                 )
             }
@@ -124,7 +145,7 @@ fun SettingsScreen(nav: AppNavigator) {
             if (container.updater.supported) {
                 item {
                     GfCard(Modifier.fillMaxWidth(), padding = PaddingValues(0.dp)) {
-                        SwitchRow("Check for updates", "Twice a day on GitHub", s.autoUpdateCheck) { v ->
+                        SwitchRow("Check for updates", "On each fresh open + twice a day", s.autoUpdateCheck) { v ->
                             scope.launch {
                                 container.settings.update { it.copy(autoUpdateCheck = v) }
                                 container.updater.scheduleBackgroundChecks()
@@ -160,6 +181,16 @@ fun SettingsScreen(nav: AppNavigator) {
             item { AboutSection() }
         }
     }
+
+    if (addingApi) {
+        AddApiSheet(
+            onDismiss = { addingApi = false },
+            onAdded = { newId ->
+                addingApi = false
+                expandedId = newId
+            },
+        )
+    }
 }
 
 @Composable
@@ -181,8 +212,8 @@ private fun SwitchRow(title: String, subtitle: String, checked: Boolean, enabled
 }
 
 @Composable
-private fun ProviderRow(
-    provider: AiProvider,
+private fun EndpointRow(
+    endpoint: AiEndpoint,
     settings: AppSettings,
     inUse: Boolean,
     expanded: Boolean,
@@ -193,11 +224,15 @@ private fun ProviderRow(
     val c = GymFit.colors
     val scope = rememberCoroutineScope()
     val uri = LocalUriHandler.current
-    val hasKey = settings.hasKey(provider)
+    val provider = endpoint.provider
+    val hasKey = settings.hasKey(endpoint.id)
     val keyState = rememberTextFieldState()
     val key = keyState.text.toString().trim()
     var showKey by remember { mutableStateOf(false) }
-    var baseUrl by remember(settings.customBaseUrl) { mutableStateOf(settings.customBaseUrl) }
+    var name by remember(endpoint.id, endpoint.label) {
+        mutableStateOf(if (endpoint.label == "Azure / OpenAI-compatible") "" else endpoint.label)
+    }
+    var baseUrl by remember(endpoint.id, endpoint.baseUrl) { mutableStateOf(endpoint.baseUrl) }
     var picking by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<Pair<Boolean, String>?>(null) }
@@ -217,7 +252,20 @@ private fun ProviderRow(
         }
     }
 
-    val model = settings.modelFor(provider)
+    val model = settings.modelFor(endpoint)
+    val subtitle = buildString {
+        append(
+            when {
+                inUse -> "In use · " + model.ifBlank { "choose a model" }
+                hasKey -> "Connected · " + model.ifBlank { "choose a model" }
+                else -> "Not connected"
+            },
+        )
+        if (endpoint.isCustomEntry && provider != AiProvider.CUSTOM) {
+            append(" · ${provider.shortLabel}")
+        }
+    }
+
     Row(
         Modifier
             .fillMaxWidth()
@@ -228,20 +276,24 @@ private fun ProviderRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text(if (provider == AiProvider.CUSTOM) "Azure / OpenAI-compatible" else provider.label, style = GymFitType.bodyStrong, color = c.ink)
-            Text(
-                when {
-                    inUse -> "In use · " + model.ifBlank { "choose a model" }
-                    hasKey -> "Connected · " + model.ifBlank { "choose a model" }
-                    else -> "Not connected"
-                },
-                style = GymFitType.caption, color = if (inUse) c.accentText else c.inkMuted, modifier = Modifier.padding(top = 2.dp),
-            )
+            Text(endpoint.label, style = GymFitType.bodyStrong, color = c.ink)
+            Text(subtitle, style = GymFitType.caption, color = if (inUse) c.accentText else c.inkMuted, modifier = Modifier.padding(top = 2.dp))
         }
         Icon(if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown, contentDescription = null, tint = c.inkSubtle)
     }
+
     AnimatedVisibility(expanded) {
         Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (endpoint.isCustomEntry) {
+                OutlinedTextField(
+                    name, { name = it },
+                    label = { Text("Connection name") },
+                    placeholder = { Text(if (provider == AiProvider.CUSTOM) "Azure OpenAI, OpenRouter, Groq…" else "${provider.shortLabel} (personal/work)") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = gfTextFieldColors(), shape = RoundedCornerShape(12.dp),
+                )
+            }
             if (provider == AiProvider.CUSTOM) {
                 OutlinedTextField(
                     baseUrl, { baseUrl = it.trim() },
@@ -267,11 +319,13 @@ private fun ProviderRow(
                 modifier = Modifier.fillMaxWidth(),
                 colors = gfTextFieldColors(), shape = RoundedCornerShape(12.dp),
             )
-            provider.keyUrl?.let { url ->
-                Row(Modifier.clickable(role = Role.Button) { uri.openUri(url) }.heightIn(min = 40.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("Get a ${provider.shortLabel} API key", style = GymFitType.bodyStrong, color = c.accentText)
-                    Spacer(Modifier.width(4.dp))
-                    Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, tint = c.accentText, modifier = Modifier.size(16.dp))
+            if (!endpoint.isCustomEntry) {
+                provider.keyUrl?.let { url ->
+                    Row(Modifier.clickable(role = Role.Button) { uri.openUri(url) }.heightIn(min = 40.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text("Get a ${provider.shortLabel} API key", style = GymFitType.bodyStrong, color = c.accentText)
+                        Spacer(Modifier.width(4.dp))
+                        Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, tint = c.accentText, modifier = Modifier.size(16.dp))
+                    }
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -284,24 +338,40 @@ private fun ProviderRow(
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 PrimaryButton("Save and test", enabled = !busy && (key.isNotBlank() || hasKey), height = 48.dp, onClick = {
                     run {
-                        container.settings.update { s ->
-                            s.copy(aiProvider = provider.id, customBaseUrl = if (provider == AiProvider.CUSTOM) baseUrl else s.customBaseUrl)
+                        if (endpoint.isCustomEntry) {
+                            val cleanName = name.trim().ifBlank {
+                                if (provider == AiProvider.CUSTOM && AiClient.isAzure(baseUrl)) "Azure OpenAI"
+                                else if (provider == AiProvider.CUSTOM) "OpenAI-compatible"
+                                else provider.shortLabel
+                            }
+                            container.settings.saveCustomEndpoint(
+                                CustomApiEndpoint(
+                                    id = endpoint.id,
+                                    name = cleanName,
+                                    providerType = provider.id,
+                                    baseUrl = if (provider == AiProvider.CUSTOM) baseUrl else "",
+                                ),
+                                rawKey = key.takeIf { it.isNotBlank() },
+                                makeActive = true,
+                            )
+                        } else {
+                            container.settings.update { it.copy(aiProvider = endpoint.id) }
+                            if (key.isNotBlank()) container.settings.setApiKey(endpoint.id, key)
                         }
-                        if (key.isNotBlank()) container.settings.setApiKey(provider, key)
                         keyState.clearText()
-                        // Fetch the models this key can use; picks a default if none is chosen yet.
+                        val latest = container.settings.current().endpointById(endpoint.id) ?: endpoint
                         val listProblem = try {
-                            container.coach.refreshModels(provider)
+                            container.coach.refreshModels(latest)
                             null
                         } catch (e: Exception) {
                             e.message?.substringBefore("\n\n")
                         }
-                        val chosen = container.settings.current().modelFor(provider)
+                        val chosen = container.settings.current().modelFor(latest)
                         if (chosen.isBlank()) {
                             picking = true
                             "Key saved. Now choose a model" + (listProblem?.let { " (couldn't load the list: $it)" } ?: "") + "."
                         } else {
-                            val reply = container.coach.test(provider)
+                            val reply = container.coach.test(latest)
                             "Connected to $chosen (\"$reply\")."
                         }
                     }
@@ -310,15 +380,142 @@ private fun ProviderRow(
                 if (hasKey && !inUse && !busy) TextAction("Use this one", onClick = onMakeActive)
             }
             message?.let { (ok, text) -> Text(text, style = GymFitType.meta, color = if (ok) c.accentText else c.danger) }
-            if (picking) ModelPickerSheet(listOf(provider), onDismiss = { picking = false }, switchProvider = false)
-            if (hasKey) {
-                TextAction("Remove key", color = c.danger, onClick = {
-                    scope.launch {
-                        container.settings.setApiKey(provider, "")
-                        container.settings.update { s -> if (s.aiProvider == provider.id) s.copy(aiProvider = null) else s }
-                        message = true to "Key removed."
+            if (picking) ModelPickerSheet(listOf(settings.endpointById(endpoint.id) ?: endpoint), onDismiss = { picking = false }, switchProvider = false)
+            if (hasKey || (endpoint.isCustomEntry && endpoint.id != AiProvider.CUSTOM.id)) {
+                TextAction(
+                    if (endpoint.isCustomEntry) "Delete connection" else "Remove key",
+                    color = c.danger,
+                    onClick = {
+                        scope.launch {
+                            if (endpoint.isCustomEntry) {
+                                container.settings.deleteCustomEndpoint(endpoint.id)
+                            } else {
+                                container.settings.setApiKey(endpoint.id, "")
+                                container.settings.update { s -> if (s.aiProvider == endpoint.id) s.copy(aiProvider = null) else s }
+                            }
+                            message = true to if (endpoint.isCustomEntry) "Connection deleted." else "Key removed."
+                        }
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun AddApiSheet(onDismiss: () -> Unit, onAdded: (String) -> Unit) {
+    val container = LocalAppContainer.current
+    val c = GymFit.colors
+    val scope = rememberCoroutineScope()
+    val types = listOf(AiProvider.CUSTOM, AiProvider.OPENAI, AiProvider.ANTHROPIC, AiProvider.GEMINI)
+    var selectedType by remember { mutableStateOf(AiProvider.CUSTOM) }
+    var name by remember { mutableStateOf("") }
+    var baseUrl by remember { mutableStateOf("") }
+    val keyState = rememberTextFieldState()
+    var showKey by remember { mutableStateOf(false) }
+    var busy by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+
+    GfSheet(onDismiss = onDismiss) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .imePadding()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text("Add API connection", style = GymFitType.title, color = c.ink)
+            Text("Add another OpenAI-compatible server (OpenRouter, Groq, another Azure deployment…) or an extra key.", style = GymFitType.meta, color = c.inkMuted)
+            Overline("API type")
+            types.forEach { p ->
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 44.dp)
+                        .clickable(role = Role.RadioButton) { selectedType = p },
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    RadioDot(selected = selectedType == p)
+                    Spacer(Modifier.width(12.dp))
+                    Text(
+                        if (p == AiProvider.CUSTOM) "OpenAI-compatible (Azure, OpenRouter, Groq…)" else p.label,
+                        style = GymFitType.body, color = c.ink,
+                    )
+                }
+            }
+            OutlinedTextField(
+                name, { name = it },
+                label = { Text("Name") },
+                placeholder = { Text(if (selectedType == AiProvider.CUSTOM) "e.g. OpenRouter, Groq, Azure West" else "e.g. Work ${selectedType.shortLabel}") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+                colors = gfTextFieldColors(), shape = RoundedCornerShape(12.dp),
+            )
+            if (selectedType == AiProvider.CUSTOM) {
+                OutlinedTextField(
+                    baseUrl, { baseUrl = it.trim() },
+                    label = { Text("Base URL") },
+                    placeholder = { Text("https://openrouter.ai/api/v1") },
+                    supportingText = { Text("Azure: https://<resource>.openai.azure.com/openai/v1") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                    colors = gfTextFieldColors(), shape = RoundedCornerShape(12.dp),
+                )
+            }
+            OutlinedSecureTextField(
+                state = keyState,
+                label = { Text("API key") },
+                placeholder = { Text(selectedType.keyHint) },
+                textObfuscationMode = if (showKey) TextObfuscationMode.Visible else TextObfuscationMode.RevealLastTyped,
+                trailingIcon = {
+                    IconButton(onClick = { showKey = !showKey }) {
+                        Icon(if (showKey) Icons.Filled.VisibilityOff else Icons.Filled.Visibility, contentDescription = null, tint = c.inkMuted)
                     }
-                })
+                },
+                modifier = Modifier.fillMaxWidth(),
+                colors = gfTextFieldColors(), shape = RoundedCornerShape(12.dp),
+            )
+            error?.let { Text(it, style = GymFitType.meta, color = c.danger) }
+            val key = keyState.text.toString().trim()
+            val canSave = !busy && key.isNotBlank() && (selectedType != AiProvider.CUSTOM || baseUrl.isNotBlank())
+            Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                SecondaryButton("Cancel", onClick = onDismiss, height = 48.dp)
+                PrimaryButton(
+                    if (busy) "Connecting…" else "Add and connect",
+                    enabled = canSave,
+                    height = 48.dp,
+                    modifier = Modifier.weight(1f),
+                    onClick = {
+                        busy = true
+                        error = null
+                        scope.launch {
+                            try {
+                                val fallback = when {
+                                    selectedType == AiProvider.CUSTOM && AiClient.isAzure(baseUrl) -> "Azure OpenAI"
+                                    selectedType == AiProvider.CUSTOM -> "OpenAI-compatible"
+                                    else -> selectedType.shortLabel
+                                }
+                                val entry = CustomApiEndpoint(
+                                    name = name.trim().ifBlank { fallback },
+                                    providerType = selectedType.id,
+                                    baseUrl = if (selectedType == AiProvider.CUSTOM) baseUrl else "",
+                                )
+                                container.settings.saveCustomEndpoint(entry, rawKey = key, makeActive = true)
+                                val ep = container.settings.current().endpointById(entry.id)
+                                if (ep != null) {
+                                    runCatching { container.coach.refreshModels(ep) }
+                                }
+                                busy = false
+                                onAdded(entry.id)
+                            } catch (e: Exception) {
+                                error = e.message ?: "Could not save connection."
+                                busy = false
+                            }
+                        }
+                    },
+                )
             }
         }
     }

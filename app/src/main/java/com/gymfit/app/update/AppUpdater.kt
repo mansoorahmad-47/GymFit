@@ -46,6 +46,14 @@ interface AppUpdater {
 
     val status: StateFlow<UpdateStatus>
 
+    /** True once the user taps "Later" / dismisses the popup in this cold app session. */
+    val promptDismissedInSession: StateFlow<Boolean>
+
+    fun dismissPromptForSession()
+
+    /** Called on a fresh cold launch (savedInstanceState == null) to reset session state and check right away. */
+    fun onFreshLaunch() = Unit
+
     /** Asks the server for the latest release. */
     suspend fun check(userInitiated: Boolean = true): UpdateStatus
 

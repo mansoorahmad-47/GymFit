@@ -56,9 +56,8 @@ fun UpdatePrompt(hidden: Boolean) {
     val updater = LocalAppContainer.current.updater
     if (!updater.supported || !updater.canInstall) return
     val status by updater.status.collectAsStateWithLifecycle()
+    val dismissedInSession by updater.promptDismissedInSession.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    // Versions put off with "Later" in this run of the app, and whether the user asked to update.
-    var laterFor by rememberSaveable { mutableStateOf<String?>(null) }
     var updating by rememberSaveable { mutableStateOf(false) }
     var installAsked by rememberSaveable { mutableStateOf(false) }
 
@@ -78,23 +77,24 @@ fun UpdatePrompt(hidden: Boolean) {
             updater.install()
         }
     }
-    if (hidden || release == null || release.version == laterFor) return
+    if (hidden || release == null || dismissedInSession) return
 
     val c = GymFit.colors
     val needsPermission = !context.packageManager.canRequestPackageInstalls()
-    // A download already asked for still installs when it finishes; "Later" only hides the popup.
+    // A download already asked for still installs when it finishes; "Later" hides the popup for this open session.
     fun later() {
-        laterFor = release.version
+        updater.dismissPromptForSession()
     }
     fun updateNow() {
         updating = true
         if (needsPermission) {
             // Android asks once to let GymFit install updates; the download carries on meanwhile.
-            runCatching {
+            try {
                 context.startActivity(
                     Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, "package:${context.packageName}".toUri())
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                 )
+            } catch (_: Exception) {
             }
         }
         when (status) {

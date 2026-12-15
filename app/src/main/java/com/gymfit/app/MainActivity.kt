@@ -34,7 +34,10 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         val container = (application as GymFitApplication).container
-        if (savedInstanceState == null) handleIntent(intent)
+        if (savedInstanceState == null) {
+            handleIntent(intent)
+            container.updater.onFreshLaunch()
+        }
 
         setContent {
             val settings by container.settings.settings.collectAsStateWithLifecycle(initialValue = null)

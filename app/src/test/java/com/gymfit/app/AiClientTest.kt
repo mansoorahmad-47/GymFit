@@ -4,6 +4,7 @@ import com.gymfit.app.ai.AiClient
 import com.gymfit.app.ai.AiConfig
 import com.gymfit.app.ai.AiException
 import com.gymfit.app.ai.AiProvider
+import com.gymfit.app.ai.ChatImageData
 import com.gymfit.app.ai.ChatMessage
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
@@ -124,5 +125,68 @@ class AiClientTest {
         assertEquals("https://openrouter.ai/api/v1/models", AiClient.joinUrl("https://openrouter.ai/api/v1/", "models"))
         assertTrue(AiClient.isAzure("https://r.cognitiveservices.azure.com/openai/v1"))
         assertFalse(AiClient.isAzure("https://openrouter.ai/api/v1"))
+    }
+
+    @Test
+    fun openAiAndCustomSendMultimodalImageParts() {
+        val server = FakeServer { ok }
+        val client = AiClient(OkHttpClient.Builder().addInterceptor(server).build())
+        val img = ChatImageData("image/jpeg", "YWJj")
+        val reply = runBlocking {
+            client.complete(
+                AiConfig(AiProvider.CUSTOM, apiKey = "k", model = "gpt-4o", customBaseUrl = "https://openrouter.ai/api/v1"),
+                "sys",
+                listOf(ChatMessage(ChatMessage.Role.USER, "Check my squat depth", images = listOf(img))),
+            )
+        }
+        assertEquals("OK", reply)
+        val userMsg = server.requests.single().second["messages"]!!.let {
+            kotlinx.serialization.json.Json.parseToJsonElement(it.toString())
+        }
+        val arr = (server.requests.single().second["messages"] as kotlinx.serialization.json.JsonArray)[1].jsonObject["content"] as kotlinx.serialization.json.JsonArray
+        assertEquals("text", arr[0].jsonObject["type"]!!.toString().trim('"'))
+        assertEquals("image_url", arr[1].jsonObject["type"]!!.toString().trim('"'))
+        assertTrue(arr[1].jsonObject["image_url"]!!.jsonObject["url"]!!.toString().contains("data:image/jpeg;base64,YWJj"))
+        assertTrue(userMsg.toString().contains("Check my squat depth"))
+    }
+
+    @Test
+    fun anthropicAndGeminiSendBase64ImagesAndMergeTurns() {
+        val anthropicServer = FakeServer {
+            200 to """{"content":[{"type":"text","text":"Good depth"}],"stop_reason":"end_turn"}"""
+        }
+        val aClient = AiClient(OkHttpClient.Builder().addInterceptor(anthropicServer).build())
+        val img = ChatImageData("image/jpeg", "eHl6")
+        val aReply = runBlocking {
+            aClient.complete(
+                AiConfig(AiProvider.ANTHROPIC, apiKey = "ak", model = "claude-sonnet-5-5"),
+                "sys",
+                listOf(
+                    ChatMessage(ChatMessage.Role.USER, "Photo:", images = listOf(img)),
+                    ChatMessage(ChatMessage.Role.USER, "Keep knees tracking"),
+                ),
+            )
+        }
+        assertEquals("Good depth", aReply)
+        val aContent = (anthropicServer.requests.single().second["messages"] as kotlinx.serialization.json.JsonArray)[0].jsonObject["content"] as kotlinx.serialization.json.JsonArray
+        assertEquals("image", aContent[0].jsonObject["type"]!!.toString().trim('"'))
+        assertEquals("base64", aContent[0].jsonObject["source"]!!.jsonObject["type"]!!.toString().trim('"'))
+        assertTrue(aContent[1].jsonObject["text"]!!.toString().contains("Keep knees tracking"))
+
+        val geminiServer = FakeServer {
+            200 to """{"candidates":[{"content":{"parts":[{"text":"Looks solid"}]},"finishReason":"STOP"}]}"""
+        }
+        val gClient = AiClient(OkHttpClient.Builder().addInterceptor(geminiServer).build())
+        val gReply = runBlocking {
+            gClient.complete(
+                AiConfig(AiProvider.GEMINI, apiKey = "gk", model = "gemini-3.8-flash"),
+                "sys",
+                listOf(ChatMessage(ChatMessage.Role.USER, "", images = listOf(img))),
+            )
+        }
+        assertEquals("Looks solid", gReply)
+        val gParts = (geminiServer.requests.single().second["contents"] as kotlinx.serialization.json.JsonArray)[0].jsonObject["parts"] as kotlinx.serialization.json.JsonArray
+        assertEquals("image/jpeg", gParts[1].jsonObject["inlineData"]!!.jsonObject["mimeType"]!!.toString().trim('"'))
+        assertEquals("eHl6", gParts[1].jsonObject["inlineData"]!!.jsonObject["data"]!!.toString().trim('"'))
     }
 }

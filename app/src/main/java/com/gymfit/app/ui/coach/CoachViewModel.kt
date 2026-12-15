@@ -1,5 +1,6 @@
 package com.gymfit.app.ui.coach
 
+import android.net.Uri
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -8,10 +9,13 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.gymfit.app.AppContainer
 import com.gymfit.app.ai.AiCoach
+import com.gymfit.app.ai.ChatMessage
 import com.gymfit.app.ai.GeneratedPlan
 import com.gymfit.app.ai.PlanEditor
 import com.gymfit.app.ai.PlanRequest
+import com.gymfit.app.data.chat.ChatImageStore
 import com.gymfit.app.data.chat.Conversation
+import com.gymfit.app.data.chat.StoredChatImage
 import com.gymfit.app.data.chat.StoredMessage
 import com.gymfit.app.data.methods.WorkoutMethods
 import com.gymfit.app.data.model.Equipment
@@ -19,6 +23,7 @@ import com.gymfit.app.data.model.Exercise
 import com.gymfit.app.data.model.Muscle
 import com.gymfit.app.data.plans.Plan
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -26,6 +31,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** State for the AI coach: the plan builder, the generated plan preview and the (saved) chat. */
 class CoachViewModel(private val container: AppContainer) : ViewModel() {
@@ -64,9 +70,33 @@ class CoachViewModel(private val container: AppContainer) : ViewModel() {
         private set
     var chatError by mutableStateOf<String?>(null)
         private set
+    var pendingImages by mutableStateOf<List<StoredChatImage>>(emptyList())
+        private set
 
     private var planJob: Job? = null
     private var chatJob: Job? = null
+
+    fun addImages(uris: List<Uri>) {
+        if (uris.isEmpty()) return
+        val remaining = ChatImageStore.MAX_ATTACHMENTS - pendingImages.size
+        if (remaining <= 0) return
+        viewModelScope.launch {
+            val saved = uris.take(remaining).mapNotNull { container.chats.imageStore.saveFromUri(it) }
+            if (saved.isNotEmpty()) pendingImages = (pendingImages + saved).take(ChatImageStore.MAX_ATTACHMENTS)
+        }
+    }
+
+    fun removePendingImage(fileName: String) {
+        val current = pendingImages
+        pendingImages = current.filterNot { it.fileName == fileName }
+        viewModelScope.launch(Dispatchers.IO) { container.chats.imageStore.deleteFiles(listOf(fileName)) }
+    }
+
+    fun clearPendingImages() {
+        val toDelete = pendingImages.map { it.fileName }
+        pendingImages = emptyList()
+        if (toDelete.isNotEmpty()) viewModelScope.launch(Dispatchers.IO) { container.chats.imageStore.deleteFiles(toDelete) }
+    }
 
     fun generate() {
         val method = WorkoutMethods.byId(methodId) ?: return
@@ -88,12 +118,14 @@ class CoachViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     fun send(text: String) {
-        if (text.isBlank() || sending) return
+        if ((text.isBlank() && pendingImages.isEmpty()) || sending) return
+        val attached = pendingImages
+        pendingImages = emptyList()
         chatError = null
         sending = true
         chatJob = viewModelScope.launch {
             try {
-                container.chats.append(StoredMessage(role = StoredMessage.USER, content = text.trim()))
+                container.chats.append(StoredMessage(role = StoredMessage.USER, content = text.trim(), images = attached))
                 answer()
             } catch (e: Exception) {
                 if (e !is CancellationException) chatError = e.message ?: "Something went wrong."
@@ -119,9 +151,20 @@ class CoachViewModel(private val container: AppContainer) : ViewModel() {
         }
     }
 
+    private suspend fun toChatMessages(stored: List<StoredMessage>): List<ChatMessage> {
+        // Attach base64 images for only the 4 most recent messages that include images to keep payloads bounded.
+        val imageMessageIds = stored.filter { it.images.isNotEmpty() }.takeLast(4).map { it.id }.toSet()
+        return stored.map { m ->
+            val imgs = if (m.id in imageMessageIds) {
+                m.images.mapNotNull { container.chats.imageStore.loadBase64(it) }
+            } else emptyList()
+            m.toChat().copy(images = imgs)
+        }
+    }
+
     /** Gets the coach's reply to the saved conversation and applies any plan changes it makes. */
     private suspend fun answer() {
-        val history = container.chats.messages.first().map { it.toChat() }
+        val history = toChatMessages(container.chats.messages.first())
         val plan = currentPlan.value
         val reply = container.coach.chat(history, plan)
         var message = StoredMessage(role = StoredMessage.ASSISTANT, content = reply.text)
@@ -169,7 +212,7 @@ class CoachViewModel(private val container: AppContainer) : ViewModel() {
         generating = true
         planJob = viewModelScope.launch {
             try {
-                result = container.coach.planFromChat(messages.value.map { it.toChat() })
+                result = container.coach.planFromChat(toChatMessages(messages.value))
                 onReady()
             } catch (e: Exception) {
                 if (e !is CancellationException) error = e.message ?: "Something went wrong."
@@ -189,6 +232,7 @@ class CoachViewModel(private val container: AppContainer) : ViewModel() {
         chatJob?.cancel()
         sending = false
         chatError = null
+        clearPendingImages()
         viewModelScope.launch { container.chats.newChat() }
     }
 
@@ -196,6 +240,7 @@ class CoachViewModel(private val container: AppContainer) : ViewModel() {
         chatJob?.cancel()
         sending = false
         chatError = null
+        clearPendingImages()
         viewModelScope.launch { container.chats.open(id) }
     }
 

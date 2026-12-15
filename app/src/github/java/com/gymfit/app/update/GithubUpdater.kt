@@ -85,6 +85,26 @@ class GithubUpdater(
     private val _status = MutableStateFlow<UpdateStatus>(UpdateStatus.Idle)
     override val status: StateFlow<UpdateStatus> = _status.asStateFlow()
 
+    private val _promptDismissedInSession = MutableStateFlow(false)
+    override val promptDismissedInSession: StateFlow<Boolean> = _promptDismissedInSession.asStateFlow()
+
+    override fun dismissPromptForSession() {
+        _promptDismissedInSession.value = true
+    }
+
+    override fun onFreshLaunch() {
+        _promptDismissedInSession.value = false
+        if (!supported) return
+        scope.launch {
+            val s = settings.current()
+            if (!s.autoUpdateCheck) return@launch
+            val st = check(userInitiated = false)
+            if (st is UpdateStatus.Available && s.autoDownloadUpdates && canInstall && s.skippedVersion != st.release.version) {
+                download(st.release, installWhenReady = true, wifiOnly = s.wifiOnlyDownloads, userInitiated = false)
+            }
+        }
+    }
+
     init {
         scope.launch(Dispatchers.IO) {
             val p = store.load() ?: return@launch

@@ -18,6 +18,8 @@ private object PlayStoreUpdater : AppUpdater {
     override val canInstall = false
     override val unsupportedReason = "This version is updated automatically by Google Play."
     override val status: StateFlow<UpdateStatus> = MutableStateFlow(UpdateStatus.Idle)
+    override val promptDismissedInSession: StateFlow<Boolean> = MutableStateFlow(false)
+    override fun dismissPromptForSession() = Unit
     override suspend fun check(userInitiated: Boolean): UpdateStatus = UpdateStatus.Idle
     override fun download(release: ReleaseInfo, installWhenReady: Boolean) = Unit
     override fun install() = Unit

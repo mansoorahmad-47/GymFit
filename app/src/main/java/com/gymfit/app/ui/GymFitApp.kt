@@ -3,7 +3,8 @@ package com.gymfit.app.ui
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -155,20 +156,33 @@ class AppNavigator(private val nav: NavHostController) {
 
 private fun NavBackStackEntry.isTab() = tabs.any { t -> destination.hierarchy.any { it.hasRoute(t.route::class) } }
 
-/** Switching tabs cross-fades; opening a screen slides it in from the side, going back slides it out. */
+private fun NavBackStackEntry.tabIndex(): Int = tabs.indexOfFirst { t -> destination.hierarchy.any { it.hasRoute(t.route::class) } }
+
+/** Switching tabs fades cleanly with subtle direction awareness; push/back uses Material 3 Shared Axis X. */
 private fun AnimatedContentTransitionScope<NavBackStackEntry>.betweenTabs() = initialState.isTab() && targetState.isTab()
 
-/** Material's emphasized decelerate curve: quick start, gentle landing. */
-private val Emphasized = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
-private const val SLIDE_MS = 320
-private const val FADE_MS = 160
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.tabForward(): Boolean = targetState.tabIndex() >= initialState.tabIndex()
 
-private val tabEnter: EnterTransition = fadeIn(tween(FADE_MS))
-private val tabExit: ExitTransition = fadeOut(tween(FADE_MS))
-private val openEnter: EnterTransition = slideInHorizontally(tween(SLIDE_MS, easing = Emphasized)) { it }
-private val openExit: ExitTransition = slideOutHorizontally(tween(SLIDE_MS, easing = Emphasized)) { -it / 5 }
-private val backEnter: EnterTransition = slideInHorizontally(tween(SLIDE_MS, easing = Emphasized)) { -it / 5 }
-private val backExit: ExitTransition = slideOutHorizontally(tween(SLIDE_MS, easing = Emphasized)) { it }
+private val openEnter: EnterTransition =
+    slideInHorizontally(tween(260, easing = FastOutSlowInEasing)) { (it * 0.22f).toInt() } +
+        fadeIn(tween(200, easing = LinearOutSlowInEasing))
+private val openExit: ExitTransition =
+    slideOutHorizontally(tween(260, easing = FastOutSlowInEasing)) { -(it * 0.10f).toInt() } +
+        fadeOut(tween(160))
+private val backEnter: EnterTransition =
+    slideInHorizontally(tween(240, easing = FastOutSlowInEasing)) { -(it * 0.10f).toInt() } +
+        fadeIn(tween(200, easing = LinearOutSlowInEasing))
+private val backExit: ExitTransition =
+    slideOutHorizontally(tween(220, easing = FastOutSlowInEasing)) { (it * 0.24f).toInt() } +
+        fadeOut(tween(160))
+
+private fun tabEnterTransition(forward: Boolean): EnterTransition =
+    slideInHorizontally(tween(200, easing = FastOutSlowInEasing)) { ((if (forward) 0.06f else -0.06f) * it).toInt() } +
+        fadeIn(tween(180))
+
+private fun tabExitTransition(forward: Boolean): ExitTransition =
+    slideOutHorizontally(tween(200, easing = FastOutSlowInEasing)) { ((if (forward) -0.06f else 0.06f) * it).toInt() } +
+        fadeOut(tween(140))
 
 @Composable
 fun GymFitApp(openUpdateRequest: MutableStateFlow<Boolean>) {
@@ -224,10 +238,11 @@ fun GymFitApp(openUpdateRequest: MutableStateFlow<Boolean>) {
                 .padding(padding)
                 .consumeWindowInsets(padding)
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
-            enterTransition = { if (betweenTabs()) tabEnter else openEnter },
-            exitTransition = { if (betweenTabs()) tabExit else openExit },
-            popEnterTransition = { if (betweenTabs()) tabEnter else backEnter },
-            popExitTransition = { if (betweenTabs()) tabExit else backExit },
+            enterTransition = { if (betweenTabs()) tabEnterTransition(tabForward()) else openEnter },
+            exitTransition = { if (betweenTabs()) tabExitTransition(tabForward()) else openExit },
+            popEnterTransition = { if (betweenTabs()) tabEnterTransition(tabForward()) else backEnter },
+            popExitTransition = { if (betweenTabs()) tabExitTransition(tabForward()) else backExit },
+            sizeTransform = { null },
         ) {
             composable<HomeRoute> { TabPage(HomeRoute) { HomeScreen(navigator) } }
             composable<PlansRoute> { TabPage(PlansRoute) { PlansScreen(navigator) } }

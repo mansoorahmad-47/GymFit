@@ -202,8 +202,8 @@ fun TextAction(text: String, onClick: () -> Unit, modifier: Modifier = Modifier,
 }
 
 @Composable
-fun IconAction(icon: ImageVector, contentDescription: String, onClick: () -> Unit, modifier: Modifier = Modifier, tint: Color = GymFit.colors.ink) {
-    IconButton(onClick = onClick, modifier = modifier.size(48.dp)) {
+fun IconAction(icon: ImageVector, contentDescription: String, onClick: () -> Unit, modifier: Modifier = Modifier, tint: Color = GymFit.colors.ink, enabled: Boolean = true) {
+    IconButton(onClick = onClick, enabled = enabled, modifier = modifier.size(48.dp)) {
         Icon(icon, contentDescription = contentDescription, tint = tint, modifier = Modifier.size(20.dp))
     }
 }

@@ -195,6 +195,9 @@ private fun ClipPlayer(uri: Uri, playing: Boolean, speed: Float, name: String, m
     }
 }
 
+/** Single background executor so MediaPlayer.release() never blocks UI transitions when leaving an exercise. */
+private val mediaReleaseExecutor = java.util.concurrent.Executors.newSingleThreadExecutor()
+
 /** One MediaPlayer bound to a TextureView's surface; recreated whenever the surface comes back. */
 private class LoopingClip(private val uri: Uri) {
     /** Width / height of the video; the clips are 854x480. */
@@ -256,11 +259,18 @@ private class LoopingClip(private val uri: Uri) {
     }
 
     fun release() {
-        player?.release()
+        val mp = player
+        val s = surface
         player = null
-        prepared = false
-        surface?.release()
         surface = null
+        prepared = false
+        if (mp != null || s != null) {
+            mediaReleaseExecutor.execute {
+                runCatching { mp?.setSurface(null) }
+                runCatching { mp?.release() }
+                runCatching { s?.release() }
+            }
+        }
     }
 }
 

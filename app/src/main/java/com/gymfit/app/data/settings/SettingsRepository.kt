@@ -6,6 +6,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.core.Serializer
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.dataStore
+import com.gymfit.app.ai.AiClient
 import com.gymfit.app.ai.AiProvider
 import com.gymfit.app.core.AppJson
 import kotlinx.coroutines.flow.Flow
@@ -14,24 +15,45 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import java.io.InputStream
 import java.io.OutputStream
+import java.util.UUID
 
 @Serializable
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
+
+@Serializable
+data class CustomApiEndpoint(
+    val id: String = "api_" + UUID.randomUUID().toString().take(8),
+    val name: String = "",
+    val providerType: String = AiProvider.CUSTOM.id,
+    val baseUrl: String = "",
+)
+
+/** Runtime view of either a built-in provider slot or a user-added API connection. */
+data class AiEndpoint(
+    val id: String,
+    val provider: AiProvider,
+    val label: String,
+    val shortLabel: String,
+    val baseUrl: String = "",
+    val isCustomEntry: Boolean = false,
+)
 
 @Serializable
 data class AppSettings(
     val theme: ThemeMode = ThemeMode.SYSTEM,
     val dynamicColor: Boolean = false,
     val aiProvider: String? = null,
-    /** provider id -> chosen model */
+    /** endpoint id -> chosen model */
     val aiModels: Map<String, String> = emptyMap(),
-    /** provider id -> models the key can use, as last fetched (on Azure: the deployments found) */
+    /** endpoint id -> models the key can use, as last fetched (on Azure: the deployments found) */
     val aiModelOptions: Map<String, List<String>> = emptyMap(),
-    /** provider id -> model names the user typed in (kept even when not in the fetched list) */
+    /** endpoint id -> model names the user typed in (kept even when not in the fetched list) */
     val aiUserModels: Map<String, List<String>> = emptyMap(),
-    /** provider id -> API key encrypted with [SecretCipher] */
+    /** endpoint id -> API key encrypted with [SecretCipher] */
     val aiKeys: Map<String, String> = emptyMap(),
     val customBaseUrl: String = "",
+    /** User-added API connections (multiple OpenAI-compatible servers or extra provider keys). */
+    val customApis: List<CustomApiEndpoint> = emptyList(),
     val autoUpdateCheck: Boolean = true,
     val autoDownloadUpdates: Boolean = true,
     val wifiOnlyDownloads: Boolean = true,
@@ -40,21 +62,96 @@ data class AppSettings(
     val skippedVersion: String? = null,
     val notificationPermissionAsked: Boolean = false,
 ) {
-    val provider: AiProvider? get() = AiProvider.fromId(aiProvider)
-    fun modelFor(p: AiProvider): String = aiModels[p.id]?.takeIf { it.isNotBlank() } ?: p.defaultModel
-    fun hasKey(p: AiProvider): Boolean = !aiKeys[p.id].isNullOrBlank()
+    val provider: AiProvider? get() = endpointById(aiProvider)?.provider ?: AiProvider.fromId(aiProvider)
+
+    fun modelFor(p: AiProvider): String = modelForId(p.id, p)
+    fun hasKey(p: AiProvider): Boolean = hasKey(p.id)
+    fun hasKey(slotId: String): Boolean = !aiKeys[slotId].isNullOrBlank()
+
+    fun modelFor(endpoint: AiEndpoint): String = modelForId(endpoint.id, endpoint.provider)
+
+    private fun modelForId(slotId: String, p: AiProvider): String =
+        aiModels[slotId]?.takeIf { it.isNotBlank() } ?: p.defaultModel
+
+    /**
+     * Migrates a pre-multi-key `"custom"` setup seamlessly into [customApis] without losing its key, URL, or model.
+     */
+    fun effectiveCustomApis(): List<CustomApiEndpoint> {
+        val hasLegacy = !aiKeys[AiProvider.CUSTOM.id].isNullOrBlank() || customBaseUrl.isNotBlank()
+        if (!hasLegacy || customApis.any { it.id == AiProvider.CUSTOM.id }) return customApis
+        val defaultName = if (AiClient.isAzure(customBaseUrl)) "Azure OpenAI" else "OpenAI-compatible"
+        return listOf(
+            CustomApiEndpoint(
+                id = AiProvider.CUSTOM.id,
+                name = defaultName,
+                providerType = AiProvider.CUSTOM.id,
+                baseUrl = customBaseUrl,
+            ),
+        ) + customApis
+    }
+
+    /** Built-in providers followed by all user-added/migrated endpoints. */
+    fun allEndpoints(): List<AiEndpoint> {
+        val builtIn = listOf(AiProvider.OPENAI, AiProvider.ANTHROPIC, AiProvider.GEMINI).map { p ->
+            AiEndpoint(id = p.id, provider = p, label = p.label, shortLabel = p.shortLabel)
+        }
+        val extra = effectiveCustomApis().map { c ->
+            val p = AiProvider.fromId(c.providerType) ?: AiProvider.CUSTOM
+            val fallbackName = when {
+                p == AiProvider.CUSTOM && AiClient.isAzure(c.baseUrl) -> "Azure OpenAI"
+                p == AiProvider.CUSTOM -> "OpenAI-compatible"
+                else -> p.shortLabel
+            }
+            val cleanName = c.name.trim().ifBlank { fallbackName }
+            AiEndpoint(
+                id = c.id,
+                provider = p,
+                label = cleanName,
+                shortLabel = cleanName,
+                baseUrl = if (p == AiProvider.CUSTOM) c.baseUrl else "",
+                isCustomEntry = true,
+            )
+        }
+        return builtIn + extra
+    }
+
+    /** Endpoints displayed in Settings: always shows at least one Custom/OpenAI-compatible starter slot. */
+    fun settingsEndpoints(): List<AiEndpoint> {
+        val all = allEndpoints()
+        if (all.any { it.isCustomEntry }) return all
+        return all + AiEndpoint(
+            id = AiProvider.CUSTOM.id,
+            provider = AiProvider.CUSTOM,
+            label = "Azure / OpenAI-compatible",
+            shortLabel = "Custom",
+            baseUrl = customBaseUrl,
+            isCustomEntry = true,
+        )
+    }
+
+    fun endpointById(id: String?): AiEndpoint? = id?.let { target -> allEndpoints().firstOrNull { it.id == target } }
+
+    fun configuredEndpoints(): List<AiEndpoint> = allEndpoints().filter { hasKey(it.id) }
+
+    fun activeEndpoint(): AiEndpoint? = endpointById(aiProvider)?.takeIf { hasKey(it.id) } ?: configuredEndpoints().firstOrNull()
 
     /**
      * Models to offer in pickers: the user's own names, then the fetched list (or the
      * built-in suggestions before anything was fetched), with the current choice first.
      */
-    fun modelChoices(p: AiProvider): List<String> {
-        val known = (aiUserModels[p.id].orEmpty() + (aiModelOptions[p.id] ?: p.suggestedModels)).distinct()
-        val current = modelFor(p)
+    fun modelChoices(p: AiProvider): List<String> = modelChoicesForId(p.id, p)
+
+    fun modelChoices(endpoint: AiEndpoint): List<String> = modelChoicesForId(endpoint.id, endpoint.provider)
+
+    private fun modelChoicesForId(slotId: String, p: AiProvider): List<String> {
+        val known = (aiUserModels[slotId].orEmpty() + (aiModelOptions[slotId] ?: p.suggestedModels)).distinct()
+        val current = modelForId(slotId, p)
         return if (current.isNotBlank() && current !in known) listOf(current) + known else known
     }
 
-    fun isUserModel(p: AiProvider, model: String): Boolean = model in aiUserModels[p.id].orEmpty()
+    fun isUserModel(p: AiProvider, model: String): Boolean = isUserModel(p.id, model)
+
+    fun isUserModel(slotId: String, model: String): Boolean = model in aiUserModels[slotId].orEmpty()
 }
 
 object SettingsSerializer : Serializer<AppSettings> {
@@ -88,12 +185,51 @@ class SettingsRepository(context: Context) {
         store.updateData(transform)
     }
 
-    suspend fun setApiKey(provider: AiProvider, key: String) = update { s ->
-        val keys = if (key.isBlank()) s.aiKeys - provider.id else s.aiKeys + (provider.id to SecretCipher.encrypt(key.trim()))
+    suspend fun setApiKey(provider: AiProvider, key: String) = setApiKey(provider.id, key)
+
+    suspend fun setApiKey(slotId: String, key: String) = update { s ->
+        val keys = if (key.isBlank()) s.aiKeys - slotId else s.aiKeys + (slotId to SecretCipher.encrypt(key.trim()))
         s.copy(aiKeys = keys)
     }
 
-    suspend fun apiKey(provider: AiProvider): String? = SecretCipher.decrypt(current().aiKeys[provider.id])
+    suspend fun apiKey(provider: AiProvider): String? = apiKey(provider.id)
 
-    suspend fun setModel(provider: AiProvider, model: String) = update { it.copy(aiModels = it.aiModels + (provider.id to model.trim())) }
+    suspend fun apiKey(slotId: String): String? = SecretCipher.decrypt(current().aiKeys[slotId])
+
+    suspend fun setModel(provider: AiProvider, model: String) = setModel(provider.id, model)
+
+    suspend fun setModel(slotId: String, model: String) = update { it.copy(aiModels = it.aiModels + (slotId to model.trim())) }
+
+    suspend fun saveCustomEndpoint(endpoint: CustomApiEndpoint, rawKey: String? = null, makeActive: Boolean = false) = update { s ->
+        val existing = s.effectiveCustomApis()
+        val updatedList = if (existing.any { it.id == endpoint.id }) {
+            existing.map { if (it.id == endpoint.id) endpoint else it }
+        } else {
+            existing + endpoint
+        }
+        val cleanKey = rawKey?.trim()
+        val updatedKeys = if (!cleanKey.isNullOrBlank()) {
+            s.aiKeys + (endpoint.id to SecretCipher.encrypt(cleanKey))
+        } else {
+            s.aiKeys
+        }
+        s.copy(
+            customApis = updatedList,
+            aiKeys = updatedKeys,
+            customBaseUrl = if (endpoint.id == AiProvider.CUSTOM.id) endpoint.baseUrl else s.customBaseUrl,
+            aiProvider = if (makeActive) endpoint.id else s.aiProvider,
+        )
+    }
+
+    suspend fun deleteCustomEndpoint(slotId: String) = update { s ->
+        s.copy(
+            customApis = s.effectiveCustomApis().filterNot { it.id == slotId },
+            aiKeys = s.aiKeys - slotId,
+            aiModels = s.aiModels - slotId,
+            aiModelOptions = s.aiModelOptions - slotId,
+            aiUserModels = s.aiUserModels - slotId,
+            customBaseUrl = if (slotId == AiProvider.CUSTOM.id) "" else s.customBaseUrl,
+            aiProvider = if (s.aiProvider == slotId) null else s.aiProvider,
+        )
+    }
 }

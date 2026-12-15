@@ -36,7 +36,13 @@ class AiException(
     val detail: String = "",
 ) : Exception(message, cause)
 
-data class ChatMessage(val role: Role, val content: String) {
+data class ChatImageData(val mimeType: String, val base64: String)
+
+data class ChatMessage(
+    val role: Role,
+    val content: String,
+    val images: List<ChatImageData> = emptyList(),
+) {
     enum class Role { USER, ASSISTANT }
 }
 
@@ -220,7 +226,24 @@ class AiClient(baseHttp: OkHttpClient) {
                 messages.forEach { m ->
                     addJsonObject {
                         put("role", if (m.role == ChatMessage.Role.USER) "user" else "assistant")
-                        put("content", m.content)
+                        if (m.images.isEmpty()) {
+                            put("content", m.content)
+                        } else {
+                            putJsonArray("content") {
+                                addJsonObject {
+                                    put("type", "text")
+                                    put("text", m.content.ifBlank { IMAGE_FALLBACK_PROMPT })
+                                }
+                                m.images.forEach { img ->
+                                    addJsonObject {
+                                        put("type", "image_url")
+                                        putJsonObject("image_url") {
+                                            put("url", "data:${img.mimeType};base64,${img.base64}")
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -239,7 +262,26 @@ class AiClient(baseHttp: OkHttpClient) {
                 mergeTurns(messages).forEach { m ->
                     addJsonObject {
                         put("role", if (m.role == ChatMessage.Role.USER) "user" else "assistant")
-                        put("content", m.content)
+                        if (m.images.isEmpty()) {
+                            put("content", m.content)
+                        } else {
+                            putJsonArray("content") {
+                                m.images.forEach { img ->
+                                    addJsonObject {
+                                        put("type", "image")
+                                        putJsonObject("source") {
+                                            put("type", "base64")
+                                            put("media_type", img.mimeType)
+                                            put("data", img.base64)
+                                        }
+                                    }
+                                }
+                                addJsonObject {
+                                    put("type", "text")
+                                    put("text", m.content.ifBlank { IMAGE_FALLBACK_PROMPT })
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -264,7 +306,21 @@ class AiClient(baseHttp: OkHttpClient) {
                 mergeTurns(messages).forEach { m ->
                     addJsonObject {
                         put("role", if (m.role == ChatMessage.Role.USER) "user" else "model")
-                        putJsonArray("parts") { addJsonObject { put("text", m.content) } }
+                        putJsonArray("parts") {
+                            if (m.content.isNotBlank() || m.images.isEmpty()) {
+                                addJsonObject { put("text", m.content.ifBlank { IMAGE_FALLBACK_PROMPT }) }
+                            } else {
+                                addJsonObject { put("text", IMAGE_FALLBACK_PROMPT) }
+                            }
+                            m.images.forEach { img ->
+                                addJsonObject {
+                                    putJsonObject("inlineData") {
+                                        put("mimeType", img.mimeType)
+                                        put("data", img.base64)
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -293,8 +349,10 @@ class AiClient(baseHttp: OkHttpClient) {
         for (m in messages) {
             if (out.isEmpty() && m.role != ChatMessage.Role.USER) continue
             val last = out.lastOrNull()
-            if (last != null && last.role == m.role) out[out.lastIndex] = last.copy(content = last.content + "\n\n" + m.content)
-            else out += m
+            if (last != null && last.role == m.role) {
+                val mergedText = listOf(last.content, m.content).filter { it.isNotBlank() }.joinToString("\n\n")
+                out[out.lastIndex] = last.copy(content = mergedText, images = last.images + m.images)
+            } else out += m
         }
         return out
     }
@@ -394,5 +452,6 @@ class AiClient(baseHttp: OkHttpClient) {
         const val OPENAI_BASE = "https://api.openai.com/v1"
         const val ANTHROPIC_BASE = "https://api.anthropic.com/v1"
         const val GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta"
+        private const val IMAGE_FALLBACK_PROMPT = "Please analyze the attached image(s)."
     }
 }

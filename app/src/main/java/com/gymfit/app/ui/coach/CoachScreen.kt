@@ -2,7 +2,12 @@
 
 package com.gymfit.app.ui.coach
 
+import android.graphics.BitmapFactory
 import android.text.format.DateUtils
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -24,18 +29,22 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Key
-import androidx.compose.material.icons.automirrored.filled.Undo
+import androidx.compose.material.icons.outlined.AddPhotoAlternate
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
@@ -45,24 +54,32 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.gymfit.app.LocalAppContainer
 import com.gymfit.app.ai.AiCoach
-import com.gymfit.app.ai.AiProvider
 import com.gymfit.app.ai.GeneratedPlan
+import com.gymfit.app.data.chat.ChatImageStore
+import com.gymfit.app.data.chat.StoredChatImage
 import com.gymfit.app.data.chat.StoredMessage
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import com.gymfit.app.data.methods.WorkoutMethods
 import com.gymfit.app.data.model.Equipment
 import com.gymfit.app.data.model.Muscle
@@ -112,16 +129,16 @@ fun CoachScreen(nav: AppNavigator) {
     val vm: CoachViewModel = viewModel { CoachViewModel(container) }
     val settings by container.settings.settings.collectAsStateWithLifecycle(initialValue = null)
     val s = settings ?: return
-    val configured = AiProvider.entries.filter { s.hasKey(it) }
-    val provider = s.provider?.takeIf { it in configured } ?: configured.firstOrNull()
+    val configured = s.configuredEndpoints()
+    val endpoint = s.activeEndpoint()
     var mode by rememberSaveable { mutableIntStateOf(0) }
     var pickingModel by remember { mutableStateOf(false) }
 
     // Keys saved before model lists existed: fetch the list once so a default gets chosen.
-    LaunchedEffect(provider) {
-        if (provider != null && s.aiModelOptions[provider.id] == null) {
+    LaunchedEffect(endpoint?.id) {
+        if (endpoint != null && s.aiModelOptions[endpoint.id] == null) {
             try {
-                container.coach.refreshModels(provider)
+                container.coach.refreshModels(endpoint)
             } catch (_: Exception) {
                 // The picker shows the error if the user opens it.
             }
@@ -130,13 +147,13 @@ fun CoachScreen(nav: AppNavigator) {
 
     Column(Modifier.fillMaxSize().background(c.bg)) {
         ScreenTitle("AI Coach") {
-            if (provider != null) ModelChip(s, provider, onClick = { pickingModel = true })
+            if (endpoint != null) ModelChip(s, endpoint, onClick = { pickingModel = true })
         }
-        if (provider == null) {
+        if (endpoint == null) {
             EmptyState(
                 Icons.Filled.Key,
                 "Connect your AI",
-                "Add an API key for ChatGPT (OpenAI), Claude (Anthropic), Gemini (Google) or Azure OpenAI in Settings. " +
+                "Add an API key for ChatGPT (OpenAI), Claude (Anthropic), Gemini (Google) or any OpenAI-compatible API in Settings. " +
                     "The coach then builds plans, picks the exercises for every day, and answers training questions.",
                 Modifier.padding(16.dp),
             ) { PrimaryButton("Open settings", onClick = { nav.tab(SettingsRoute) }, modifier = Modifier.fillMaxWidth()) }
@@ -147,7 +164,7 @@ fun CoachScreen(nav: AppNavigator) {
     }
 
     if (pickingModel) {
-        ModelPickerSheet(providers = configured, onDismiss = { pickingModel = false }, onConnectAnother = { nav.tab(SettingsRoute) })
+        ModelPickerSheet(endpoints = configured, onDismiss = { pickingModel = false }, onConnectAnother = { nav.tab(SettingsRoute) })
     }
 }
 
@@ -382,7 +399,11 @@ private fun Chat(vm: CoachViewModel, onPlanReady: () -> Unit) {
     val plan by vm.currentPlan.collectAsStateWithLifecycle()
     var input by rememberSaveable { mutableStateOf("") }
     var history by remember { mutableStateOf(false) }
+    var previewImage by remember { mutableStateOf<StoredChatImage?>(null) }
     val listState = rememberLazyListState()
+    val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(ChatImageStore.MAX_ATTACHMENTS)) { uris ->
+        vm.addImages(uris)
+    }
     LaunchedEffect(messages.size, vm.sending) {
         val count = messages.size + if (vm.sending) 1 else 0
         if (count > 0) listState.animateScrollToItem(count - 1)
@@ -408,8 +429,8 @@ private fun Chat(vm: CoachViewModel, onPlanReady: () -> Unit) {
             if (messages.isEmpty()) {
                 item {
                     Text(
-                        if (plan != null) "Ask anything about training, or tell me what to change in \"${plan?.name}\" and I'll do it."
-                        else "Ask anything about training, or describe the plan you want and tap \"Create plan from this chat\".",
+                        if (plan != null) "Ask anything about training, attach a photo, or tell me what to change in \"${plan?.name}\"."
+                        else "Ask anything about training, attach a photo, or describe the plan you want and tap \"Create plan from this chat\".",
                         style = GymFitType.body, color = c.inkMuted, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                     )
                 }
@@ -427,7 +448,7 @@ private fun Chat(vm: CoachViewModel, onPlanReady: () -> Unit) {
                 }
             }
             items(messages, key = { it.id }) { m ->
-                Bubble(m)
+                Bubble(m, onImageClick = { previewImage = it })
                 if (m.changes.isNotEmpty()) ChangesCard(m, canUndo = vm.canUndo(m, plan), onUndo = { vm.undo(m) })
             }
             if (vm.sending) {
@@ -455,7 +476,41 @@ private fun Chat(vm: CoachViewModel, onPlanReady: () -> Unit) {
                 )
             }
         }
-        Row(Modifier.fillMaxWidth().background(c.surfaceBar).padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (vm.pendingImages.isNotEmpty()) {
+            LazyRow(
+                Modifier.fillMaxWidth().background(c.surfaceBar).padding(top = 8.dp, start = 12.dp, end = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                items(vm.pendingImages, key = { it.fileName }) { img ->
+                    Box(Modifier.size(64.dp)) {
+                        StoredChatBitmap(
+                            image = img,
+                            modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(10.dp)).clickable { previewImage = img },
+                        )
+                        Box(
+                            Modifier
+                                .align(Alignment.TopEnd)
+                                .padding(3.dp)
+                                .size(20.dp)
+                                .clip(CircleShape)
+                                .background(c.bg.copy(alpha = 0.85f))
+                                .clickable(role = Role.Button, onClickLabel = "Remove photo") { vm.removePendingImage(img.fileName) },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(Icons.Filled.Close, contentDescription = null, tint = c.ink, modifier = Modifier.size(13.dp))
+                        }
+                    }
+                }
+            }
+        }
+        Row(Modifier.fillMaxWidth().background(c.surfaceBar).padding(horizontal = 8.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconAction(
+                Icons.Outlined.AddPhotoAlternate,
+                "Attach photos",
+                enabled = !vm.sending && vm.pendingImages.size < ChatImageStore.MAX_ATTACHMENTS,
+                tint = if (vm.pendingImages.size < ChatImageStore.MAX_ATTACHMENTS) c.inkMuted else c.inkSubtle,
+                onClick = { photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+            )
             OutlinedTextField(
                 input, { input = it },
                 modifier = Modifier.weight(1f),
@@ -463,7 +518,7 @@ private fun Chat(vm: CoachViewModel, onPlanReady: () -> Unit) {
                 maxLines = 5, colors = gfTextFieldColors(), shape = RoundedCornerShape(24.dp),
             )
             Spacer(Modifier.width(8.dp))
-            val canSend = input.isNotBlank() && !vm.sending
+            val canSend = (input.isNotBlank() || vm.pendingImages.isNotEmpty()) && !vm.sending
             Box(
                 Modifier.size(48.dp).clip(RoundedCornerShape(999.dp)).background(if (canSend) c.accent else c.surfaceRaised)
                     .clickable(enabled = canSend, role = Role.Button) { vm.send(input); input = "" },
@@ -473,26 +528,73 @@ private fun Chat(vm: CoachViewModel, onPlanReady: () -> Unit) {
     }
 
     if (history) HistorySheet(vm, onDismiss = { history = false })
+    previewImage?.let { img ->
+        Dialog(onDismissRequest = { previewImage = null }) {
+            Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.bg).clickable { previewImage = null }) {
+                StoredChatBitmap(img, Modifier.fillMaxWidth().heightIn(max = 460.dp), contentScale = ContentScale.Fit)
+                Box(
+                    Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(10.dp)
+                        .size(32.dp)
+                        .clip(CircleShape)
+                        .background(c.surface.copy(alpha = 0.85f))
+                        .clickable { previewImage = null },
+                    contentAlignment = Alignment.Center,
+                ) { Icon(Icons.Filled.Close, contentDescription = "Close preview", tint = c.ink, modifier = Modifier.size(18.dp)) }
+            }
+        }
+    }
 }
 
 @Composable
-private fun Bubble(m: StoredMessage) {
+private fun StoredChatBitmap(image: StoredChatImage, modifier: Modifier = Modifier, contentScale: ContentScale = ContentScale.Crop) {
+    val store = LocalAppContainer.current.chats.imageStore
+    val c = GymFit.colors
+    val bmp by produceState<ImageBitmap?>(initialValue = null, key1 = image.fileName) {
+        value = withContext(Dispatchers.IO) {
+            val file = store.fileOf(image.fileName)
+            if (!file.exists()) null else runCatching { BitmapFactory.decodeFile(file.path)?.asImageBitmap() }.getOrNull()
+        }
+    }
+    if (bmp != null) {
+        Image(bitmap = bmp!!, contentDescription = "Attached photo", contentScale = contentScale, modifier = modifier)
+    } else {
+        Box(modifier.background(c.surfaceRaised))
+    }
+}
+
+@Composable
+private fun Bubble(m: StoredMessage, onImageClick: (StoredChatImage) -> Unit) {
     val c = GymFit.colors
     val mine = m.fromUser
+    val shape = RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp, bottomStart = if (mine) 18.dp else 4.dp, bottomEnd = if (mine) 4.dp else 18.dp)
     Row(Modifier.fillMaxWidth(), horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start) {
-        SelectionContainer {
-            Text(
-                m.content,
-                modifier = Modifier
-                    .widthIn(max = 320.dp)
-                    .background(
-                        if (mine) c.surfaceRaised else c.surface,
-                        RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp, bottomStart = if (mine) 18.dp else 4.dp, bottomEnd = if (mine) 4.dp else 18.dp),
-                    )
-                    .padding(horizontal = 14.dp, vertical = 10.dp),
-                color = c.ink,
-                style = GymFitType.body,
-            )
+        Column(
+            Modifier
+                .widthIn(max = 320.dp)
+                .background(if (mine) c.surfaceRaised else c.surface, shape)
+                .padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            if (m.images.isNotEmpty()) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    m.images.forEach { img ->
+                        StoredChatBitmap(
+                            image = img,
+                            modifier = Modifier
+                                .size(if (m.images.size == 1) 160.dp else 96.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .clickable { onImageClick(img) },
+                        )
+                    }
+                }
+            }
+            if (m.content.isNotBlank()) {
+                SelectionContainer {
+                    Text(m.content, color = c.ink, style = GymFitType.body)
+                }
+            }
         }
     }
 }

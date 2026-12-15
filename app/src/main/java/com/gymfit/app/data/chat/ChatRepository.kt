@@ -10,8 +10,10 @@ import com.gymfit.app.ai.ChatMessage
 import com.gymfit.app.core.AppJson
 import com.gymfit.app.data.plans.Plan
 import com.gymfit.app.data.plans.newId
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import java.io.InputStream
@@ -31,6 +33,7 @@ data class StoredMessage(
     val planId: String = "",
     val before: Plan? = null,
     val afterUpdatedAt: Long = 0,
+    val images: List<StoredChatImage> = emptyList(),
 ) {
     val fromUser: Boolean get() = role == USER
 
@@ -84,6 +87,7 @@ private val Context.chatStore: DataStore<ChatState> by dataStore(
 class ChatRepository(context: Context) {
 
     private val store = context.applicationContext.chatStore
+    val imageStore = ChatImageStore(context)
 
     val state: Flow<ChatState> = store.data
     val messages: Flow<List<StoredMessage>> = store.data.map { it.current?.messages.orEmpty() }
@@ -119,12 +123,26 @@ class ChatRepository(context: Context) {
 
     suspend fun open(id: String) = store.updateData { s -> if (s.conversations.any { it.id == id }) s.copy(currentId = id) else s }
 
-    suspend fun delete(id: String) = store.updateData { s ->
-        s.copy(conversations = s.conversations.filterNot { it.id == id }, currentId = s.currentId.takeUnless { it == id })
+    suspend fun delete(id: String) {
+        var filesToDelete: List<String> = emptyList()
+        store.updateData { s ->
+            filesToDelete = s.conversations
+                .filter { it.id == id }
+                .flatMap { c -> c.messages.flatMap { m -> m.images.map { it.fileName } } }
+            s.copy(conversations = s.conversations.filterNot { it.id == id }, currentId = s.currentId.takeUnless { it == id })
+        }
+        if (filesToDelete.isNotEmpty()) {
+            withContext(Dispatchers.IO) { imageStore.deleteFiles(filesToDelete) }
+        }
     }
 
-    private fun titleFrom(m: StoredMessage): String =
-        if (m.fromUser) m.content.trim().lineSequence().first().take(60) else ""
+    private fun titleFrom(m: StoredMessage): String = when {
+        !m.fromUser -> ""
+        m.content.isNotBlank() -> m.content.trim().lineSequence().first().take(60)
+        m.images.size == 1 -> "Photo"
+        m.images.isNotEmpty() -> "${m.images.size} photos"
+        else -> ""
+    }
 
     private companion object {
         const val MAX_CONVERSATIONS = 50

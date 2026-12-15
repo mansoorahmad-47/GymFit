@@ -9,6 +9,7 @@ import com.gymfit.app.data.model.Muscle
 import com.gymfit.app.data.plans.Plan
 import com.gymfit.app.data.plans.PlanDay
 import com.gymfit.app.data.plans.PlanExercise
+import com.gymfit.app.data.settings.AiEndpoint
 import com.gymfit.app.data.settings.SettingsRepository
 import kotlinx.serialization.Serializable
 
@@ -62,30 +63,58 @@ class AiCoach(
     private val catalog: ExerciseCatalog,
 ) {
 
-    suspend fun config(provider: AiProvider? = null): AiConfig {
+    suspend fun config(endpoint: AiEndpoint? = null): AiConfig {
         val s = settings.current()
-        val p = provider ?: s.provider ?: AiProvider.entries.firstOrNull { s.hasKey(it) }
+        val ep = endpoint ?: s.activeEndpoint()
             ?: throw AiException("Connect an AI provider (ChatGPT, Claude or Gemini) in Settings first.")
-        val key = settings.apiKey(p) ?: throw AiException("Add your ${p.shortLabel} API key in Settings first.")
-        return AiConfig(p, key, s.modelFor(p), s.customBaseUrl)
+        val key = settings.apiKey(ep.id) ?: throw AiException("Add your ${ep.shortLabel} API key in Settings first.")
+        return AiConfig(ep.provider, key, s.modelFor(ep), ep.baseUrl)
+    }
+
+    suspend fun config(provider: AiProvider): AiConfig {
+        val s = settings.current()
+        val ep = s.endpointById(provider.id) ?: AiEndpoint(
+            id = provider.id,
+            provider = provider,
+            label = provider.label,
+            shortLabel = provider.shortLabel,
+            baseUrl = if (provider == AiProvider.CUSTOM) s.customBaseUrl else "",
+        )
+        return config(ep)
     }
 
     /**
-     * Fetches the models [provider]'s key can use and remembers them. If no model was
+     * Fetches the models [endpoint]'s key can use and remembers them. If no model was
      * chosen yet, picks a sensible default so the user never has to type a model id.
      */
-    suspend fun refreshModels(provider: AiProvider): List<String> {
-        val key = settings.apiKey(provider) ?: throw AiException("Save your ${provider.shortLabel} API key first.")
-        val list = client.listModels(provider, key, settings.current().customBaseUrl)
+    suspend fun refreshModels(endpoint: AiEndpoint): List<String> {
+        val key = settings.apiKey(endpoint.id) ?: throw AiException("Save your ${endpoint.shortLabel} API key first.")
+        val list = client.listModels(endpoint.provider, key, endpoint.baseUrl)
         settings.update { s ->
-            val chosen = s.aiModels[provider.id].orEmpty()
-            val models = if (chosen.isBlank() && list.isNotEmpty()) s.aiModels + (provider.id to defaultModel(provider, list)) else s.aiModels
-            s.copy(aiModelOptions = s.aiModelOptions + (provider.id to list), aiModels = models)
+            val chosen = s.aiModels[endpoint.id].orEmpty()
+            val models = if (chosen.isBlank() && list.isNotEmpty()) s.aiModels + (endpoint.id to defaultModel(endpoint.provider, list)) else s.aiModels
+            s.copy(aiModelOptions = s.aiModelOptions + (endpoint.id to list), aiModels = models)
         }
         return list
     }
 
+    suspend fun refreshModels(provider: AiProvider): List<String> {
+        val s = settings.current()
+        val ep = s.endpointById(provider.id) ?: AiEndpoint(
+            id = provider.id,
+            provider = provider,
+            label = provider.label,
+            shortLabel = provider.shortLabel,
+            baseUrl = if (provider == AiProvider.CUSTOM) s.customBaseUrl else "",
+        )
+        return refreshModels(ep)
+    }
+
     /** Sends a tiny request to check that the key and model work. */
+    suspend fun test(endpoint: AiEndpoint): String =
+        client.complete(config(endpoint), "You are a connectivity check.", listOf(ChatMessage(ChatMessage.Role.USER, "Reply with the single word OK.")), maxTokens = 2000)
+            .trim().take(60)
+
     suspend fun test(provider: AiProvider): String =
         client.complete(config(provider), "You are a connectivity check.", listOf(ChatMessage(ChatMessage.Role.USER, "Reply with the single word OK.")), maxTokens = 2000)
             .trim().take(60)
@@ -174,6 +203,7 @@ class AiCoach(
             You are a friendly, knowledgeable strength coach inside the GymFit Android app.
             Answer questions about training, exercise technique, programming, recovery and nutrition basics,
             and change the user's workout plan when they ask you to.
+            When the user shares photos or screenshots (gym equipment, form checks, workout routines, meal or nutrition info), examine them carefully and give specific, practical advice.
             You are not a doctor: for pain or medical conditions advise seeing a professional.
             """.trimIndent(),
         )
