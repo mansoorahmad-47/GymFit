@@ -189,4 +189,59 @@ class AiClientTest {
         assertEquals("image/jpeg", gParts[1].jsonObject["inlineData"]!!.jsonObject["mimeType"]!!.toString().trim('"'))
         assertEquals("eHl6", gParts[1].jsonObject["inlineData"]!!.jsonObject["data"]!!.toString().trim('"'))
     }
+
+    @Test
+    fun textOnlyServerRetriesWithoutHistoricalImagesWhenLatestMessageIsText() {
+        val server = FakeServer { body ->
+            val raw = body["messages"].toString()
+            if ("image_url" in raw) {
+                400 to """{"error":{"message":"Received multimodal data but multimodal processing is not enabled. use --enable-multimodal flag to enable multimodal processing"}}"""
+            } else {
+                ok
+            }
+        }
+        val client = AiClient(OkHttpClient.Builder().addInterceptor(server).build())
+        val img = ChatImageData("image/jpeg", "YWJj")
+        val reply = runBlocking {
+            client.complete(
+                AiConfig(AiProvider.CUSTOM, apiKey = "k", model = "nemotron-3-ultra", customBaseUrl = "https://example.com/v1"),
+                "sys",
+                listOf(
+                    ChatMessage(ChatMessage.Role.USER, "Check my physique", images = listOf(img)),
+                    ChatMessage(ChatMessage.Role.ASSISTANT, "Solid upper chest!"),
+                    ChatMessage(ChatMessage.Role.USER, "Now give me a 3-day split"),
+                ),
+            )
+        }
+        assertEquals("OK", reply)
+        assertEquals(2, server.requests.size)
+        val retryMessages = server.requests.last().second["messages"].toString()
+        assertFalse("image_url" in retryMessages)
+        assertTrue("Attached image omitted" in retryMessages)
+        assertTrue("Now give me a 3-day split" in retryMessages)
+    }
+
+    @Test
+    fun textOnlyServerGivesHelpfulErrorWhenLatestMessageHasImage() {
+        val server = FakeServer {
+            400 to """{"error":{"message":"Received multimodal data but multimodal processing is not enabled. use --enable-multimodal flag to enable multimodal processing"}}"""
+        }
+        val client = AiClient(OkHttpClient.Builder().addInterceptor(server).build())
+        val img = ChatImageData("image/jpeg", "YWJj")
+        try {
+            runBlocking {
+                client.complete(
+                    AiConfig(AiProvider.CUSTOM, apiKey = "k", model = "nemotron-3-ultra", customBaseUrl = "https://example.com/v1"),
+                    "sys",
+                    listOf(ChatMessage(ChatMessage.Role.USER, "What muscle is sore?", images = listOf(img))),
+                )
+            }
+            fail("expected an error")
+        } catch (e: AiException) {
+            assertEquals(400, e.code)
+            assertTrue(e.message!!.contains("nemotron-3-ultra"))
+            assertTrue(e.message!!.contains("vision model"))
+        }
+        assertEquals(1, server.requests.size)
+    }
 }

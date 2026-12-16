@@ -190,13 +190,26 @@ class AiClient(baseHttp: OkHttpClient) {
         val headers = authHeaders(c.provider, base, c.apiKey)
         var tokenParam: String? = "max_completion_tokens"
         var jsonMode = jsonOutput
+        var includeImages = true
         var res: JsonObject? = null
         while (res == null) {
             try {
-                res = post(url, openAiBody(c, system, messages, maxTokens, tokenParam, jsonMode), headers)
+                res = post(url, openAiBody(c, system, messages, maxTokens, tokenParam, jsonMode, includeImages), headers)
             } catch (e: AiException) {
                 val detail = e.detail.lowercase()
                 when {
+                    e.code == 400 && includeImages && messages.any { it.images.isNotEmpty() } && isMultimodalUnsupportedError(detail) -> {
+                        val latestHasImages = messages.lastOrNull()?.images?.isNotEmpty() == true
+                        if (latestHasImages) {
+                            throw AiException(
+                                "${c.model} doesn't support images on this server. Switch to a vision model (like GPT-5, Claude, or Gemini) to send photos, or remove the photo to chat with text.",
+                                cause = e,
+                                code = e.code,
+                                detail = e.detail,
+                            )
+                        }
+                        includeImages = false
+                    }
                     e.code != 400 || official -> throw e
                     tokenParam != null && tokenParam in detail ->
                         tokenParam = if (tokenParam == "max_completion_tokens") "max_tokens" else null
@@ -215,9 +228,18 @@ class AiClient(baseHttp: OkHttpClient) {
         return text
     }
 
+    private fun isMultimodalUnsupportedError(detail: String): Boolean =
+        "multimodal" in detail ||
+            "image_url" in detail ||
+            "does not support image" in detail ||
+            "not support image" in detail ||
+            "images are not supported" in detail ||
+            "cannot read image" in detail ||
+            ("vision" in detail && ("not" in detail || "unsupported" in detail || "disable" in detail))
+
     private fun openAiBody(
         c: AiConfig, system: String, messages: List<ChatMessage>,
-        maxTokens: Int, tokenParam: String?, jsonMode: Boolean,
+        maxTokens: Int, tokenParam: String?, jsonMode: Boolean, includeImages: Boolean = true,
     ): JsonObject =
         buildJsonObject {
             put("model", c.model)
@@ -228,6 +250,13 @@ class AiClient(baseHttp: OkHttpClient) {
                         put("role", if (m.role == ChatMessage.Role.USER) "user" else "assistant")
                         if (m.images.isEmpty()) {
                             put("content", m.content)
+                        } else if (!includeImages) {
+                            val note = if (m.images.size == 1) {
+                                "[Attached image omitted — current model is text-only]"
+                            } else {
+                                "[${m.images.size} attached images omitted — current model is text-only]"
+                            }
+                            put("content", listOf(m.content.trim(), note).filter { it.isNotBlank() }.joinToString("\n"))
                         } else {
                             putJsonArray("content") {
                                 addJsonObject {
