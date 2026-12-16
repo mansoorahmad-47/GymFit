@@ -746,5 +746,107 @@
       2.1,
       1.15
     ]
+  },
+  "single_arm_overhead_extension": {
+    "frames": [
+      0.5,
+      1.25,
+      2.25,
+      1.5,
+      0.75
+    ]
+  },
+  "neutral_grip_lat_pulldown": {
+    "frames": [
+      0.25,
+      0.5,
+      1.25,
+      2.25,
+      1.0
+    ]
+  },
+  "cable_external_rotation": {
+    "frames": [
+      1.65,
+      1.75,
+      2.15,
+      2.55,
+      1.95
+    ]
+  },
+  "scapular_pulldown": {
+    "frames": [
+      0.25,
+      0.55,
+      1.15,
+      1.5,
+      0.85
+    ]
+  },
+  "scapular_pull_up": {
+    "frames": [
+      0.0,
+      0.25,
+      1.25,
+      2.5,
+      0.75
+    ]
+  },
+  "drag_curl": {
+    "frames": [
+      0.5,
+      1.0,
+      1.7,
+      2.4,
+      1.9
+    ]
+  },
+  "long_lever_glute_bridge": {
+    "frames": [
+      0.25,
+      0.75,
+      1.5,
+      2.25,
+      1.25
+    ]
+  },
+  "cross_body_mountain_climber": {
+    "frames": [
+      0.0,
+      0.5,
+      2.0,
+      1.75,
+      1.25
+    ],
+    "flip": [
+      4
+    ]
+  },
+  "side_plank_rotation": {
+    "frames": [
+      0.5,
+      0.0,
+      2.0,
+      0.75,
+      1.5
+    ]
+  },
+  "hamstring_walkout": {
+    "frames": [
+      0.0,
+      0.5,
+      2.5,
+      1.5,
+      0.1
+    ]
+  },
+  "bear_plank_hold": {
+    "frames": [
+      0.0,
+      0.75,
+      1.75,
+      2.25,
+      2.9
+    ]
   }
 }
