@@ -28,6 +28,12 @@ data class CustomApiEndpoint(
     val baseUrl: String = "",
 )
 
+@Serializable
+data class FavoriteModel(
+    val endpointId: String,
+    val modelId: String,
+)
+
 /** Runtime view of either a built-in provider slot or a user-added API connection. */
 data class AiEndpoint(
     val id: String,
@@ -54,6 +60,10 @@ data class AppSettings(
     val customBaseUrl: String = "",
     /** User-added API connections (multiple OpenAI-compatible servers or extra provider keys). */
     val customApis: List<CustomApiEndpoint> = emptyList(),
+    /** Ordered list of user-starred models for one-tap switching in AI Coach. */
+    val favoriteModels: List<FavoriteModel> = emptyList(),
+    /** "$endpointId/$modelId" -> custom user-chosen display nickname. */
+    val aiModelAliases: Map<String, String> = emptyMap(),
     val autoUpdateCheck: Boolean = true,
     val autoDownloadUpdates: Boolean = true,
     val wifiOnlyDownloads: Boolean = true,
@@ -152,6 +162,26 @@ data class AppSettings(
     fun isUserModel(p: AiProvider, model: String): Boolean = isUserModel(p.id, model)
 
     fun isUserModel(slotId: String, model: String): Boolean = model in aiUserModels[slotId].orEmpty()
+
+    fun modelKey(endpointId: String, modelId: String): String = "$endpointId/$modelId"
+
+    fun modelAlias(endpointId: String, modelId: String): String =
+        aiModelAliases[modelKey(endpointId, modelId)]?.trim().orEmpty()
+
+    fun modelDisplayName(endpointId: String, modelId: String): String =
+        modelAlias(endpointId, modelId).ifBlank { modelId }
+
+    fun isFavorite(endpointId: String, modelId: String): Boolean =
+        favoriteModels.any { it.endpointId == endpointId && it.modelId == modelId }
+
+    fun activeFavorites(): List<Pair<AiEndpoint, String>> {
+        val byId = configuredEndpoints().associateBy { it.id }
+        return favoriteModels.mapNotNull { fav ->
+            val ep = byId[fav.endpointId] ?: return@mapNotNull null
+            val cleanModel = fav.modelId.trim()
+            if (cleanModel.isBlank()) null else ep to cleanModel
+        }
+    }
 }
 
 object SettingsSerializer : Serializer<AppSettings> {
@@ -200,6 +230,59 @@ class SettingsRepository(context: Context) {
 
     suspend fun setModel(slotId: String, model: String) = update { it.copy(aiModels = it.aiModels + (slotId to model.trim())) }
 
+    suspend fun selectModel(
+        endpointId: String,
+        modelId: String,
+        switchProvider: Boolean = true,
+        typed: Boolean = false,
+        alias: String? = null,
+        favorite: Boolean? = null,
+    ) = update { cur ->
+        val name = modelId.trim()
+        if (name.isBlank()) return@update cur
+        val mine = cur.aiUserModels[endpointId].orEmpty()
+        val key = cur.modelKey(endpointId, name)
+        val nextAliases = if (alias != null) {
+            val cleanAlias = alias.trim()
+            if (cleanAlias.isBlank()) cur.aiModelAliases - key else cur.aiModelAliases + (key to cleanAlias)
+        } else {
+            cur.aiModelAliases
+        }
+        val entry = FavoriteModel(endpointId, name)
+        val nextFavs = when (favorite) {
+            true -> if (cur.favoriteModels.contains(entry)) cur.favoriteModels else cur.favoriteModels + entry
+            false -> cur.favoriteModels.filterNot { it == entry }
+            null -> cur.favoriteModels
+        }
+        cur.copy(
+            aiModels = cur.aiModels + (endpointId to name),
+            aiProvider = if (switchProvider) endpointId else cur.aiProvider,
+            aiUserModels = if (typed && name !in mine) cur.aiUserModels + (endpointId to mine + name) else cur.aiUserModels,
+            aiModelAliases = nextAliases,
+            favoriteModels = nextFavs,
+        )
+    }
+
+    suspend fun toggleFavorite(endpointId: String, modelId: String) = update { cur ->
+        val name = modelId.trim()
+        if (name.isBlank()) return@update cur
+        val entry = FavoriteModel(endpointId, name)
+        val nextFavs = if (cur.favoriteModels.contains(entry)) {
+            cur.favoriteModels.filterNot { it == entry }
+        } else {
+            cur.favoriteModels + entry
+        }
+        cur.copy(favoriteModels = nextFavs)
+    }
+
+    suspend fun setModelAlias(endpointId: String, modelId: String, alias: String) = update { cur ->
+        val name = modelId.trim()
+        if (name.isBlank()) return@update cur
+        val key = cur.modelKey(endpointId, name)
+        val clean = alias.trim()
+        cur.copy(aiModelAliases = if (clean.isBlank()) cur.aiModelAliases - key else cur.aiModelAliases + (key to clean))
+    }
+
     suspend fun saveCustomEndpoint(endpoint: CustomApiEndpoint, rawKey: String? = null, makeActive: Boolean = false) = update { s ->
         val existing = s.effectiveCustomApis()
         val updatedList = if (existing.any { it.id == endpoint.id }) {
@@ -228,6 +311,8 @@ class SettingsRepository(context: Context) {
             aiModels = s.aiModels - slotId,
             aiModelOptions = s.aiModelOptions - slotId,
             aiUserModels = s.aiUserModels - slotId,
+            favoriteModels = s.favoriteModels.filterNot { it.endpointId == slotId },
+            aiModelAliases = s.aiModelAliases.filterKeys { !it.startsWith("$slotId/") },
             customBaseUrl = if (slotId == AiProvider.CUSTOM.id) "" else s.customBaseUrl,
             aiProvider = if (s.aiProvider == slotId) null else s.aiProvider,
         )

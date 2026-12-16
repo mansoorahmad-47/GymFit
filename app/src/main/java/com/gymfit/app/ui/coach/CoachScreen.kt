@@ -38,12 +38,14 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.automirrored.filled.Undo
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Key
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.AddPhotoAlternate
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -83,6 +85,9 @@ import kotlinx.coroutines.withContext
 import com.gymfit.app.data.methods.WorkoutMethods
 import com.gymfit.app.data.model.Equipment
 import com.gymfit.app.data.model.Muscle
+import com.gymfit.app.data.settings.AiEndpoint
+import com.gymfit.app.data.settings.AppSettings
+import kotlinx.coroutines.launch
 import com.gymfit.app.ui.AppNavigator
 import com.gymfit.app.ui.components.BottomActionBar
 import com.gymfit.app.ui.components.EmptyState
@@ -160,7 +165,7 @@ fun CoachScreen(nav: AppNavigator) {
             return@Column
         }
         SegmentedTabs(listOf("Build a plan", "Chat"), mode, { mode = it }, Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp))
-        if (mode == 0) PlanBuilder(vm, nav) else Chat(vm, onPlanReady = { mode = 0 })
+        if (mode == 0) PlanBuilder(vm, nav) else Chat(vm, s, endpoint, onOpenModelPicker = { pickingModel = true }, onPlanReady = { mode = 0 })
     }
 
     if (pickingModel) {
@@ -393,7 +398,13 @@ private val EDIT_STARTERS = listOf(
 )
 
 @Composable
-private fun Chat(vm: CoachViewModel, onPlanReady: () -> Unit) {
+private fun Chat(
+    vm: CoachViewModel,
+    settings: AppSettings,
+    endpoint: AiEndpoint,
+    onOpenModelPicker: () -> Unit,
+    onPlanReady: () -> Unit,
+) {
     val c = GymFit.colors
     val messages by vm.messages.collectAsStateWithLifecycle()
     val plan by vm.currentPlan.collectAsStateWithLifecycle()
@@ -476,6 +487,16 @@ private fun Chat(vm: CoachViewModel, onPlanReady: () -> Unit) {
                 )
             }
         }
+        val container = LocalAppContainer.current
+        ChatModelBar(
+            settings = settings,
+            activeEndpoint = endpoint,
+            enabled = !vm.sending,
+            onOpenModelPicker = onOpenModelPicker,
+            onSelectFavorite = { favEp, favModel ->
+                container.appScope.launch { container.settings.selectModel(favEp.id, favModel, switchProvider = true) }
+            },
+        )
         if (vm.pendingImages.isNotEmpty()) {
             LazyRow(
                 Modifier.fillMaxWidth().background(c.surfaceBar).padding(top = 8.dp, start = 12.dp, end = 12.dp),
@@ -661,6 +682,101 @@ private fun HistorySheet(vm: CoachViewModel, onDismiss: () -> Unit) {
                         )
                     }
                     IconAction(Icons.Filled.DeleteOutline, "Delete chat ${conv.title}", onClick = { vm.deleteChat(conv.id) }, tint = c.inkSubtle)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ChatModelBar(
+    settings: AppSettings,
+    activeEndpoint: AiEndpoint,
+    enabled: Boolean,
+    onOpenModelPicker: () -> Unit,
+    onSelectFavorite: (AiEndpoint, String) -> Unit,
+) {
+    val c = GymFit.colors
+    val activeModel = settings.modelFor(activeEndpoint)
+    val activeLabel = settings.modelDisplayName(activeEndpoint.id, activeModel).ifBlank { "Choose model" }
+    val favorites = settings.activeFavorites()
+    Hairline()
+    LazyRow(
+        Modifier.fillMaxWidth().background(c.surfaceBar),
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        item(key = "model-picker") {
+            Row(
+                Modifier
+                    .heightIn(min = 32.dp)
+                    .widthIn(max = 200.dp)
+                    .clip(RoundedCornerShape(999.dp))
+                    .background(c.surfaceRaised)
+                    .border(1.dp, c.borderControl, RoundedCornerShape(999.dp))
+                    .clickable(enabled = enabled, role = Role.Button, onClick = onOpenModelPicker)
+                    .padding(start = 10.dp, end = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(Icons.Filled.AutoAwesome, contentDescription = null, tint = c.accentText, modifier = Modifier.size(14.dp))
+                Spacer(Modifier.width(5.dp))
+                Text(
+                    activeLabel,
+                    style = GymFitType.caption,
+                    color = c.ink,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                Icon(Icons.Filled.ArrowDropDown, contentDescription = "Select model", tint = c.inkMuted, modifier = Modifier.size(18.dp))
+            }
+        }
+        if (favorites.isEmpty()) {
+            item(key = "add-favorites") {
+                Row(
+                    Modifier
+                        .heightIn(min = 32.dp)
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(c.surface)
+                        .border(1.dp, c.borderControl, RoundedCornerShape(999.dp))
+                        .clickable(enabled = enabled, role = Role.Button, onClick = onOpenModelPicker)
+                        .padding(horizontal = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(Icons.Filled.Star, contentDescription = null, tint = c.inkMuted, modifier = Modifier.size(13.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text("Add favourites", style = GymFitType.caption, color = c.inkMuted, maxLines = 1)
+                }
+            }
+        } else {
+            items(favorites, key = { (ep, m) -> "chat-fav-${ep.id}/$m" }) { (favEp, favModel) ->
+                val selected = favEp.id == activeEndpoint.id && activeModel == favModel
+                Row(
+                    Modifier
+                        .heightIn(min = 32.dp)
+                        .widthIn(max = 180.dp)
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(if (selected) c.accent else c.surface)
+                        .border(1.dp, if (selected) c.accent else c.borderControl, RoundedCornerShape(999.dp))
+                        .clickable(enabled = enabled, role = Role.Tab, onClick = { onSelectFavorite(favEp, favModel) })
+                        .padding(horizontal = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        Icons.Filled.Star,
+                        contentDescription = null,
+                        tint = if (selected) c.onAccent else c.accentText,
+                        modifier = Modifier.size(13.dp),
+                    )
+                    Spacer(Modifier.width(4.dp))
+                    Text(
+                        settings.modelDisplayName(favEp.id, favModel),
+                        style = GymFitType.caption,
+                        color = if (selected) c.onAccent else c.ink,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
         }

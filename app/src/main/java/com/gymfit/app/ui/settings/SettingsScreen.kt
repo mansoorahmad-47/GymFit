@@ -253,11 +253,17 @@ private fun EndpointRow(
     }
 
     val model = settings.modelFor(endpoint)
+    val alias = settings.modelAlias(endpoint.id, model)
+    val displayModel = when {
+        model.isBlank() -> "choose a model"
+        alias.isNotBlank() -> "$alias ($model)"
+        else -> model
+    }
     val subtitle = buildString {
         append(
             when {
-                inUse -> "In use · " + model.ifBlank { "choose a model" }
-                hasKey -> "Connected · " + model.ifBlank { "choose a model" }
+                inUse -> "In use · $displayModel"
+                hasKey -> "Connected · $displayModel"
                 else -> "Not connected"
             },
         )

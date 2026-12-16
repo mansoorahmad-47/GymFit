@@ -2,9 +2,12 @@ package com.gymfit.app
 
 import com.gymfit.app.ai.AiCoach
 import com.gymfit.app.ai.AiProvider
+import com.gymfit.app.core.AppJson
 import com.gymfit.app.data.settings.AppSettings
 import com.gymfit.app.data.settings.CustomApiEndpoint
+import com.gymfit.app.data.settings.FavoriteModel
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -67,5 +70,38 @@ class ModelChoiceTest {
         val switched = migrated.copy(aiProvider = "api_or")
         assertEquals("api_or", switched.activeEndpoint()?.id)
         assertTrue(switched.endpointById("api_or")?.baseUrl == "https://openrouter.ai/api/v1")
+    }
+
+    @Test
+    fun favoriteModelsAndCustomAliasesResolveAndRoundTrip() {
+        val settings = AppSettings(
+            aiKeys = mapOf("openai" to "k1", "custom" to "k2"),
+            customBaseUrl = "https://my-res.openai.azure.com/openai/v1",
+            favoriteModels = listOf(
+                FavoriteModel("custom", "gpt-5-mini"),
+                FavoriteModel("openai", "gpt-5.4"),
+                FavoriteModel("anthropic", "claude-sonnet-4-5"), // unconfigured: excluded from activeFavorites
+            ),
+            aiModelAliases = mapOf(
+                "custom/gpt-5-mini" to "Fast Azure",
+                "openai/gpt-5.4" to "   ",
+            ),
+        )
+        assertEquals("Fast Azure", settings.modelDisplayName("custom", "gpt-5-mini"))
+        assertEquals("gpt-5.4", settings.modelDisplayName("openai", "gpt-5.4"))
+        assertTrue(settings.isFavorite("custom", "gpt-5-mini"))
+        assertFalse(settings.isFavorite("openai", "gpt-4o"))
+
+        val active = settings.activeFavorites()
+        assertEquals(listOf("custom" to "gpt-5-mini", "openai" to "gpt-5.4"), active.map { it.first.id to it.second })
+
+        val roundTrip = AppJson.decodeFromString(AppSettings.serializer(), AppJson.encodeToString(AppSettings.serializer(), settings))
+        assertEquals(settings.favoriteModels, roundTrip.favoriteModels)
+        assertEquals(settings.aiModelAliases, roundTrip.aiModelAliases)
+
+        // Legacy settings JSON without new fields deserializes cleanly.
+        val legacy = AppJson.decodeFromString(AppSettings.serializer(), """{"aiProvider":"openai"}""")
+        assertTrue(legacy.favoriteModels.isEmpty())
+        assertTrue(legacy.aiModelAliases.isEmpty())
     }
 }
