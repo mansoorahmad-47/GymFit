@@ -148,7 +148,11 @@ class AiCoach(
      * which the caller applies with [PlanEditor].
      */
     suspend fun chat(history: List<ChatMessage>, plan: Plan?): CoachReply {
-        val text = client.complete(config(), chatPrompt(plan), history.takeLast(30), jsonOutput = true, maxTokens = 8000)
+        val cfg = config()
+        // Non-Azure OpenAI-compatible servers (vLLM/NIM/SGLang) often use constrained JSON decoding
+        // that corrupts free-form chat into `{": reply": "reply"}`; let them follow the prompt cleanly.
+        val useJsonMode = cfg.provider != AiProvider.CUSTOM || AiClient.isAzure(cfg.customBaseUrl)
+        val text = client.complete(cfg, chatPrompt(plan), history.takeLast(30), jsonOutput = useJsonMode, maxTokens = 8000)
         return parseCoachReply(text)
     }
 
@@ -269,6 +273,7 @@ class AiCoach(
 
         private val CHAT_SCHEMA = """
             Always respond with ONLY a JSON object, no other text: {"reply": "...", "edits": [...]}
+            Example: {"reply": "Sounds good! Try 3 sets of 10.", "edits": []}
             - "reply": your message to the user. Plain text that reads well on a phone: short paragraphs or "-" lists,
               no tables, no markdown headings. When you changed the plan, say briefly what you changed.
             - "edits": changes to the user's current plan. Leave it empty ([]) unless the user clearly asks you to

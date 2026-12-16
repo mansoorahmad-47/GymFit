@@ -137,4 +137,22 @@ class PlanEditorTest {
         assertEquals("Rest 2-3 minutes between heavy sets.", plain.text)
         assertTrue(plain.edits.isEmpty())
     }
+
+    @Test
+    fun unwrapsMangledJsonAndStripsThinkingBlocks() {
+        val mangled = """{": Sounds good - lorem ipsum etc":"Sounds good - lorem ipsum etc"}"""
+        val r1 = parseCoachReply(mangled)
+        assertEquals("Sounds good - lorem ipsum etc", r1.text)
+        assertTrue(r1.edits.isEmpty())
+
+        val altKey = """{"response": "Try incline press", "edits": [{"op": "add", "day": "Push A", "exercise": "incline_dumbbell_press"}]}"""
+        val r2 = parseCoachReply(altKey)
+        assertEquals("Try incline press", r2.text)
+        assertEquals("incline_dumbbell_press", r2.edits.single().exercise)
+
+        val withThink = "<think>internal reasoning about sets</think>\n{\"reply\": \"Great session!\", \"edits\": []}"
+        val r3 = parseCoachReply(withThink)
+        assertEquals("Great session!", r3.text)
+        assertTrue(r3.edits.isEmpty())
+    }
 }

@@ -6,6 +6,10 @@ import com.gymfit.app.data.plans.Plan
 import com.gymfit.app.data.plans.PlanDay
 import com.gymfit.app.data.plans.PlanExercise
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 
 /**
  * One change the AI coach wants to make to the user's plan.
@@ -31,11 +35,45 @@ private data class CoachReplyDto(val reply: String = "", val edits: List<PlanEdi
 /** The coach's answer: text for the user plus any plan changes. */
 data class CoachReply(val text: String, val edits: List<PlanEdit> = emptyList())
 
-/** Reads the coach's JSON answer; anything that is not that JSON is treated as plain text. */
+private val THINK_BLOCK = Regex("(?is)<think>.*?</think>")
+private val TEXT_KEYS = listOf("reply", "response", "message", "answer", "content", "text", "output", "advice")
+
+private fun stripThinking(text: String): String =
+    text.replace(THINK_BLOCK, "").trim().let { t ->
+        if (t.startsWith("<think>", ignoreCase = true) && !t.contains("</think>", ignoreCase = true)) "" else t
+    }
+
+/** Reads the coach's JSON answer; unwraps alternate/mangled JSON shapes and treats non-JSON as plain text. */
 fun parseCoachReply(text: String): CoachReply {
-    val dto = runCatching { AppJson.decodeFromString(CoachReplyDto.serializer(), extractJsonObject(text)) }.getOrNull()
-    return if (dto != null && (dto.reply.isNotBlank() || dto.edits.isNotEmpty())) CoachReply(dto.reply.trim(), dto.edits)
-    else CoachReply(text.trim())
+    val cleaned = stripThinking(text)
+    val extracted = extractJsonObject(cleaned)
+    val dto = runCatching { AppJson.decodeFromString(CoachReplyDto.serializer(), extracted) }.getOrNull()
+    if (dto != null && dto.reply.isNotBlank()) {
+        return CoachReply(dto.reply.trim(), dto.edits)
+    }
+
+    val obj = runCatching { AppJson.parseToJsonElement(extracted) as? JsonObject }.getOrNull()
+    if (obj != null) {
+        val edits = dto?.edits?.takeIf { it.isNotEmpty() } ?: obj["edits"]?.let { el ->
+            runCatching { AppJson.decodeFromJsonElement(ListSerializer(PlanEdit.serializer()), el) }.getOrDefault(emptyList())
+        }.orEmpty()
+        val namedReply = TEXT_KEYS.firstNotNullOfOrNull { key ->
+            val match = obj.entries.firstOrNull { it.key.equals(key, ignoreCase = true) }?.value as? JsonPrimitive
+            match?.takeIf { it.isString }?.contentOrNull?.trim()?.takeIf { it.isNotEmpty() }
+        }
+        if (namedReply != null) return CoachReply(namedReply, edits)
+
+        val stringValues = obj.entries
+            .filterNot { it.key.equals("edits", ignoreCase = true) }
+            .mapNotNull { (_, v) -> (v as? JsonPrimitive)?.takeIf { it.isString }?.contentOrNull?.trim()?.takeIf { it.isNotEmpty() } }
+            .distinct()
+        if (stringValues.isNotEmpty()) {
+            return CoachReply(stringValues.joinToString("\n\n"), edits)
+        }
+        if (edits.isNotEmpty()) return CoachReply("", edits)
+    }
+
+    return CoachReply(cleaned)
 }
 
 /** The outermost {...} in [text], without markdown code fences. */
