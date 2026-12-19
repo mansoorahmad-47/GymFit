@@ -62,6 +62,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.gymfit.app.LocalAppContainer
 import com.gymfit.app.ai.AiClient
 import com.gymfit.app.ai.AiProvider
+import com.gymfit.app.ai.FREE_ROUTER
 import com.gymfit.app.data.settings.AiEndpoint
 import com.gymfit.app.data.settings.AppSettings
 import com.gymfit.app.ui.theme.GymFit
@@ -77,7 +78,7 @@ fun ModelChip(settings: AppSettings, endpoint: AiEndpoint, onClick: () -> Unit, 
     val fav = model.isNotBlank() && settings.isFavorite(endpoint.id, model)
     val label = when {
         alias.isNotBlank() -> alias
-        endpoint.provider == AiProvider.OPENROUTER_FREE -> endpoint.shortLabel
+        endpoint.provider == AiProvider.OPENROUTER_FREE -> settings.modelDisplayName(endpoint.id, model).substringAfter(": ")
         else -> "${endpoint.shortLabel} · ${model.ifBlank { "choose model" }}"
     }
     Row(
@@ -169,11 +170,21 @@ fun ModelPickerSheet(
         }
     }
 
-    // Fetch the list the first time an endpoint is shown.
+    // Free model availability changes frequently. Reuse the coach's cached results.
     LaunchedEffect(Unit) {
+        if (endpoints.any { it.provider == AiProvider.OPENROUTER_FREE && s.hasKey(it.id) }) {
+            container.coach.refreshFreeModels()
+        }
         endpoints.filter {
             it.provider != AiProvider.OPENROUTER_FREE && s.hasKey(it.id) && s.aiModelOptions[it.id] == null
         }.forEach { refresh(it) }
+    }
+
+    fun freeDescription(id: String): String = when {
+        id == FREE_ROUTER -> "Photos + text · Picks a free model per request"
+        id == s.recommendedFreeModel().id -> "Recommended · Photos + text"
+        s.freeModel(id)?.images == true -> "Photos + text"
+        else -> "Text only"
     }
 
     val needle = query.trim()
@@ -181,6 +192,7 @@ fun ModelPickerSheet(
         val ep = byId[fav.endpointId] ?: return@mapNotNull null
         val m = fav.modelId.trim()
         if (m.isBlank()) return@mapNotNull null
+        if (ep.provider == AiProvider.OPENROUTER_FREE && s.freeModel(m) == null) return@mapNotNull null
         if (needle.isNotBlank() &&
             !m.contains(needle, ignoreCase = true) &&
             !s.modelDisplayName(ep.id, m).contains(needle, ignoreCase = true) &&
@@ -224,7 +236,8 @@ fun ModelPickerSheet(
                         val selected = s.modelFor(ep) == m && (!switchProvider || activeEndpoint?.id == ep.id)
                         ModelRow(
                             primary = s.modelDisplayName(ep.id, m),
-                            secondary = if (alias.isNotBlank()) "${ep.shortLabel} · $m" else ep.shortLabel,
+                            secondary = if (ep.provider == AiProvider.OPENROUTER_FREE) "Free AI · ${freeDescription(m)}"
+                                else if (alias.isNotBlank()) "${ep.shortLabel} · $m" else ep.shortLabel,
                             selected = selected,
                             favorite = true,
                             onSelect = { choose(ep, m) },
@@ -242,7 +255,8 @@ fun ModelPickerSheet(
                     val models = s.modelChoices(ep).filter { m ->
                         needle.isBlank() ||
                             m.contains(needle, ignoreCase = true) ||
-                            s.modelDisplayName(ep.id, m).contains(needle, ignoreCase = true)
+                            s.modelDisplayName(ep.id, m).contains(needle, ignoreCase = true) ||
+                            (free && freeDescription(m).contains(needle, ignoreCase = true))
                     }
                     val azure = ep.provider == AiProvider.CUSTOM && AiClient.isAzure(ep.baseUrl)
                     item(key = "h-" + ep.id) {
@@ -258,13 +272,20 @@ fun ModelPickerSheet(
                             if (loading[ep.id] == true) {
                                 CircularProgressIndicator(Modifier.size(20.dp).padding(2.dp), strokeWidth = 2.dp)
                                 Spacer(Modifier.width(14.dp))
-                            } else if (!free && s.hasKey(ep.id)) {
+                            } else if (s.hasKey(ep.id)) {
                                 IconButton(onClick = { refresh(ep) }) {
                                     Icon(Icons.Default.Refresh, contentDescription = if (azure) "Check deployments again" else "Reload ${ep.shortLabel} models")
                                 }
                             }
                         }
-                        if (azure && loading[ep.id] == true) {
+                        if (free && s.freeModels.isEmpty() && loading[ep.id] != true) {
+                            Text(
+                                "Automatic can pick a free model for you. Refresh to check for individual models.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(horizontal = 16.dp),
+                            )
+                        } else if (azure && loading[ep.id] == true) {
                             Text(
                                 "Checking which models are deployed on your Azure resource… this can take up to a minute.",
                                 style = MaterialTheme.typography.bodySmall,
@@ -296,7 +317,7 @@ fun ModelPickerSheet(
                         val selected = s.modelFor(ep) == m && (!switchProvider || activeEndpoint?.id == ep.id)
                         ModelRow(
                             primary = s.modelDisplayName(ep.id, m),
-                            secondary = if (free) "Automatic · Free models only" else alias.takeIf { it.isNotBlank() }?.let { m },
+                            secondary = if (free) freeDescription(m) else alias.takeIf { it.isNotBlank() }?.let { m },
                             selected = selected,
                             favorite = s.isFavorite(ep.id, m),
                             onSelect = { choose(ep, m) },

@@ -140,7 +140,9 @@ fun CoachScreen(nav: AppNavigator) {
 
     // Keys saved before model lists existed: fetch the list once so a default gets chosen.
     LaunchedEffect(endpoint?.id) {
-        if (endpoint != null && endpoint.provider != AiProvider.OPENROUTER_FREE && s.aiModelOptions[endpoint.id] == null) {
+        if (endpoint?.provider == AiProvider.OPENROUTER_FREE) {
+            container.coach.refreshFreeModels()
+        } else if (endpoint != null && s.aiModelOptions[endpoint.id] == null) {
             try {
                 container.coach.refreshModels(endpoint)
             } catch (_: Exception) {
@@ -165,6 +167,12 @@ fun CoachScreen(nav: AppNavigator) {
         }
         if (endpoint.provider == AiProvider.OPENROUTER_FREE) {
             FreeQuotaLine(Modifier.padding(start = 24.dp, end = 8.dp), onReconnect = { nav.tab(SettingsRoute) })
+            if (s.freeModelWithCollection == s.modelFor(endpoint)) {
+                Text(
+                    "This provider may store chats and photos for training.",
+                    style = GymFitType.caption, color = c.accentText, modifier = Modifier.padding(horizontal = 24.dp),
+                )
+            }
         }
         SegmentedTabs(listOf("Build a plan", "Chat"), mode, { mode = it }, Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp))
         if (mode == 0) PlanBuilder(vm, nav) else Chat(vm, s, endpoint, onOpenModelPicker = { pickingModel = true }, onPlanReady = { mode = 0 })
@@ -499,6 +507,11 @@ private fun Chat(
                 container.appScope.launch { container.settings.selectModel(favEp.id, favModel, switchProvider = true) }
             },
         )
+        val needsPhotoModel = vm.pendingImages.isNotEmpty() && endpoint.provider == AiProvider.OPENROUTER_FREE &&
+            settings.freeModel(settings.modelFor(endpoint))?.images == false
+        if (needsPhotoModel) {
+            TextAction("Choose a model that accepts photos", onClick = onOpenModelPicker)
+        }
         if (vm.pendingImages.isNotEmpty()) {
             LazyRow(
                 Modifier.fillMaxWidth().background(c.surfaceBar).padding(top = 8.dp, start = 12.dp, end = 12.dp),
@@ -547,7 +560,7 @@ private fun Chat(
                 maxLines = 5, colors = gfTextFieldColors(), shape = RoundedCornerShape(24.dp),
             )
             Spacer(Modifier.width(8.dp))
-            val canSend = (input.isNotBlank() || vm.pendingImages.isNotEmpty()) && !vm.sending && !vm.attachingImages
+            val canSend = (input.isNotBlank() || vm.pendingImages.isNotEmpty()) && !needsPhotoModel && !vm.sending && !vm.attachingImages
             Box(
                 Modifier.size(48.dp).clip(RoundedCornerShape(999.dp)).background(if (canSend) c.accent else c.surfaceRaised)
                     .clickable(enabled = canSend, role = Role.Button) { vm.send(input); input = "" },

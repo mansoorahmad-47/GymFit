@@ -7,6 +7,7 @@ import com.gymfit.app.ai.AiProvider
 import com.gymfit.app.ai.ChatImageData
 import com.gymfit.app.ai.ChatMessage
 import com.gymfit.app.ai.FREE_ROUTER
+import com.gymfit.app.ai.FreeModel
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -35,7 +36,7 @@ class AiClientTest {
         override fun intercept(chain: Interceptor.Chain): Response {
             val req = chain.request()
             val buf = Buffer().also { req.body?.writeTo(it) }
-            val body = Json.parseToJsonElement(buf.readUtf8()).jsonObject
+            val body = Json.parseToJsonElement(buf.readUtf8().ifEmpty { "{}" }).jsonObject
             requests += req to body
             val (code, text) = handler(body)
             return Response.Builder()
@@ -86,8 +87,7 @@ class AiClientTest {
         var refreshes = 0
         val client = AiClient(OkHttpClient.Builder().addInterceptor(server).build()) { refreshes++ }
         val provider = AiProvider.OPENROUTER_FREE
-        assertEquals(listOf(FREE_ROUTER), runBlocking { client.listModels(provider, "test") })
-        for (model in listOf("paid/model", FREE_ROUTER)) {
+        for (model in listOf("paid/model", "unlisted/model:free", FREE_ROUTER)) {
             try {
                 runBlocking { client.complete(AiConfig(provider, "test", model), "coach", emptyList()) }
                 fail("expected failure")
@@ -97,6 +97,65 @@ class AiClientTest {
         }
         assertEquals(1, server.requests.size)
         assertEquals(1, refreshes)
+    }
+
+    @Test
+    fun freeDiscoveryUsesPublicCatalogWithoutSendingCredentials() {
+        val server = FakeServer {
+            200 to """{"data":[{"id":"test/photo:free","name":"Test","pricing":{"prompt":"0","completion":"0"},
+                "architecture":{"input_modalities":["text","image"],"output_modalities":["text"]}}]}"""
+        }
+        val client = AiClient(OkHttpClient.Builder().addInterceptor(server).build())
+        assertEquals(listOf("test/photo:free", FREE_ROUTER), runBlocking {
+            client.listModels(AiProvider.OPENROUTER_FREE, "secret", "https://other.example")
+        })
+        val request = server.requests.single().first
+        assertEquals("GET", request.method)
+        assertEquals("https://openrouter.ai/api/v1/models", request.url.toString())
+        assertNull(request.header("Authorization"))
+    }
+
+    @Test
+    fun selectedFreeModelGetsPhotosOnlyIfItCanReadThem() {
+        val server = FakeServer { ok }
+        val client = AiClient(OkHttpClient.Builder().addInterceptor(server).build())
+        val photo = ChatMessage(ChatMessage.Role.USER, "What machine is this?", listOf(ChatImageData("image/jpeg", "TEST")))
+        val text = ChatMessage(ChatMessage.Role.USER, "Give me a warmup.")
+        val model = FreeModel("example/chat:free", "Test", images = false)
+        val config = AiConfig(AiProvider.OPENROUTER_FREE, "key", model.id, freeModel = model)
+        try {
+            runBlocking { client.complete(config, "coach", listOf(photo)) }
+            fail("Text-only model should reject an attached photo locally")
+        } catch (e: AiException) {
+            assertTrue(e.message!!.contains("Photos"))
+        }
+        assertTrue(server.requests.isEmpty())
+        runBlocking {
+            client.complete(config, "coach", listOf(photo, text))
+            client.complete(config.copy(freeModel = model.copy(images = true)), "coach", listOf(photo))
+        }
+        assertEquals(2, server.requests.size)
+        assertFalse(server.requests.first().second.toString().contains("image_url"))
+        assertTrue(server.requests.last().second.toString().contains("image_url"))
+        server.requests.forEach { (_, body) ->
+            assertEquals("\"example/chat:free\"", body["model"].toString())
+            assertEquals("0", body["provider"]!!.jsonObject["max_price"]!!.jsonObject["image"].toString())
+            assertEquals("\"deny\"", body["provider"]!!.jsonObject["data_collection"].toString())
+        }
+    }
+
+    @Test
+    fun namedModelOptInStillForbidsChargesAndNeverAppliesToAutomaticRouting() {
+        val server = FakeServer { ok }
+        val client = AiClient(OkHttpClient.Builder().addInterceptor(server).build())
+        val named = FreeModel("example/named:free", "Named", images = true)
+        for (model in listOf(named, FreeModel.automatic)) {
+            val config = AiConfig(AiProvider.OPENROUTER_FREE, "key", model.id, freeModel = model, allowModelDataCollection = true)
+            runBlocking { client.complete(config, "coach", listOf(ChatMessage(ChatMessage.Role.USER, "hi"))) }
+            val provider = server.requests.last().second["provider"]!!.jsonObject
+            assertEquals(if (model == named) "\"allow\"" else "\"deny\"", provider["data_collection"].toString())
+            assertEquals("0", provider["max_price"]!!.jsonObject["completion"].toString())
+        }
     }
 
     @Test

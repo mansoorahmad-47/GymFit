@@ -7,6 +7,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -52,6 +53,8 @@ data class AiConfig(
     val apiKey: String,
     val model: String,
     val customBaseUrl: String = "",
+    val freeModel: FreeModel? = null,
+    val allowModelDataCollection: Boolean = false,
 )
 
 /**
@@ -69,6 +72,7 @@ class AiClient(baseHttp: OkHttpClient, private val onFreeRequest: () -> Unit = {
 
     private val json = Json { ignoreUnknownKeys = true }
     private val freeHttp = http.newBuilder().followRedirects(false).build()
+    private val catalogHttp = freeHttp.newBuilder().callTimeout(12, TimeUnit.SECONDS).build()
     private val jsonType = "application/json; charset=utf-8".toMediaType()
 
     /** Sends [messages] after [system] and returns the model's text reply. */
@@ -83,7 +87,12 @@ class AiClient(baseHttp: OkHttpClient, private val onFreeRequest: () -> Unit = {
         if (config.model.isBlank()) throw AiException("Choose a ${config.provider.shortLabel} model: tap the model name at the top of AI Coach.")
         when (config.provider) {
             AiProvider.OPENROUTER_FREE -> {
-                if (config.model != FREE_ROUTER) throw AiException("Free AI only supports automatic free models.")
+                if (config.model != FREE_ROUTER && config.freeModel?.id != config.model) {
+                    throw AiException("Choose a model from the OpenRouter Free list.")
+                }
+                if (config.freeModel?.images == false && messages.lastOrNull()?.images?.isNotEmpty() == true) {
+                    throw AiException("This model only accepts text. Choose a free model marked Photos to send this picture.")
+                }
                 try {
                     openAi(config, OpenRouterApi.BASE, system, messages, jsonOutput, maxTokens, official = false)
                 } catch (e: AiException) {
@@ -91,8 +100,9 @@ class AiClient(baseHttp: OkHttpClient, private val onFreeRequest: () -> Unit = {
                         401 -> AiException("Your OpenRouter connection expired. Reconnect Free AI in Settings.", code = e.code)
                         402 -> AiException("OpenRouter blocked this request. Check your account or try again later.", code = e.code)
                         403, 404, 503 -> AiException(
-                            "No free model is available for this request with GymFit’s privacy settings. " +
-                                if (messages.any { it.images.isNotEmpty() }) "Try a text-only chat." else "Try again later.",
+                            "This free model is unavailable with your current settings. " +
+                                if (messages.any { it.images.isNotEmpty() }) "Choose another Photos model or try a text-only chat."
+                                else "Choose another free model or check Model privacy in Settings.",
                             code = e.code,
                         )
                         429 -> AiException("OpenRouter’s limit was reached. Check your free requests or try again later.", code = e.code)
@@ -109,12 +119,27 @@ class AiClient(baseHttp: OkHttpClient, private val onFreeRequest: () -> Unit = {
         }
     }
 
+    /** This is a public list. Never attach a user credential or send a billable probe. */
+    internal suspend fun listFreeModels(): List<FreeModel> = withContext(Dispatchers.IO) {
+        val request = Request.Builder().url("${OpenRouterApi.BASE}/models").build()
+        try {
+            catalogHttp.newCall(request).execute().use { response ->
+                if (!response.isSuccessful) throw AiException("Couldn’t load free models. Try again later.", code = response.code)
+                OpenRouterModels.read(response.body.byteStream())
+            }
+        } catch (e: IOException) {
+            throw AiException("Couldn’t load free models. Check your connection and try again.", e)
+        } catch (e: SerializationException) {
+            throw AiException("OpenRouter’s model list couldn’t be read. Try again later.", e)
+        }
+    }
+
     /** Model ids the key can use, for the model picker in Settings. */
     suspend fun listModels(provider: AiProvider, apiKey: String, customBaseUrl: String = ""): List<String> =
         withContext(Dispatchers.IO) {
             if (apiKey.isBlank()) throw AiException("Enter an API key first.")
             when (provider) {
-                AiProvider.OPENROUTER_FREE -> provider.suggestedModels
+                AiProvider.OPENROUTER_FREE -> return@withContext listFreeModels().map { it.id } + FREE_ROUTER
                 AiProvider.OPENAI, AiProvider.CUSTOM -> {
                     val base = if (provider == AiProvider.OPENAI) OPENAI_BASE else customBase(AiConfig(provider, apiKey, "", customBaseUrl))
                     if (provider == AiProvider.CUSTOM && isAzure(base)) return@withContext azureDeployments(base, apiKey)
@@ -213,7 +238,7 @@ class AiClient(baseHttp: OkHttpClient, private val onFreeRequest: () -> Unit = {
         val free = c.provider == AiProvider.OPENROUTER_FREE
         var tokenParam: String? = if (free) "max_tokens" else "max_completion_tokens"
         var jsonMode = jsonOutput
-        var includeImages = true
+        var includeImages = !free || c.freeModel?.images != false
         var res: JsonObject? = null
         while (res == null) {
             try {
@@ -225,6 +250,7 @@ class AiClient(baseHttp: OkHttpClient, private val onFreeRequest: () -> Unit = {
                     e.code == 400 && includeImages && messages.any { it.images.isNotEmpty() } && isMultimodalUnsupportedError(detail) -> {
                         val latestHasImages = messages.lastOrNull()?.images?.isNotEmpty() == true
                         if (latestHasImages) {
+                            if (free) throw AiException("Choose another free model marked Photos to send pictures.", cause = e, code = e.code)
                             throw AiException(
                                 "${c.model} doesn't support images on this server. Switch to a vision model (like GPT-5, Claude, or Gemini) to send photos, or remove the photo to chat with text.",
                                 cause = e,
@@ -270,7 +296,7 @@ class AiClient(baseHttp: OkHttpClient, private val onFreeRequest: () -> Unit = {
             if (c.provider == AiProvider.OPENROUTER_FREE) {
                 // These restrictions also apply on every compatibility retry.
                 putJsonObject("provider") {
-                    put("data_collection", "deny")
+                    put("data_collection", if (c.allowModelDataCollection && c.model != FREE_ROUTER) "allow" else "deny")
                     putJsonObject("max_price") {
                         put("prompt", 0)
                         put("completion", 0)

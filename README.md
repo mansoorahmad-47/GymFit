@@ -186,10 +186,11 @@ Users can also check manually, skip a version, or turn off automatic download in
 
 ### Free AI Coach
 
-1. Open **AI Coach → Connect free AI**. If you already have a provider, go to
+1. Open **AI Coach → Continue with OpenRouter**. If you already have a provider, go to
    **Settings → AI coach** to connect without removing it.
-2. Sign in to OpenRouter in your browser using Google or another available sign-in method.
-   Approve GymFit, then tap **Return to GymFit** or close the tab. GymFit selects Free AI.
+2. Choose Google or another sign-in method on OpenRouter and approve GymFit. Supported
+   browsers show a sign-in sheet over GymFit and close it after approval. If the browser
+   stays open, tap **Return to GymFit** or close the tab. GymFit saves the connection.
 3. Choose **Build a plan** or **Chat**. The counter shows requests left on your OpenRouter
    account across apps. Tap refresh to recheck it. If OpenRouter doesn't report a count,
    GymFit shows that it's unavailable. The daily counter resets at midnight UTC.
@@ -201,10 +202,21 @@ back to GymFit and choose **Use a one-time code instead**. Approve the new sign-
 paste the single-use authorization code into GymFit. Restart sign-in if the app closed or
 the session expired.
 
-The [free router](https://openrouter.ai/docs/guides/routing/routers/free-router) chooses a
-model per request. GymFit sets zero price limits, excludes providers that collect prompts for
-training and never retries on a paid connection. Free models can be busy or unavailable,
-especially for images. [Account limits](https://openrouter.ai/docs/api_reference/limits)
+Tap the model name at the top of AI Coach to search, switch, star or refresh the free
+chat models from [OpenRouter’s catalog](https://openrouter.ai/api/v1/models). GymFit
+recommends **Gemma 4 31B** when available, then another model marked **Photos + text**.
+Your selection stays active while the model is listed as free. **Automatic** uses the
+[free router](https://openrouter.ai/docs/guides/routing/routers/free-router) to choose a
+model for each request. It also works as a fallback if the catalog cannot be loaded on
+first use. The catalog refreshes on first use and hourly while using AI Coach.
+
+GymFit sets zero price limits and never retries on a paid connection. It blocks providers
+that collect prompts for training by default. Some free models require data collection.
+Under **Settings → AI coach → Model privacy**, you can explicitly allow this for a selected
+individual model. The provider may store and train on your chat, plan details and photos.
+Changing models or disconnecting clears this permission. Automatic always blocks collection.
+Availability also depends on your OpenRouter settings, quota and the provider’s capacity.
+[Account limits](https://openrouter.ai/docs/api_reference/limits)
 can change. **Disconnect** removes the local credential. **Manage access** opens OpenRouter
 to revoke the key there. To use a different connection, explicitly select it.
 

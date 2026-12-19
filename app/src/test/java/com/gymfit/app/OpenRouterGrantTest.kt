@@ -2,6 +2,7 @@ package com.gymfit.app
 
 import com.gymfit.app.ai.AiException
 import com.gymfit.app.ai.OpenRouterGrant
+import com.gymfit.app.ai.SignInState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
@@ -34,6 +35,16 @@ class OpenRouterGrantTest {
             assertEquals("no-referrer", response.header("Referrer-Policy"))
             response.body.string()
         }
+
+    @Test
+    fun browserLaunchCanOnlyBeConsumedOnceAcrossActivityRecreation() {
+        val url = "https://openrouter.ai/auth?state=example"
+        for (state in listOf(SignInState.Waiting(url), SignInState.EnterCode(url) {})) {
+            assertEquals(url, state.takeUrl())
+            assertNull(state.takeUrl())
+            assertFalse(state.toString().contains("state=example"))
+        }
+    }
 
     @Test
     fun manualCodeSignInUsesANewProofAndNoCallback() {

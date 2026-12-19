@@ -11,7 +11,10 @@ import com.gymfit.app.data.plans.PlanDay
 import com.gymfit.app.data.plans.PlanExercise
 import com.gymfit.app.data.settings.AiEndpoint
 import com.gymfit.app.data.settings.SettingsRepository
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.Serializable
+import java.util.concurrent.TimeUnit
 
 /** What the user asked the AI to build. */
 data class PlanRequest(
@@ -63,6 +66,26 @@ class AiCoach(
     private val catalog: ExerciseCatalog,
 ) {
 
+    private val freeCatalogLock = Mutex()
+    private var nextCatalogCheck = 0L
+
+    /** Refresh automatically on first use and hourly. Manual refresh can always retry. */
+    suspend fun refreshFreeModels(force: Boolean = false): List<String> = freeCatalogLock.withLock {
+        val now = System.currentTimeMillis()
+        if (force || now >= nextCatalogCheck) {
+            try {
+                val models = client.listFreeModels()
+                settings.update { it.withFreeModels(models) }
+                nextCatalogCheck = now + TimeUnit.HOURS.toMillis(1)
+            } catch (e: AiException) {
+                // Keep the last verified list, or use OpenRouter's free router on a first launch.
+                nextCatalogCheck = now + TimeUnit.SECONDS.toMillis(30)
+                if (force) throw e
+            }
+        }
+        settings.current().modelChoices(AiProvider.OPENROUTER_FREE)
+    }
+
     suspend fun config(endpoint: AiEndpoint? = null): AiConfig {
         val s = settings.current()
         val ep = endpoint ?: s.activeEndpoint()
@@ -71,6 +94,16 @@ class AiCoach(
             if (ep.provider == AiProvider.OPENROUTER_FREE) "Reconnect Free AI in Settings."
             else "Add your ${ep.shortLabel} API key in Settings first.",
         )
+        if (ep.provider == AiProvider.OPENROUTER_FREE) {
+            refreshFreeModels()
+            val latest = settings.current()
+            if (s.aiKeys[ep.id] != latest.aiKeys[ep.id]) throw AiException("Your connection changed. Please try again.")
+            val model = latest.modelFor(ep)
+            return AiConfig(
+                ep.provider, key, model, freeModel = latest.freeModel(model),
+                allowModelDataCollection = model == latest.freeModelWithCollection && model == s.freeModelWithCollection,
+            )
+        }
         return AiConfig(ep.provider, key, s.modelFor(ep), ep.baseUrl)
     }
 
@@ -91,7 +124,7 @@ class AiCoach(
      * chosen yet, picks a sensible default so the user never has to type a model id.
      */
     suspend fun refreshModels(endpoint: AiEndpoint): List<String> {
-        if (endpoint.provider == AiProvider.OPENROUTER_FREE) return endpoint.provider.suggestedModels
+        if (endpoint.provider == AiProvider.OPENROUTER_FREE) return refreshFreeModels(force = true)
         val key = settings.apiKey(endpoint.id) ?: throw AiException("Save your ${endpoint.shortLabel} API key first.")
         val list = client.listModels(endpoint.provider, key, endpoint.baseUrl)
         settings.update { s ->

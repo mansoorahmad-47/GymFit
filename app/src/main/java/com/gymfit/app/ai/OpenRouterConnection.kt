@@ -1,8 +1,6 @@
 package com.gymfit.app.ai
 
-import android.content.Context
-import android.content.Intent
-import androidx.core.net.toUri
+import com.gymfit.app.BuildConfig
 import com.gymfit.app.data.settings.SettingsRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -28,8 +26,13 @@ import java.time.ZonedDateTime
 
 sealed interface SignInState {
     data object Idle : SignInState
-    data object Waiting : SignInState
-    class EnterCode(val submit: (String) -> Unit) : SignInState
+    data object Preparing : SignInState
+    // Only the activity consumes the URL, once, even if it is recreated during sign-in.
+    sealed class Browser(private var url: String?) : SignInState {
+        internal fun takeUrl(): String? = url.also { url = null }
+    }
+    class Waiting(url: String) : Browser(url)
+    class EnterCode(url: String, val submit: (String) -> Unit) : Browser(url)
     data object Connecting : SignInState
     data class Failed(val message: String) : SignInState
 }
@@ -52,29 +55,25 @@ class OpenRouterConnection(
     val signIn = state.asStateFlow()
     private var attempt: Job? = null
 
-    fun connect(context: Context, useCode: Boolean = false) {
-        if (useCode && state.value == SignInState.Waiting) cancel()
+    fun connect(useCode: Boolean = false) {
+        if (useCode && state.value is SignInState.Waiting) cancel()
         if (attempt?.isActive == true) return
-        val app = context.applicationContext
-        fun openBrowser(url: String) {
-            app.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        }
-        state.value = SignInState.Waiting
+        state.value = SignInState.Preparing
         attempt = scope.launch(Dispatchers.Main.immediate) {
             try {
                 val grant = withTimeoutOrNull(10 * 60_000L) {
                     if (useCode) {
                         val verifier = OpenRouterGrant.nonce()
                         val pending = CompletableDeferred<String>()
-                        state.value = SignInState.EnterCode { pending.complete(it) }
-                        openBrowser(OpenRouterGrant.authorize(verifier).build().toString())
+                        val url = OpenRouterGrant.authorize(verifier).build().toString()
+                        state.value = SignInState.EnterCode(url) { pending.complete(it) }
                         pending.await() to verifier
                     } else withContext(Dispatchers.IO) {
                         OpenRouterGrant().use { session ->
                             withContext(Dispatchers.Main) {
-                                openBrowser(session.authorizationUrl.toString())
+                                state.value = SignInState.Waiting(session.authorizationUrl.toString())
                             }
-                            session.awaitCode(app.packageName) to session.verifier
+                            session.awaitCode(BuildConfig.APPLICATION_ID) to session.verifier
                         }
                     }
                 }
@@ -88,8 +87,6 @@ class OpenRouterConnection(
                 state.value = SignInState.Idle
             } catch (e: CancellationException) {
                 throw e
-            } catch (_: android.content.ActivityNotFoundException) {
-                state.value = SignInState.Failed("Install or enable a browser to sign in to OpenRouter.")
             } catch (e: AiException) {
                 val message = when (e.code) {
                     400, 401, 403 -> "The sign-in code was invalid or expired. Please sign in again."
@@ -106,6 +103,17 @@ class OpenRouterConnection(
     fun cancel() {
         attempt?.cancel()
         state.value = SignInState.Idle
+    }
+
+    internal fun browserUnavailable() {
+        cancel()
+        state.value = SignInState.Failed("Install or enable a browser to sign in to OpenRouter.")
+    }
+
+    internal fun tabDismissed() {
+        if (state.value !is SignInState.Waiting) return
+        cancel()
+        state.value = SignInState.Failed("Sign-in closed before approval. Try again or use a one-time code.")
     }
 
     fun disconnect() {
