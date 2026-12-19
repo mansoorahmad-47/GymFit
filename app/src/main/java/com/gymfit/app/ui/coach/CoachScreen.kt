@@ -27,6 +27,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -67,6 +68,9 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -81,6 +85,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
@@ -98,6 +104,7 @@ import com.gymfit.app.LocalAppContainer
 import com.gymfit.app.ai.AiCoach
 import com.gymfit.app.ai.AiProvider
 import com.gymfit.app.ai.GeneratedPlan
+import com.gymfit.app.data.chat.MAX_CHAT_TITLE_LENGTH
 import com.gymfit.app.data.chat.StoredChatImage
 import com.gymfit.app.data.chat.StoredMessage
 import com.gymfit.app.data.chat.turnAt
@@ -156,9 +163,17 @@ fun CoachScreen(nav: AppNavigator) {
     val drawer = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
     val focus = LocalFocusManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
     fun closeDrawer() {
         focus.clearFocus()
+        keyboard?.hide()
         scope.launch { drawer.close() }
+    }
+    LaunchedEffect(drawer.targetValue) {
+        if (drawer.targetValue == DrawerValue.Open) {
+            focus.clearFocus()
+            keyboard?.hide()
+        }
     }
     BackHandler(drawer.isOpen || mode == 0) {
         if (drawer.isOpen) closeDrawer() else mode = 1
@@ -183,7 +198,7 @@ fun CoachScreen(nav: AppNavigator) {
         gesturesEnabled = endpoint != null && (!vm.busy || drawer.isOpen),
         drawerContent = {
             ModalDrawerSheet(drawerContainerColor = c.bg) {
-                CoachHistory(vm, onDismiss = { mode = 1; closeDrawer() },
+                CoachHistory(vm, isOpen = drawer.isOpen, onDismiss = { mode = 1; closeDrawer() },
                     build = { mode = 0; closeDrawer() },
                     settings = { closeDrawer(); nav.tab(SettingsRoute) })
             }
@@ -193,7 +208,7 @@ fun CoachScreen(nav: AppNavigator) {
             Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 8.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 if (endpoint != null) IconAction(Icons.Filled.Menu, "Open chats", enabled = !vm.busy,
-                    onClick = { focus.clearFocus(); scope.launch { drawer.open() } })
+                    onClick = { focus.clearFocus(); keyboard?.hide(); scope.launch { drawer.open() } })
                 Text(if (mode == 0 && endpoint != null) "Build a plan" else "AI Coach",
                     style = GymFitType.title, color = c.ink,
                     modifier = Modifier.padding(start = 8.dp).weight(1f))
@@ -823,6 +838,7 @@ private fun ChangesCard(m: StoredMessage, canUndo: Boolean, onUndo: () -> Unit) 
 @Composable
 private fun CoachHistory(
     vm: CoachViewModel,
+    isOpen: Boolean,
     onDismiss: () -> Unit,
     build: () -> Unit,
     settings: () -> Unit,
@@ -830,8 +846,33 @@ private fun CoachHistory(
     val c = GymFit.colors
     val conversations by vm.conversations.collectAsStateWithLifecycle()
     val current by vm.currentChatId.collectAsStateWithLifecycle()
+    val focus = LocalFocusManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
+    val searchFocus = remember { FocusRequester() }
     var query by remember { mutableStateOf("") }
+    var searching by remember { mutableStateOf(false) }
+    var menuChatId by remember { mutableStateOf<String?>(null) }
+    var renaming by remember { mutableStateOf<String?>(null) }
+    var newTitle by remember { mutableStateOf("") }
     var deleting by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(isOpen) {
+        if (!isOpen) {
+            if (searching) {
+                focus.clearFocus()
+                keyboard?.hide()
+            }
+            searching = false
+            query = ""
+            menuChatId = null
+            renaming = null
+            deleting = null
+        }
+    }
+    LaunchedEffect(searching, isOpen) {
+        if (searching && isOpen) searchFocus.requestFocus()
+    }
+
     val visible = remember(conversations, query) {
         conversations.filter { chat ->
             query.isBlank() || chat.title.contains(query.trim(), true) ||
@@ -843,9 +884,27 @@ private fun CoachHistory(
             Text("AI Coach", style = GymFitType.title, color = c.ink, modifier = Modifier.weight(1f).padding(start = 8.dp))
             IconAction(Icons.Outlined.Settings, "Settings", onClick = settings, tint = c.inkMuted)
         }
-        OutlinedTextField(query, { query = it }, singleLine = true, modifier = Modifier.fillMaxWidth(),
-            leadingIcon = { Icon(Icons.Outlined.Search, null) }, placeholder = { Text("Search chats") },
-            shape = CircleShape, colors = gfTextFieldColors())
+        // An editable field is only composed after an explicit tap, so opening the drawer never starts the IME.
+        if (searching && isOpen) {
+            OutlinedTextField(
+                query, { query = it }, singleLine = true,
+                modifier = Modifier.fillMaxWidth().focusRequester(searchFocus),
+                leadingIcon = { Icon(Icons.Outlined.Search, null) },
+                placeholder = { Text("Search chats") },
+                shape = CircleShape, colors = gfTextFieldColors(),
+            )
+        } else {
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(CircleShape).border(1.dp, c.inkMuted, CircleShape)
+                    .clickable(enabled = isOpen, role = Role.Button) { searching = true }
+                    .padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Icon(Icons.Outlined.Search, contentDescription = null, tint = c.inkMuted)
+                Text("Search chats", color = c.inkMuted, style = GymFitType.body)
+            }
+        }
         if (query.isBlank()) {
             Row(
                 Modifier.fillMaxWidth().padding(vertical = 16.dp)
@@ -872,20 +931,53 @@ private fun CoachHistory(
             }
             items(visible, key = { it.id }) { conv ->
                 val active = current == conv.id
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
-                    .background(if (active) c.surfaceRaised else c.bg)
-                    .clickable(enabled = !vm.busy, role = Role.Button) {
-                        if (!active) vm.openChat(conv.id)
-                        onDismiss()
-                    }.padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f).padding(vertical = 10.dp)) {
+                Box(Modifier.fillMaxWidth()) {
+                    Column(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+                            .background(if (active) c.surfaceRaised else c.bg)
+                            .combinedClickable(
+                                enabled = !vm.busy,
+                                role = Role.Button,
+                                onClickLabel = "Open chat",
+                                onLongClickLabel = "Chat actions",
+                                onLongClick = {
+                                    focus.clearFocus()
+                                    keyboard?.hide()
+                                    menuChatId = conv.id
+                                },
+                                onClick = {
+                                    if (!active) vm.openChat(conv.id)
+                                    onDismiss()
+                                },
+                            )
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                    ) {
                         Text(conv.title.ifBlank { "Chat" }, style = GymFitType.bodyStrong, color = c.ink,
                             maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(DateUtils.getRelativeTimeSpanString(conv.updatedAt).toString(),
                             style = GymFitType.caption, color = c.inkMuted)
                     }
-                    IconAction(Icons.Filled.DeleteOutline, "Delete chat " + conv.title,
-                        enabled = !vm.busy, onClick = { deleting = conv.id }, tint = c.inkMuted)
+                    DropdownMenu(expanded = isOpen && menuChatId == conv.id, onDismissRequest = { menuChatId = null }) {
+                        DropdownMenuItem(
+                            text = { Text("Rename") },
+                            leadingIcon = { Icon(Icons.Outlined.Edit, null) },
+                            enabled = !vm.busy,
+                            onClick = {
+                                menuChatId = null
+                                newTitle = conv.title
+                                renaming = conv.id
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Delete", color = c.danger) },
+                            leadingIcon = { Icon(Icons.Filled.DeleteOutline, null, tint = c.danger) },
+                            enabled = !vm.busy,
+                            onClick = {
+                                menuChatId = null
+                                deleting = conv.id
+                            },
+                        )
+                    }
                 }
             }
         }
@@ -900,6 +992,28 @@ private fun CoachHistory(
             modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
             icon = Icons.Outlined.EditNote,
             enabled = !vm.busy,
+        )
+    }
+    renaming?.let { id ->
+        AlertDialog(
+            onDismissRequest = { renaming = null },
+            title = { Text("Rename chat") },
+            text = {
+                OutlinedTextField(
+                    value = newTitle,
+                    onValueChange = { newTitle = it.take(MAX_CHAT_TITLE_LENGTH) },
+                    label = { Text("Chat name") },
+                    singleLine = true, modifier = Modifier.fillMaxWidth(),
+                    colors = gfTextFieldColors(),
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = newTitle.isNotBlank() && !vm.busy,
+                    onClick = { vm.renameChat(id, newTitle); renaming = null },
+                ) { Text("Save") }
+            },
+            dismissButton = { TextButton(onClick = { renaming = null }) { Text("Cancel") } },
         )
     }
     deleting?.let { id ->

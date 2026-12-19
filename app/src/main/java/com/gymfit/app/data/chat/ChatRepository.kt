@@ -52,6 +52,7 @@ data class Conversation(
     val createdAt: Long = System.currentTimeMillis(),
     val updatedAt: Long = System.currentTimeMillis(),
     val messages: List<StoredMessage> = emptyList(),
+    val hasCustomTitle: Boolean = false,
 )
 
 internal fun List<StoredMessage>.turnAt(id: String): List<StoredMessage> {
@@ -67,7 +68,20 @@ data class ChatState(
     val currentId: String? = null,
 ) {
     val current: Conversation? get() = conversations.firstOrNull { it.id == currentId }
+
+    internal fun withRenamedChat(id: String, title: String): ChatState {
+        val clean = title.trim().take(MAX_CHAT_TITLE_LENGTH).trimEnd()
+        if (clean.isBlank() || conversations.none { it.id == id }) return this
+        return copy(conversations = conversations.map { chat ->
+            if (chat.id == id) chat.copy(title = clean, hasCustomTitle = true) else chat
+        })
+    }
 }
+
+internal const val MAX_CHAT_TITLE_LENGTH = 100
+
+internal fun Conversation.titleAfterRemovingTurn(removedId: String, suggestedTitle: () -> String): String =
+    if (!hasCustomTitle && messages.firstOrNull()?.id == removedId) suggestedTitle() else title
 
 object ChatSerializer : Serializer<ChatState> {
     override val defaultValue = ChatState()
@@ -128,8 +142,9 @@ class ChatRepository(context: Context) {
             val others = state.conversations.filterNot { it.id == chat.id }
             if (remaining.isEmpty()) state.copy(currentId = null, conversations = others)
             else {
-                val title = if (chat.messages.first().id == id) remaining.firstOrNull { it.fromUser }?.let(::titleFrom).orEmpty()
-                    else chat.title
+                val title = chat.titleAfterRemovingTurn(id) {
+                    remaining.firstOrNull { it.fromUser }?.let(::titleFrom).orEmpty()
+                }
                 state.copy(conversations = listOf(chat.copy(messages = remaining, title = title, updatedAt = System.currentTimeMillis())) + others)
             }
         }
@@ -149,6 +164,8 @@ class ChatRepository(context: Context) {
     suspend fun newChat() = store.updateData { it.copy(currentId = null) }
 
     suspend fun open(id: String) = store.updateData { s -> if (s.conversations.any { it.id == id }) s.copy(currentId = id) else s }
+
+    suspend fun rename(id: String, title: String) = store.updateData { it.withRenamedChat(id, title) }
 
     suspend fun delete(id: String) {
         var filesToDelete: List<String> = emptyList()

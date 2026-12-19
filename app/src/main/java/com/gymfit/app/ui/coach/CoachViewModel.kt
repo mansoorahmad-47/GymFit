@@ -377,6 +377,17 @@ class CoachViewModel(private val container: AppContainer) : ViewModel() {
         viewModelScope.launch { container.chats.open(id) }
     }
 
+    fun renameChat(id: String, title: String) {
+        if (busy || title.isBlank()) return
+        viewModelScope.launch {
+            try {
+                container.chats.rename(id, title)
+            } catch (_: java.io.IOException) {
+                chatError = "Couldn't save the chat name. Try again."
+            }
+        }
+    }
+
     fun deleteChat(id: String) {
         if (busy) return
         viewModelScope.launch {
