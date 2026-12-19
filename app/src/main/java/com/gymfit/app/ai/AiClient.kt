@@ -11,6 +11,7 @@ import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
@@ -105,7 +106,6 @@ class AiClient(baseHttp: OkHttpClient, private val onFreeRequest: () -> Unit = {
                                 else "Choose another free model or check Model privacy in Settings.",
                             code = e.code,
                         )
-                        429 -> AiException("OpenRouter’s limit was reached. Check your free requests or try again later.", code = e.code)
                         else -> e
                     }
                 } finally {
@@ -480,6 +480,9 @@ class AiClient(baseHttp: OkHttpClient, private val onFreeRequest: () -> Unit = {
                 val text = res.body.string()
                 val parsed = runCatching { json.parseToJsonElement(text).jsonObject }.getOrNull()
                 if (!res.isSuccessful) {
+                    if (res.code == 429 && client === freeHttp) {
+                        throw openRouterRateLimit(parsed, res.header("Retry-After"))
+                    }
                     val detail = errorDetail(parsed, text)
                     throw AiException(errorMessage(res.code, detail), code = res.code, detail = detail)
                 }
@@ -490,6 +493,30 @@ class AiClient(baseHttp: OkHttpClient, private val onFreeRequest: () -> Unit = {
         } catch (e: IOException) {
             throw AiException("Network error: ${e.message ?: "check your connection"}", e)
         }
+    }
+
+    private fun openRouterRateLimit(body: JsonObject?, retryHeader: String?): AiException {
+        val metadata = ((body?.get("error") as? JsonObject)?.get("metadata") as? JsonObject)
+        fun field(name: String) = (metadata?.get(name) as? JsonPrimitive)?.contentOrNull
+        val message = when (field("limit_source")) {
+            "upstream_provider_shared_pool" ->
+                "The OpenRouter model provider is temporarily rate-limited. Your daily allowance may still be available."
+            "openrouter_free_tier_per_minute" ->
+                "OpenRouter's per-minute limit was reached. This is separate from your daily allowance."
+            "openrouter_free_tier_per_day", "openrouter_free_tier_daily" ->
+                "OpenRouter's daily limit for free models was reached."
+            else -> "OpenRouter returned a rate-limit error (429) without identifying the limit."
+        }
+        val delay = sequenceOf(retryHeader, field("retry_after_seconds"))
+            .mapNotNull { it?.trim()?.toLongOrNull() }
+            .firstOrNull { it in 1..172800 }
+        val wait = when {
+            delay == null -> "Wait a bit before trying again."
+            delay <= 60 -> "Wait at least ${delay}s before trying again."
+            else -> "Wait at least ${(delay + 59) / 60} min before trying again."
+        }
+        // Don't expose the raw upstream error or retry automatically on 429.
+        return AiException("$message $wait", code = 429)
     }
 
     private fun errorDetail(body: JsonObject?, raw: String): String {

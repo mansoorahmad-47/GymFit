@@ -82,6 +82,47 @@ class AiClientTest {
     }
 
     @Test
+    fun freeCoachExplainsPhotoProviderThrottleWithoutExposingUpstreamPayload() {
+        val server = FakeServer {
+            429 to """{"error":{"message":"Private text","metadata":{"limit_source":"upstream_provider_shared_pool","retry_after_seconds":45,"raw":"Private payload"}}}"""
+        }
+        val client = AiClient(OkHttpClient.Builder().addInterceptor(server).build())
+        val photo = ChatMessage(ChatMessage.Role.USER, "Describe this", listOf(ChatImageData("image/jpeg", "YWJj")))
+        try {
+            runBlocking {
+                client.complete(AiConfig(AiProvider.OPENROUTER_FREE, "test", FREE_ROUTER), "coach", listOf(photo))
+            }
+            fail("expected a provider throttle")
+        } catch (e: AiException) {
+            assertEquals(429, e.code)
+            assertTrue(e.message.orEmpty().contains("model provider"))
+            assertTrue(e.message.orEmpty().contains("45s"))
+            assertFalse(e.message.orEmpty().contains("Private"))
+        }
+        val request = server.requests.single().second
+        assertTrue(request["messages"].toString().contains("image_url"))
+        assertEquals("0", request["provider"]!!.jsonObject["max_price"]!!.jsonObject["image"].toString())
+    }
+
+    @Test
+    fun freeCoachDistinguishesThePerMinuteLimitFromDailyQuota() {
+        val server = FakeServer {
+            429 to """{"error":{"metadata":{"limit_source":"openrouter_free_tier_per_minute"}}}"""
+        }
+        val client = AiClient(OkHttpClient.Builder().addInterceptor(server).build())
+        try {
+            runBlocking {
+                client.complete(AiConfig(AiProvider.OPENROUTER_FREE, "test", FREE_ROUTER), "coach", emptyList())
+            }
+            fail("expected a per-minute throttle")
+        } catch (e: AiException) {
+            assertEquals(429, e.code)
+            assertTrue(e.message.orEmpty().contains("per-minute"))
+        }
+        assertEquals(1, server.requests.size)
+    }
+
+    @Test
     fun freeCoachRejectsPaidModelsAndNeverFallsBackWhenRateLimited() {
         val server = FakeServer { 429 to """{"error":{"message":"Please upgrade"}}""" }
         var refreshes = 0
