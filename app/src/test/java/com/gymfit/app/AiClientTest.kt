@@ -232,6 +232,48 @@ class AiClientTest {
     }
 
     @Test
+    fun mixedMediaUsesCompatibleContentPartsAndGeminiInlineData() {
+        val message = ChatMessage(ChatMessage.Role.USER, "",
+            images = listOf(ChatImageData("image/jpeg", "PHOTO")),
+            audio = listOf(ChatImageData("audio/mpeg", "CLIP")))
+        val server = FakeServer { ok }
+        val client = AiClient(OkHttpClient.Builder().addInterceptor(server).build())
+        runBlocking {
+            client.complete(AiConfig(AiProvider.CUSTOM, "key", "nano-omni", "https://example.com/v1"), "coach", listOf(message))
+        }
+        val body = server.requests.single().second.toString()
+        assertTrue("image_url" in body && "PHOTO" in body)
+        assertTrue("input_audio" in body && "mp3" in body && "CLIP" in body)
+        val gemini = FakeServer { 200 to """{"candidates":[{"content":{"parts":[{"text":"OK"}]}}]}""" }
+        runBlocking {
+            AiClient(OkHttpClient.Builder().addInterceptor(gemini).build())
+                .complete(AiConfig(AiProvider.GEMINI, "key", "gemini-test"), "coach", listOf(message))
+        }
+        val parts = gemini.requests.single().second.toString()
+        assertTrue("inlineData" in parts && "audio/mpeg" in parts && "CLIP" in parts && "PHOTO" in parts)
+    }
+
+    @Test
+    fun customNemotronOutageHidesFunctionIdAndDoesNotRetry() {
+        val server = FakeServer {
+            400 to """{"status":400,"title":"Bad Request","detail":"Function id 'private-id': DEGRADED function cannot be invoked"}"""
+        }
+        val client = AiClient(OkHttpClient.Builder().addInterceptor(server).build())
+        val config = AiConfig(AiProvider.CUSTOM, apiKey = "k", model = "nemotron-3-ultra", customBaseUrl = "https://example.com/v1")
+        try {
+            runBlocking { client.complete(config, "coach", emptyList()) }
+            fail("Expected provider outage")
+        } catch (e: AiException) {
+            assertEquals(400, e.code)
+            assertTrue(e.message.orEmpty().contains("Choose another model"))
+            assertFalse(e.message.orEmpty().contains("private-id"))
+            assertTrue(e.detail.isEmpty())
+            assertFalse(e.canTryAnotherFreeModel)
+        }
+        assertEquals(1, server.requests.size)
+    }
+
+    @Test
     fun freePhotoRequestDoesNotRelaxPrivacyOrChangeProvidersWhenNoRouteExists() {
         val server = FakeServer { 404 to """{"error":{"message":"No matching providers"}}""" }
         val client = AiClient(OkHttpClient.Builder().addInterceptor(server).build())

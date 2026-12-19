@@ -155,11 +155,16 @@ class AiCoach(
     suspend fun refreshModels(endpoint: AiEndpoint): List<String> {
         if (endpoint.provider == AiProvider.OPENROUTER_FREE) return refreshFreeModels(force = true)
         val key = settings.apiKey(endpoint.id) ?: throw AiException("Save your ${endpoint.shortLabel} API key first.")
-        val list = client.listModels(endpoint.provider, key, endpoint.baseUrl)
+        val inputs = mutableMapOf<String, com.gymfit.app.data.settings.ModelInputs>()
+        val list = client.listModels(endpoint.provider, key, endpoint.baseUrl) { id, caps -> inputs[id] = caps }
         settings.update { s ->
             val chosen = s.aiModels[endpoint.id].orEmpty()
             val models = if (chosen.isBlank() && list.isNotEmpty()) s.aiModels + (endpoint.id to defaultModel(endpoint.provider, list)) else s.aiModels
-            s.copy(aiModelOptions = s.aiModelOptions + (endpoint.id to list), aiModels = models)
+            s.copy(
+                aiModelOptions = s.aiModelOptions + (endpoint.id to list),
+                modelInputs = s.modelInputs + (endpoint.id to inputs),
+                aiModels = models,
+            )
         }
         return list
     }

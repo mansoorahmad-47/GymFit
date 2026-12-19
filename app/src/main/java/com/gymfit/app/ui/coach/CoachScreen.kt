@@ -36,6 +36,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.AudioFile
+import androidx.compose.material3.AlertDialog
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
+import com.gymfit.app.data.settings.inputsFor
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.ArrowDropDown
@@ -60,6 +67,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
@@ -80,6 +89,7 @@ import com.gymfit.app.ai.GeneratedPlan
 import com.gymfit.app.data.chat.ChatImageStore
 import com.gymfit.app.data.chat.StoredChatImage
 import com.gymfit.app.data.chat.StoredMessage
+import com.gymfit.app.data.chat.turnAt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.gymfit.app.data.methods.WorkoutMethods
@@ -173,7 +183,7 @@ fun CoachScreen(nav: AppNavigator) {
             }
             if (s.allowFreeModelDataCollection) {
                 Text(
-                    "Providers may store chats and photos for training.",
+                    "Providers may store chats, photos and audio for training.",
                     style = GymFitType.caption, color = c.accentText, modifier = Modifier.padding(horizontal = 24.dp),
                 )
             }
@@ -422,15 +432,29 @@ private fun Chat(
     val c = GymFit.colors
     val messages by vm.messages.collectAsStateWithLifecycle()
     val plan by vm.currentPlan.collectAsStateWithLifecycle()
-    var input by rememberSaveable { mutableStateOf("") }
+    val composer = remember { FocusRequester() }
+    LaunchedEffect(vm.focusDraft, vm.attachingImages) {
+        if (vm.focusDraft && !vm.attachingImages) {
+            composer.requestFocus()
+            vm.focusDraft = false
+        }
+    }
+    val input = vm.draft
+    val caps = settings.inputsFor(endpoint)
+    val incompatible = vm.pendingImages.any { if (it.isAudio) !caps.audio else !caps.photos }
+    val latestPrompt = messages.lastOrNull { it.fromUser }
+    var confirm by remember { mutableStateOf<Pair<StoredMessage, PromptAction>?>(null) }
+    val audioPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) vm.addImages(listOf(uri), audio = true)
+    }
     var history by remember { mutableStateOf(false) }
     var previewImage by remember { mutableStateOf<StoredChatImage?>(null) }
     val listState = rememberLazyListState()
     val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(ChatImageStore.MAX_ATTACHMENTS)) { uris ->
         vm.addImages(uris)
     }
-    LaunchedEffect(messages.size, vm.sending) {
-        val count = messages.size + if (vm.sending) 1 else 0
+    LaunchedEffect(messages.size, vm.sending, vm.chatError) {
+        val count = messages.size + (if (vm.sending) 1 else 0) + (if (vm.chatError != null) 1 else 0)
         if (count > 0) listState.animateScrollToItem(count - 1)
     }
     Column(Modifier.fillMaxSize().imePadding()) {
@@ -454,8 +478,8 @@ private fun Chat(
             if (messages.isEmpty()) {
                 item {
                     Text(
-                        if (plan != null) "Ask anything about training, attach a photo, or tell me what to change in \"${plan?.name}\"."
-                        else "Ask anything about training, attach a photo, or describe the plan you want and tap \"Create plan from this chat\".",
+                        if (plan != null) "Ask anything about training or tell me what to change in \"${plan?.name}\"."
+                        else "Ask anything about training or describe the plan you want and tap \"Create plan from this chat\".",
                         style = GymFitType.body, color = c.inkMuted, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                     )
                 }
@@ -467,13 +491,21 @@ private fun Chat(
                             .heightIn(min = 48.dp)
                             .clip(RoundedCornerShape(14.dp))
                             .border(1.dp, c.borderControl, RoundedCornerShape(14.dp))
-                            .clickable(role = Role.Button) { vm.send(s) }
+                            .clickable(role = Role.Button, enabled = !incompatible && !vm.attachingImages) { vm.send(s) }
                             .padding(horizontal = 14.dp, vertical = 12.dp),
                     )
                 }
             }
             items(messages, key = { it.id }) { m ->
                 Bubble(m, onImageClick = { previewImage = it })
+                PromptActions(
+                    m, latestPrompt?.id == m.id,
+                    enabled = !vm.sending && !vm.generating && !vm.attachingImages,
+                    draftEmpty = input.isEmpty() && vm.pendingImages.isEmpty(),
+                ) { action ->
+                    if (action == PromptAction.Edit) vm.changePrompt(m, action)
+                    else confirm = m to action
+                }
                 if (m.changes.isNotEmpty()) ChangesCard(m, canUndo = vm.canUndo(m, plan), onUndo = { vm.undo(m) })
             }
             if (vm.sending) {
@@ -511,12 +543,9 @@ private fun Chat(
                 container.appScope.launch { container.settings.selectModel(favEp.id, favModel, switchProvider = true) }
             },
         )
-        val needsPhotoModel = vm.pendingImages.isNotEmpty() && endpoint.provider == AiProvider.OPENROUTER_FREE &&
-            settings.freeModel(settings.modelFor(endpoint))?.images == false
-        if (needsPhotoModel) {
+        if (incompatible) {
             TextAction(
-                if (settings.visibleFreeModels().any { it.images }) "Choose a model that accepts photos"
-                else "Review photo options or remove the attachment",
+                "Switch models or remove unsupported attachments",
                 onClick = onOpenModelPicker,
             )
         }
@@ -527,7 +556,7 @@ private fun Chat(
             ) {
                 items(vm.pendingImages, key = { it.fileName }) { img ->
                     Box(Modifier.size(64.dp)) {
-                        StoredChatBitmap(
+                        if (img.isAudio) AudioTile() else StoredChatBitmap(
                             image = img,
                             modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(10.dp)).clickable { previewImage = img },
                         )
@@ -538,7 +567,7 @@ private fun Chat(
                                 .size(20.dp)
                                 .clip(CircleShape)
                                 .background(c.bg.copy(alpha = 0.85f))
-                                .clickable(role = Role.Button, onClickLabel = "Remove photo") { vm.removePendingImage(img.fileName) },
+                                .clickable(role = Role.Button, onClickLabel = "Remove attachment") { vm.removePendingImage(img.fileName) },
                             contentAlignment = Alignment.Center,
                         ) {
                             Icon(Icons.Filled.Close, contentDescription = null, tint = c.ink, modifier = Modifier.size(13.dp))
@@ -553,7 +582,13 @@ private fun Chat(
                     CircularProgressIndicator(Modifier.size(18.dp), color = c.accent, strokeWidth = 2.dp)
                 }
             } else {
-                IconAction(
+                if (caps.audio) IconAction(
+                    Icons.Outlined.AudioFile, "Attach audio (MP3 or WAV, up to 4 MB)",
+                    enabled = !vm.sending && vm.pendingImages.none { it.isAudio } && vm.pendingImages.size < ChatImageStore.MAX_ATTACHMENTS,
+                    tint = c.inkMuted,
+                    onClick = { audioPicker.launch(arrayOf("audio/mpeg", "audio/wav", "audio/x-wav")) },
+                )
+                if (caps.photos) IconAction(
                     Icons.Outlined.AddPhotoAlternate,
                     "Attach photos",
                     enabled = !vm.sending && vm.pendingImages.size < ChatImageStore.MAX_ATTACHMENTS,
@@ -562,21 +597,43 @@ private fun Chat(
                 )
             }
             OutlinedTextField(
-                input, { input = it },
-                modifier = Modifier.weight(1f),
+                input, { vm.draft = it },
+                enabled = !vm.attachingImages,
+                modifier = Modifier.weight(1f).focusRequester(composer),
                 placeholder = { Text(if (plan != null) "Ask, or tell me what to change" else "Message your coach", color = c.inkMuted) },
                 maxLines = 5, colors = gfTextFieldColors(), shape = RoundedCornerShape(24.dp),
             )
             Spacer(Modifier.width(8.dp))
-            val canSend = (input.isNotBlank() || vm.pendingImages.isNotEmpty()) && !needsPhotoModel && !vm.sending && !vm.attachingImages
+            val canSend = (input.isNotBlank() || vm.pendingImages.isNotEmpty()) && !incompatible && !vm.sending && !vm.attachingImages
             Box(
                 Modifier.size(48.dp).clip(RoundedCornerShape(999.dp)).background(if (canSend) c.accent else c.surfaceRaised)
-                    .clickable(enabled = canSend, role = Role.Button) { vm.send(input); input = "" },
+                    .clickable(enabled = canSend, role = Role.Button) { vm.send(input); vm.draft = "" },
                 contentAlignment = Alignment.Center,
             ) { Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Send", tint = if (canSend) c.onAccent else c.inkSubtle, modifier = Modifier.size(20.dp)) }
         }
     }
 
+    confirm?.let { (prompt, action) ->
+        val undo = action == PromptAction.Undo
+        val affected = messages.turnAt(prompt.id)
+        val planWarning = if (affected.any { it.before != null && !it.undone })
+            " This keeps the plan changes and removes their Undo button. Undo those changes first if needed." else ""
+        AlertDialog(
+            onDismissRequest = { confirm = null },
+            title = { Text(if (undo) "Undo send?" else "Delete this exchange?") },
+            text = {
+                Text((if (undo) "Return the prompt to the composer and remove its reply."
+                    else "Remove this prompt, its attachments and its reply from this chat.") + planWarning)
+            },
+            confirmButton = {
+                TextAction(if (undo) "Undo send" else "Delete", onClick = {
+                    confirm = null
+                    vm.changePrompt(prompt, action)
+                })
+            },
+            dismissButton = { TextAction("Cancel", onClick = { confirm = null }) },
+        )
+    }
     if (history) HistorySheet(vm, onDismiss = { history = false })
     previewImage?.let { img ->
         Dialog(onDismissRequest = { previewImage = null }) {
@@ -593,6 +650,39 @@ private fun Chat(
                     contentAlignment = Alignment.Center,
                 ) { Icon(Icons.Filled.Close, contentDescription = "Close preview", tint = c.ink, modifier = Modifier.size(18.dp)) }
             }
+        }
+    }
+}
+
+@Composable
+private fun AudioTile() {
+    Column(Modifier.size(64.dp).background(GymFit.colors.surfaceRaised, RoundedCornerShape(10.dp)),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        Icon(Icons.Outlined.AudioFile, null, tint = GymFit.colors.ink)
+        Text("Audio", style = GymFitType.caption, color = GymFit.colors.inkMuted)
+    }
+}
+
+@Composable
+private fun PromptActions(
+    message: StoredMessage,
+    latest: Boolean,
+    enabled: Boolean,
+    draftEmpty: Boolean,
+    act: (PromptAction) -> Unit,
+) {
+    val clipboard = LocalClipboardManager.current
+    val tint = GymFit.colors.inkMuted
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = if (message.fromUser) Arrangement.End else Arrangement.Start) {
+        IconAction(Icons.Outlined.ContentCopy, "Copy message", tint = tint, enabled = message.content.isNotBlank(),
+            onClick = { clipboard.setText(AnnotatedString(message.content)) })
+        if (message.fromUser) {
+            IconAction(Icons.Outlined.Edit, "Edit and reuse prompt", tint = tint, enabled = enabled && draftEmpty,
+                onClick = { act(PromptAction.Edit) })
+            if (latest) IconAction(Icons.AutoMirrored.Filled.Undo, "Undo send", tint = tint, enabled = enabled && draftEmpty,
+                onClick = { act(PromptAction.Undo) })
+            IconAction(Icons.Filled.DeleteOutline, "Delete prompt and reply", tint = tint, enabled = enabled,
+                onClick = { act(PromptAction.Delete) })
         }
     }
 }
@@ -630,7 +720,7 @@ private fun Bubble(m: StoredMessage, onImageClick: (StoredChatImage) -> Unit) {
             if (m.images.isNotEmpty()) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     m.images.forEach { img ->
-                        StoredChatBitmap(
+                        if (img.isAudio) AudioTile() else StoredChatBitmap(
                             image = img,
                             modifier = Modifier
                                 .size(if (m.images.size == 1) 160.dp else 96.dp)
@@ -744,14 +834,10 @@ private fun ChatModelBar(
             ) {
                 Icon(Icons.Filled.AutoAwesome, contentDescription = null, tint = c.accentText, modifier = Modifier.size(14.dp))
                 Spacer(Modifier.width(5.dp))
-                Text(
-                    activeLabel,
-                    style = GymFitType.caption,
-                    color = c.ink,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false),
-                )
+                Column(Modifier.weight(1f, fill = false)) {
+                    Text(activeLabel, style = GymFitType.caption, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(settings.inputsFor(activeEndpoint).label, style = GymFitType.caption, color = c.inkMuted)
+                }
                 Icon(Icons.Filled.ArrowDropDown, contentDescription = "Select model", tint = c.inkMuted, modifier = Modifier.size(18.dp))
             }
         }
@@ -793,13 +879,12 @@ private fun ChatModelBar(
                         modifier = Modifier.size(13.dp),
                     )
                     Spacer(Modifier.width(4.dp))
-                    Text(
-                        settings.modelDisplayName(favEp.id, favModel),
-                        style = GymFitType.caption,
-                        color = if (selected) c.onAccent else c.ink,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                    Column {
+                        Text(settings.modelDisplayName(favEp.id, favModel), style = GymFitType.caption,
+                            color = if (selected) c.onAccent else c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(settings.inputsFor(favEp, favModel).label, style = GymFitType.caption,
+                            color = if (selected) c.onAccent else c.inkMuted)
+                    }
                 }
             }
         }

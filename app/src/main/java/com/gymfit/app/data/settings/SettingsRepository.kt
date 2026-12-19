@@ -53,6 +53,8 @@ data class AppSettings(
     val aiProvider: String? = null,
     /** endpoint id -> chosen model */
     val aiModels: Map<String, String> = emptyMap(),
+    val modelInputs: Map<String, Map<String, ModelInputs>> = emptyMap(),
+    val inputOverrides: Map<String, ModelInputs> = emptyMap(),
     /** endpoint id -> models the key can use, as last fetched (on Azure: the deployments found) */
     val aiModelOptions: Map<String, List<String>> = emptyMap(),
     /** Last successful public OpenRouter catalog, ordered with recommended vision models first. */
@@ -87,7 +89,7 @@ data class AppSettings(
     fun modelFor(endpoint: AiEndpoint): String = modelForId(endpoint.id, endpoint.provider)
 
     fun freeModel(id: String?): FreeModel? =
-        if (id == FREE_ROUTER) FreeModel.automatic.copy(images = visibleFreeModels().any { it.images })
+        if (id == FREE_ROUTER) FreeModel.automatic.copy(images = visibleFreeModels().any { it.images }, audio = visibleFreeModels().any { it.audio })
         else visibleFreeModels().firstOrNull { it.id == id }
 
     internal fun visibleFreeModels(): List<FreeModel> = freeModels.filter {
@@ -339,12 +341,15 @@ class SettingsRepository(context: Context) {
         cur.copy(favoriteModels = nextFavs)
     }
 
-    suspend fun setModelAlias(endpointId: String, modelId: String, alias: String) = update { cur ->
+    suspend fun setModelDetails(endpointId: String, modelId: String, alias: String, inputs: ModelInputs?) = update { cur ->
         val name = modelId.trim()
         if (name.isBlank()) return@update cur
         val key = cur.modelKey(endpointId, name)
         val clean = alias.trim()
-        cur.copy(aiModelAliases = if (clean.isBlank()) cur.aiModelAliases - key else cur.aiModelAliases + (key to clean))
+        cur.copy(
+            aiModelAliases = if (clean.isBlank()) cur.aiModelAliases - key else cur.aiModelAliases + (key to clean),
+            inputOverrides = if (inputs == null) cur.inputOverrides - key else cur.inputOverrides + (key to inputs),
+        )
     }
 
     suspend fun saveCustomEndpoint(endpoint: CustomApiEndpoint, rawKey: String? = null, makeActive: Boolean = false) = update { s ->
@@ -374,8 +379,10 @@ class SettingsRepository(context: Context) {
             aiKeys = s.aiKeys - slotId,
             aiModels = s.aiModels - slotId,
             aiModelOptions = s.aiModelOptions - slotId,
+            modelInputs = s.modelInputs - slotId,
             aiUserModels = s.aiUserModels - slotId,
             favoriteModels = s.favoriteModels.filterNot { it.endpointId == slotId },
+            inputOverrides = s.inputOverrides.filterKeys { !it.startsWith("$slotId/") },
             aiModelAliases = s.aiModelAliases.filterKeys { !it.startsWith("$slotId/") },
             customBaseUrl = if (slotId == AiProvider.CUSTOM.id) "" else s.customBaseUrl,
             aiProvider = if (s.aiProvider == slotId) null else s.aiProvider,

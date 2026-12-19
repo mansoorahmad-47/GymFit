@@ -65,6 +65,7 @@ import com.gymfit.app.ai.AiClient
 import com.gymfit.app.ai.AiException
 import com.gymfit.app.ai.AiProvider
 import com.gymfit.app.data.settings.AiEndpoint
+import com.gymfit.app.data.settings.inputsFor
 import com.gymfit.app.data.settings.AppSettings
 import com.gymfit.app.data.settings.CustomApiEndpoint
 import com.gymfit.app.data.settings.ThemeMode
@@ -275,6 +276,7 @@ private fun EndpointRow(
                 else -> "Not connected"
             },
         )
+        if ((inUse || hasKey) && model.isNotBlank()) append("\n" + settings.inputsFor(endpoint).description)
         if (endpoint.isCustomEntry && provider != AiProvider.CUSTOM) {
             append(" · ${provider.shortLabel}")
         }

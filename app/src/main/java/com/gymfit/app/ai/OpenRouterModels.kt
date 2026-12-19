@@ -17,6 +17,8 @@ data class FreeModel(
     val images: Boolean,
     val privateProviders: Set<String> = emptySet(),
     val supportsJson: Boolean = true,
+    val audio: Boolean = false,
+    val features: List<String> = emptyList(),
 ) {
     val hasVerifiedPrivateEndpoint get() = privateProviders.isNotEmpty()
     // Older cached catalogs included these two tool selectors as chat models.
@@ -73,7 +75,12 @@ internal object OpenRouterModels {
             if (!supported_parameters.isNullOrEmpty() && supported_parameters.all { it in toolParameters }) return null
             val label = name.orEmpty().removeSuffix("(free)").trim().ifBlank { id.removeSuffix(":free") }
             return FreeModel(
-                id, label, images = "image" in inputs,
+                id, label, images = "image" in inputs, audio = "audio" in inputs,
+                features = buildList {
+                    if ("video" in inputs) add("Video model")
+                    if ("reasoning" in supported_parameters.orEmpty()) add("Reasoning")
+                    if ("tools" in supported_parameters.orEmpty()) add("Tool calling")
+                },
                 supportsJson = supported_parameters == null || "response_format" in supported_parameters,
             ).takeIf { it.supportsChat }
         }

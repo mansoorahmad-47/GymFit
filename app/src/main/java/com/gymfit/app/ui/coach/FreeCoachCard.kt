@@ -36,6 +36,7 @@ import com.gymfit.app.ai.AiProvider
 import com.gymfit.app.ai.QuotaState
 import com.gymfit.app.ai.SignInState
 import com.gymfit.app.data.settings.AppSettings
+import com.gymfit.app.data.settings.inputsFor
 import com.gymfit.app.ui.components.GfCard
 import com.gymfit.app.ui.components.IconAction
 import com.gymfit.app.ui.components.ModelPickerSheet
@@ -153,6 +154,9 @@ internal fun FreeCoachCard(settings: AppSettings, modifier: Modifier = Modifier)
                     FreeQuotaLine(onReconnect = { connection.connect() })
                     val model = settings.modelDisplayName(free.id, settings.modelFor(free))
                     TextAction("Choose model · $model", onClick = { picking = true })
+                    settings.endpointById(free.id)?.let {
+                        Text(settings.inputsFor(it).description, style = GymFitType.caption, color = c.inkMuted)
+                    }
                     OpenRouterDataPrivacy(settings)
                     if (!active) {
                         PrimaryButton("Use free AI", onClick = {

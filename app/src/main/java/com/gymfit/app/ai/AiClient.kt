@@ -1,5 +1,7 @@
 package com.gymfit.app.ai
 
+import com.gymfit.app.data.settings.ModelInputs
+
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -46,6 +48,7 @@ data class ChatMessage(
     val role: Role,
     val content: String,
     val images: List<ChatImageData> = emptyList(),
+    val audio: List<ChatImageData> = emptyList(),
 ) {
     enum class Role { USER, ASSISTANT }
 }
@@ -91,6 +94,9 @@ class AiClient(baseHttp: OkHttpClient, private val onFreeRequest: () -> Unit = {
         when (config.provider) {
             AiProvider.OPENROUTER_FREE -> {
                 val picked = config.freeModel
+                if (messages.any { it.audio.isNotEmpty() } && picked?.audio != true) {
+                    throw AiException("Choose a free model that accepts audio.")
+                }
                 if (config.model != FREE_ROUTER && (picked == null || picked.id != config.model ||
                     !picked.supportsChat || (!config.allowModelDataCollection && !picked.hasVerifiedPrivateEndpoint))
                 ) {
@@ -153,7 +159,10 @@ class AiClient(baseHttp: OkHttpClient, private val onFreeRequest: () -> Unit = {
     }
 
     /** Model ids the key can use, for the model picker in Settings. */
-    suspend fun listModels(provider: AiProvider, apiKey: String, customBaseUrl: String = ""): List<String> =
+    suspend fun listModels(
+        provider: AiProvider, apiKey: String, customBaseUrl: String = "",
+        onInputs: (String, ModelInputs) -> Unit = { _, _ -> },
+    ): List<String> =
         withContext(Dispatchers.IO) {
             if (apiKey.isBlank()) throw AiException("Enter an API key first.")
             when (provider) {
@@ -162,11 +171,15 @@ class AiClient(baseHttp: OkHttpClient, private val onFreeRequest: () -> Unit = {
                     val base = if (provider == AiProvider.OPENAI) OPENAI_BASE else customBase(AiConfig(provider, apiKey, "", customBaseUrl))
                     if (provider == AiProvider.CUSTOM && isAzure(base)) return@withContext azureDeployments(base, apiKey)
                     val body = get(joinUrl(base, "models"), authHeaders(provider, base, apiKey))
-                    val ids = body["data"]?.jsonArray.orEmpty().mapNotNull { it.jsonObject["id"]?.jsonPrimitive?.contentOrNull }
+                    val ids = body["data"]?.jsonArray.orEmpty().mapNotNull {
+                        val id = it.jsonObject["id"]?.jsonPrimitive?.contentOrNull ?: return@mapNotNull null
+                        ModelInputs.reported(it.jsonObject)?.let { caps -> onInputs(id, caps) }
+                        id
+                    }
                     if (provider == AiProvider.OPENAI) {
                         ids.filter { id ->
                             (id.startsWith("gpt-") || id.startsWith("o")) &&
-                                listOf("audio", "realtime", "transcribe", "tts", "image", "search", "embedding", "moderation")
+                                listOf("realtime", "transcribe", "tts", "image", "search", "embedding", "moderation")
                                     .none { id.contains(it) }
                         }
                     } else ids
@@ -305,6 +318,10 @@ class AiClient(baseHttp: OkHttpClient, private val onFreeRequest: () -> Unit = {
             "cannot read image" in detail ||
             ("vision" in detail && ("not" in detail || "unsupported" in detail || "disable" in detail))
 
+    private fun ChatMessage.mediaPrompt() = content.ifBlank {
+        if (audio.isEmpty()) IMAGE_FALLBACK_PROMPT else "Please analyze the attached media."
+    }
+
     private fun openAiBody(
         c: AiConfig, system: String, messages: List<ChatMessage>,
         maxTokens: Int, tokenParam: String?, jsonMode: Boolean, includeImages: Boolean = true,
@@ -335,9 +352,9 @@ class AiClient(baseHttp: OkHttpClient, private val onFreeRequest: () -> Unit = {
                 messages.forEach { m ->
                     addJsonObject {
                         put("role", if (m.role == ChatMessage.Role.USER) "user" else "assistant")
-                        if (m.images.isEmpty()) {
+                        if (m.images.isEmpty() && m.audio.isEmpty()) {
                             put("content", m.content)
-                        } else if (!includeImages) {
+                        } else if (!includeImages && m.audio.isEmpty()) {
                             val note = if (m.images.size == 1) {
                                 "[Attached image omitted — current model is text-only]"
                             } else {
@@ -348,9 +365,18 @@ class AiClient(baseHttp: OkHttpClient, private val onFreeRequest: () -> Unit = {
                             putJsonArray("content") {
                                 addJsonObject {
                                     put("type", "text")
-                                    put("text", m.content.ifBlank { IMAGE_FALLBACK_PROMPT })
+                                    put("text", m.mediaPrompt())
                                 }
-                                m.images.forEach { img ->
+                                m.audio.forEach { clip ->
+                                    addJsonObject {
+                                        put("type", "input_audio")
+                                        putJsonObject("input_audio") {
+                                            put("format", if (clip.mimeType == "audio/wav") "wav" else "mp3")
+                                            put("data", clip.base64)
+                                        }
+                                    }
+                                }
+                                if (includeImages) m.images.forEach { img ->
                                     addJsonObject {
                                         put("type", "image_url")
                                         putJsonObject("image_url") {
@@ -378,7 +404,7 @@ class AiClient(baseHttp: OkHttpClient, private val onFreeRequest: () -> Unit = {
                 mergeTurns(messages).forEach { m ->
                     addJsonObject {
                         put("role", if (m.role == ChatMessage.Role.USER) "user" else "assistant")
-                        if (m.images.isEmpty()) {
+                        if (m.images.isEmpty() && m.audio.isEmpty()) {
                             put("content", m.content)
                         } else {
                             putJsonArray("content") {
@@ -394,7 +420,7 @@ class AiClient(baseHttp: OkHttpClient, private val onFreeRequest: () -> Unit = {
                                 }
                                 addJsonObject {
                                     put("type", "text")
-                                    put("text", m.content.ifBlank { IMAGE_FALLBACK_PROMPT })
+                                    put("text", m.mediaPrompt())
                                 }
                             }
                         }
@@ -423,12 +449,8 @@ class AiClient(baseHttp: OkHttpClient, private val onFreeRequest: () -> Unit = {
                     addJsonObject {
                         put("role", if (m.role == ChatMessage.Role.USER) "user" else "model")
                         putJsonArray("parts") {
-                            if (m.content.isNotBlank() || m.images.isEmpty()) {
-                                addJsonObject { put("text", m.content.ifBlank { IMAGE_FALLBACK_PROMPT }) }
-                            } else {
-                                addJsonObject { put("text", IMAGE_FALLBACK_PROMPT) }
-                            }
-                            m.images.forEach { img ->
+                            addJsonObject { put("text", m.mediaPrompt()) }
+                            (m.images + m.audio).forEach { img ->
                                 addJsonObject {
                                     putJsonObject("inlineData") {
                                         put("mimeType", img.mimeType)
@@ -467,7 +489,7 @@ class AiClient(baseHttp: OkHttpClient, private val onFreeRequest: () -> Unit = {
             val last = out.lastOrNull()
             if (last != null && last.role == m.role) {
                 val mergedText = listOf(last.content, m.content).filter { it.isNotBlank() }.joinToString("\n\n")
-                out[out.lastIndex] = last.copy(content = mergedText, images = last.images + m.images)
+                out[out.lastIndex] = last.copy(content = mergedText, images = last.images + m.images, audio = last.audio + m.audio)
             } else out += m
         }
         return out
@@ -514,6 +536,12 @@ class AiClient(baseHttp: OkHttpClient, private val onFreeRequest: () -> Unit = {
                     }
                 }
                 if (!res.isSuccessful) {
+                    if (isDegradedFunction(res.code, text)) {
+                        throw AiException(
+                            "The provider has temporarily disabled this model. Choose another model in Settings or try again later.",
+                            code = res.code,
+                        )
+                    }
                     val detail = errorDetail(parsed, text)
                     throw AiException(errorMessage(res.code, detail), code = res.code, detail = detail)
                 }
@@ -525,6 +553,9 @@ class AiClient(baseHttp: OkHttpClient, private val onFreeRequest: () -> Unit = {
             throw AiException("Network error: ${e.message ?: "check your connection"}", e)
         }
     }
+
+    private fun isDegradedFunction(code: Int, body: String) =
+        code == 400 && body.contains("degraded function cannot be invoked", ignoreCase = true)
 
     /** Only explicit availability failures can trigger a second model. Never show provider payloads. */
     private fun freeRequestError(code: Int, body: String, retry: String?): AiException {
@@ -542,7 +573,7 @@ class AiClient(baseHttp: OkHttpClient, private val onFreeRequest: () -> Unit = {
             code == 403 -> failed("OpenRouter denied access. Check your account permissions or choose a different model.")
             code in listOf(404, 503) && privacy ->
                 failed("No provider matches your data policy. Choose another model or review your OpenRouter privacy settings.")
-            code == 400 && "degraded function cannot be invoked" in reason ->
+            isDegradedFunction(code, body) ->
                 failed("The model provider’s server is temporarily unavailable. Choose another free model or try later.", true)
             code == 400 && "response_format" in reason ->
                 failed("This model doesn’t support JSON mode.", parameter = "response_format")

@@ -54,6 +54,12 @@ data class Conversation(
     val messages: List<StoredMessage> = emptyList(),
 )
 
+internal fun List<StoredMessage>.turnAt(id: String): List<StoredMessage> {
+    val start = indexOfFirst { it.fromUser && it.id == id }
+    if (start < 0) return emptyList()
+    return listOf(this[start]) + drop(start + 1).takeWhile { !it.fromUser }
+}
+
 @Serializable
 data class ChatState(
     val conversations: List<Conversation> = emptyList(),
@@ -111,6 +117,27 @@ class ChatRepository(context: Context) {
         }
     }
 
+    suspend fun removeTurn(id: String, restoreDraft: Boolean): StoredMessage? {
+        var removed = emptyList<StoredMessage>()
+        store.updateData { state ->
+            val chat = state.current ?: return@updateData state
+            val turn = chat.messages.turnAt(id)
+            if (turn.isEmpty() || (restoreDraft && turn.last() != chat.messages.last())) return@updateData state
+            removed = turn
+            val remaining = chat.messages - turn.toSet()
+            val others = state.conversations.filterNot { it.id == chat.id }
+            if (remaining.isEmpty()) state.copy(currentId = null, conversations = others)
+            else {
+                val title = if (chat.messages.first().id == id) remaining.firstOrNull { it.fromUser }?.let(::titleFrom).orEmpty()
+                    else chat.title
+                state.copy(conversations = listOf(chat.copy(messages = remaining, title = title, updatedAt = System.currentTimeMillis())) + others)
+            }
+        }
+        val discarded = if (restoreDraft) removed.drop(1) else removed
+        withContext(Dispatchers.IO) { imageStore.deleteFiles(discarded.flatMap { it.images }.map { it.fileName }) }
+        return removed.firstOrNull()
+    }
+
     suspend fun updateMessage(id: String, transform: (StoredMessage) -> StoredMessage) {
         store.updateData { s ->
             s.copy(conversations = s.conversations.map { c ->
@@ -139,6 +166,7 @@ class ChatRepository(context: Context) {
     private fun titleFrom(m: StoredMessage): String = when {
         !m.fromUser -> ""
         m.content.isNotBlank() -> m.content.trim().lineSequence().first().take(60)
+        m.images.any { it.isAudio } -> "Audio"
         m.images.size == 1 -> "Photo"
         m.images.isNotEmpty() -> "${m.images.size} photos"
         else -> ""

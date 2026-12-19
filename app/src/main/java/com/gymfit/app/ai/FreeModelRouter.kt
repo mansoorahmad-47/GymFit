@@ -28,10 +28,12 @@ internal class FreeModelRouter(
         val settings = checkedSettings(before)
         val candidates = settings.visibleFreeModels()
         val selected = settings.modelFor(provider)
+        val currentAudio = messages.any { it.audio.isNotEmpty() }
         val currentPhoto = messages.lastOrNull()?.images?.isNotEmpty() == true
         val primary = if (selected == FREE_ROUTER) {
-            candidates.firstOrNull { !currentPhoto || it.images }
+            candidates.firstOrNull { (!currentPhoto || it.images) && (!currentAudio || it.audio) }
         } else candidates.firstOrNull { it.id == selected }
+        if (currentAudio && primary?.audio != true) throw AiException("Choose a model that accepts these attachments.")
         if (currentPhoto && primary?.images != true) {
             throw AiException("No photo model is selected for this request. Review photo options or remove the attachment.")
         }
@@ -47,7 +49,7 @@ internal class FreeModelRouter(
         } else messages
         val now = clock()
         val backup = candidates.firstOrNull {
-            it.id != primary.id && (!hasPhotos || !primary.images || it.images) &&
+            it.id != primary.id && (!currentAudio || it.audio) && (!hasPhotos || !primary.images || it.images) &&
                 !it.id.startsWith("~") && !coolingDown(it.id, now)
         }
         val attempts = if (backup != null && coolingDown(primary.id, now)) listOf(backup)
@@ -57,6 +59,7 @@ internal class FreeModelRouter(
             val latest = if (index == 0) settings else checkedSettings(settings)
             val route = latest.freeModel(model.id)
                 ?: throw AiException("The available models changed. Please try again.")
+            if (currentAudio && !route.audio) throw AiException("Audio support changed. Please select another model.")
             val config = AiConfig(
                 provider, apiKey, route.id, freeModel = route,
                 allowModelDataCollection = latest.allowFreeModelDataCollection,

@@ -77,6 +77,17 @@ class FreeModelRouterTest {
     private fun modelIds() = requests.map { it.getValue("model").jsonPrimitive.content }
 
     @Test
+    fun automaticMixedMediaSkipsIneligibleProvidersAndTextOnlyBackups() {
+        val omni = second.copy(images = true, audio = true)
+        settings = settings.copy(aiModels = mapOf(slot to FREE_ROUTER),
+            freeModels = listOf(first, collector.copy(audio = true), omni))
+        respond = { ok }
+        ask(photo.copy(audio = listOf(ChatImageData("audio/wav", "SOUND"))))
+        assertEquals(listOf(omni.id), modelIds())
+        assertTrue("SOUND" in requests.single().toString())
+    }
+
+    @Test
     fun degradedModelUsesOnePrivateBackupAndTemporarilySkipsTheOutage() {
         assertEquals("OK", ask())
         assertEquals(listOf(first.id, second.id), modelIds())

@@ -68,6 +68,8 @@ import com.gymfit.app.ai.AiProvider
 import com.gymfit.app.ai.FREE_ROUTER
 import com.gymfit.app.data.settings.AiEndpoint
 import com.gymfit.app.data.settings.AppSettings
+import com.gymfit.app.data.settings.inputsFor
+import com.gymfit.app.data.settings.ModelInputs
 import com.gymfit.app.ui.theme.GymFit
 import com.gymfit.app.ui.theme.GymFitType
 import kotlinx.coroutines.launch
@@ -100,11 +102,11 @@ fun ModelChip(settings: AppSettings, endpoint: AiEndpoint, onClick: () -> Unit, 
             tint = c.accentText,
             modifier = Modifier.size(16.dp),
         )
-        Text(
-            label, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            style = GymFitType.meta.copy(fontWeight = GymFitType.bodyStrong.fontWeight), color = c.ink,
-            modifier = Modifier.weight(1f, fill = false).padding(start = 6.dp),
-        )
+        Column(Modifier.weight(1f, fill = false).padding(start = 6.dp)) {
+            Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                style = GymFitType.meta.copy(fontWeight = GymFitType.bodyStrong.fontWeight), color = c.ink)
+            if (model.isNotBlank()) Text(settings.inputsFor(endpoint).label, style = GymFitType.caption, color = c.inkMuted)
+        }
         Icon(Icons.Default.ArrowDropDown, contentDescription = null, tint = c.inkMuted, modifier = Modifier.size(20.dp))
     }
 }
@@ -181,13 +183,13 @@ fun ModelPickerSheet(
             container.coach.refreshFreeModels()
         }
         endpoints.filter {
-            it.provider != AiProvider.OPENROUTER_FREE && s.hasKey(it.id) && s.aiModelOptions[it.id] == null
+            it.provider != AiProvider.OPENROUTER_FREE && s.hasKey(it.id) && (s.aiModelOptions[it.id] == null || (!AiClient.isAzure(it.baseUrl) && it.id !in s.modelInputs))
         }.forEach { refresh(it) }
     }
 
     fun freeDescription(id: String): String {
         val model = s.freeModel(id)
-        val format = if (model?.images == true) "Photos + text" else "Text only"
+        val format = ModelInputs(model?.images == true, model?.audio == true, model?.features.orEmpty()).description
         return when {
             id == FREE_ROUTER -> "$format · Chooses an eligible model"
             id == s.recommendedFreeModel().id -> "Recommended · $format"
@@ -246,7 +248,7 @@ fun ModelPickerSheet(
                         ModelRow(
                             primary = s.modelDisplayName(ep.id, m),
                             secondary = if (ep.provider == AiProvider.OPENROUTER_FREE) "Free AI · ${freeDescription(m)}"
-                                else if (alias.isNotBlank()) "${ep.shortLabel} · $m" else ep.shortLabel,
+                                else s.inputsFor(ep, m).description + " · " + ep.shortLabel + if (alias.isNotBlank()) " · $m" else "",
                             selected = selected,
                             favorite = true,
                             onSelect = { choose(ep, m) },
@@ -337,7 +339,7 @@ fun ModelPickerSheet(
                         val selected = s.modelFor(ep) == m && (!switchProvider || activeEndpoint?.id == ep.id)
                         ModelRow(
                             primary = s.modelDisplayName(ep.id, m),
-                            secondary = if (free) freeDescription(m) else alias.takeIf { it.isNotBlank() }?.let { m },
+                            secondary = if (free) freeDescription(m) else s.inputsFor(ep, m).description + if (alias.isNotBlank()) " · $m" else "",
                             selected = selected,
                             favorite = s.isFavorite(ep.id, m),
                             onSelect = { choose(ep, m) },
@@ -388,8 +390,10 @@ fun ModelPickerSheet(
             endpoint = ep,
             modelId = modelId,
             currentAlias = s.modelAlias(ep.id, modelId),
-            onSave = { nextAlias ->
-                container.appScope.launch { container.settings.setModelAlias(ep.id, modelId, nextAlias) }
+            initial = s.inputsFor(ep, modelId),
+            overridden = s.modelKey(ep.id, modelId) in s.inputOverrides,
+            onSave = { nextAlias, inputs ->
+                container.appScope.launch { container.settings.setModelDetails(ep.id, modelId, nextAlias, inputs) }
             },
             onDismiss = { renaming = null },
         )
@@ -420,7 +424,7 @@ private fun ModelRow(
                     secondary,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
+                    maxLines = 5,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -449,15 +453,19 @@ private fun RenameModelDialog(
     endpoint: AiEndpoint,
     modelId: String,
     currentAlias: String,
-    onSave: (String) -> Unit,
+    initial: ModelInputs,
+    overridden: Boolean,
+    onSave: (String, ModelInputs?) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val c = GymFit.colors
+    var inputs by remember(endpoint.id, modelId) { mutableStateOf(initial) }
+    val custom = endpoint.provider == AiProvider.CUSTOM
     var alias by remember(endpoint.id, modelId) { mutableStateOf(currentAlias) }
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = c.surface,
-        title = { Text("Rename model", style = GymFitType.title, color = c.ink) },
+        title = { Text(if (custom) "Model settings" else "Rename model", style = GymFitType.title, color = c.ink) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("${endpoint.shortLabel} · $modelId", style = GymFitType.caption, color = c.inkMuted)
@@ -471,17 +479,30 @@ private fun RenameModelDialog(
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth(),
                 )
+                if (custom) {
+                    Text("Supported uploads", style = GymFitType.bodyStrong, color = c.ink)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(inputs.photos, { inputs = inputs.copy(photos = it) })
+                        Text("Photos", color = c.ink)
+                        Checkbox(inputs.audio, { inputs = inputs.copy(audio = it) })
+                        Text("Audio", color = c.ink)
+                    }
+                    Text("Only enable uploads your server accepts.", style = GymFitType.caption, color = c.inkMuted)
+                }
             }
         },
         confirmButton = {
-            TextButton(onClick = { onSave(alias.trim()); onDismiss() }) {
+            TextButton(onClick = {
+                onSave(alias.trim(), inputs.takeIf { custom && (overridden || it != initial) })
+                onDismiss()
+            }) {
                 Text("Save", color = c.accentText)
             }
         },
         dismissButton = {
             Row {
-                if (currentAlias.isNotBlank()) {
-                    TextButton(onClick = { onSave(""); onDismiss() }) {
+                if (currentAlias.isNotBlank() || overridden) {
+                    TextButton(onClick = { onSave("", null); onDismiss() }) {
                         Text("Reset", color = c.inkMuted)
                     }
                 }
@@ -585,7 +606,7 @@ internal fun OpenRouterDataPrivacy(settings: AppSettings, modifier: Modifier = M
             Text("Allow data-collecting models", style = GymFitType.bodyStrong, color = GymFit.colors.ink)
             Text(
                 when {
-                    allowed -> "Providers may store chats and photos or use them for training."
+                    allowed -> "Providers may store chats, photos and audio or use them for training."
                     settings.freeModels.any { it.images } && settings.visibleFreeModels().none { it.images } ->
                         "No free photo models currently match this privacy setting. You can keep collection off and use another connection for photos."
                     else -> "Only free models with verified private providers are shown."
@@ -604,7 +625,7 @@ internal fun OpenRouterDataPrivacy(settings: AppSettings, modifier: Modifier = M
             onDismissRequest = { confirming = false },
             title = { Text("Allow data-collecting models?") },
             text = {
-                Text("Providers may store and train on your recent messages, workout details and photos, including earlier messages in this chat. " +
+                Text("Providers may store and train on your recent messages, workout details, photos and audio, including earlier messages in this chat. " +
                     "This applies to Automatic and backup models too. Your OpenRouter account rules still apply.")
             },
             confirmButton = { TextButton(onClick = { change(true) }) { Text("Allow") } },

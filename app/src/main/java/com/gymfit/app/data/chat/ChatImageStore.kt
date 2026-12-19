@@ -23,7 +23,9 @@ import java.io.FileOutputStream
 data class StoredChatImage(
     val fileName: String,
     val mimeType: String = "image/jpeg",
-)
+) {
+    val isAudio get() = mimeType.startsWith("audio/")
+}
 
 /** Resizes, normalizes orientation, and stores chat-attached images inside app-private storage. */
 class ChatImageStore(context: Context) {
@@ -32,6 +34,47 @@ class ChatImageStore(context: Context) {
     private val dir = File(appContext.filesDir, "chat_images")
 
     fun fileOf(fileName: String): File = File(dir, fileName)
+
+    suspend fun saveAudio(uri: Uri): StoredChatImage? = withContext(Dispatchers.IO) {
+        val resolver = appContext.contentResolver
+        try {
+            val format = when (resolver.getType(uri)) {
+                "audio/wav", "audio/x-wav", "audio/wave" -> "wav"
+                "audio/mpeg", "audio/mp3" -> "mp3"
+                else -> return@withContext null
+            }
+            val bytes = resolver.openInputStream(uri)?.use { input ->
+                val out = java.io.ByteArrayOutputStream()
+                val buffer = ByteArray(8192)
+                while (true) {
+                    val n = input.read(buffer)
+                    if (n < 0) break
+                    if (out.size() + n > 4 * 1024 * 1024) return@withContext null
+                    out.write(buffer, 0, n)
+                }
+                out.toByteArray()
+            } ?: return@withContext null
+            if (bytes.isEmpty()) return@withContext null
+            dir.mkdirs()
+            val file = fileOf("${newId()}.$format")
+            file.writeBytes(bytes)
+            StoredChatImage(file.name, if (format == "wav") "audio/wav" else "audio/mpeg")
+        } catch (e: Exception) {
+            if (e is CancellationException) throw e
+            null
+        }
+    }
+
+    suspend fun duplicate(files: List<StoredChatImage>) = withContext(Dispatchers.IO) {
+        val copies = files.map { it.copy(fileName = "${newId()}.${fileOf(it.fileName).extension}") }
+        try {
+            files.zip(copies).forEach { (src, dest) -> fileOf(src.fileName).copyTo(fileOf(dest.fileName)) }
+            copies
+        } catch (e: Exception) {
+            deleteFiles(copies.map { it.fileName })
+            throw e
+        }
+    }
 
     suspend fun saveFromUri(uri: Uri): StoredChatImage? = withContext(Dispatchers.IO) {
         try {

@@ -1,6 +1,7 @@
 package com.gymfit.app.ui.coach
 
 import android.net.Uri
+import com.gymfit.app.data.settings.inputsFor
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -32,6 +33,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+
+internal enum class PromptAction { Edit, Undo, Delete }
 
 /** State for the AI coach: the plan builder, the generated plan preview and the (saved) chat. */
 class CoachViewModel(private val container: AppContainer) : ViewModel() {
@@ -78,7 +81,44 @@ class CoachViewModel(private val container: AppContainer) : ViewModel() {
     private var planJob: Job? = null
     private var chatJob: Job? = null
 
-    fun addImages(uris: List<Uri>) {
+    var draft by mutableStateOf("")
+    var focusDraft by mutableStateOf(false)
+
+    internal fun changePrompt(message: StoredMessage, action: PromptAction) {
+        if (sending || attachingImages || generating) return
+        if (action != PromptAction.Delete && (draft.isNotEmpty() || pendingImages.isNotEmpty())) return
+        attachingImages = true
+        viewModelScope.launch {
+            try {
+                when (action) {
+                    PromptAction.Edit -> {
+                        pendingImages = container.chats.imageStore.duplicate(message.images)
+                        draft = message.content
+                        focusDraft = true
+                    }
+                    PromptAction.Undo -> {
+                        val restored = container.chats.removeTurn(message.id, true) ?: return@launch
+                        pendingImages = restored.images
+                        draft = restored.content
+                        focusDraft = true
+                        chatError = null
+                    }
+                    PromptAction.Delete -> {
+                        val latest = messages.value.lastOrNull { it.fromUser }?.id == message.id
+                        if (container.chats.removeTurn(message.id, false) != null && latest) chatError = null
+                    }
+                }
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                chatError = "Couldn't update the prompt. Please try again."
+            } finally {
+                attachingImages = false
+            }
+        }
+    }
+
+    fun addImages(uris: List<Uri>, audio: Boolean = false) {
+        if (attachingImages || sending) return
         if (uris.isEmpty()) return
         val remaining = ChatImageStore.MAX_ATTACHMENTS - pendingImages.size
         if (remaining <= 0) return
@@ -87,10 +127,11 @@ class CoachViewModel(private val container: AppContainer) : ViewModel() {
             attachingImages = true
             chatError = null
             try {
-                val saved = toLoad.mapNotNull { container.chats.imageStore.saveFromUri(it) }
+                val store = container.chats.imageStore
+                val saved = toLoad.mapNotNull { if (audio) store.saveAudio(it) else store.saveFromUri(it) }
                 if (saved.isNotEmpty()) pendingImages = (pendingImages + saved).take(ChatImageStore.MAX_ATTACHMENTS)
                 if (saved.size < toLoad.size) {
-                    chatError = if (saved.isEmpty()) {
+                    chatError = if (audio) "Choose an MP3 or WAV file up to 4 MB." else if (saved.isEmpty()) {
                         "Couldn't read the selected photo. Try another image."
                     } else {
                         "Some photos couldn't be attached."
@@ -134,7 +175,7 @@ class CoachViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     fun send(text: String) {
-        if ((text.isBlank() && pendingImages.isEmpty()) || sending) return
+        if ((text.isBlank() && pendingImages.isEmpty()) || sending || attachingImages) return
         val attached = pendingImages
         pendingImages = emptyList()
         chatError = null
@@ -153,7 +194,7 @@ class CoachViewModel(private val container: AppContainer) : ViewModel() {
 
     /** Asks again after an error, for the last message the user sent. */
     fun retry() {
-        if (sending || messages.value.lastOrNull()?.fromUser != true) return
+        if (sending || attachingImages || messages.value.lastOrNull()?.fromUser != true) return
         chatError = null
         sending = true
         chatJob = viewModelScope.launch {
@@ -168,13 +209,21 @@ class CoachViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     private suspend fun toChatMessages(stored: List<StoredMessage>): List<ChatMessage> {
+        val settings = container.settings.current()
+        val ep = settings.activeEndpoint() ?: error("Choose a model first.")
+        val inputs = settings.inputsFor(ep)
         // Attach base64 images for only the 4 most recent messages that include images to keep payloads bounded.
         val imageMessageIds = stored.filter { it.images.isNotEmpty() }.takeLast(4).map { it.id }.toSet()
         return stored.map { m ->
-            val imgs = if (m.id in imageMessageIds) {
-                m.images.mapNotNull { container.chats.imageStore.loadBase64(it) }
+            val latest = m.id == stored.lastOrNull()?.id
+            val media = if (m.id in imageMessageIds) m.images.mapNotNull { file ->
+                val accepted = if (file.isAudio) latest && inputs.audio else inputs.photos
+                if (accepted) container.chats.imageStore.loadBase64(file) else null
             } else emptyList()
-            m.toChat().copy(images = imgs)
+            if (latest && media.size != m.images.size) error("Check the attachments or choose a model that accepts them.")
+            val (audio, images) = media.partition { it.mimeType.startsWith("audio/") }
+            val content = if (media.size < m.images.size) m.content.ifBlank { "[Earlier attachment omitted]" } else m.content
+            m.toChat().copy(content = content, images = images, audio = audio)
         }
     }
 
@@ -245,23 +294,35 @@ class CoachViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     fun newChat() {
+        if (attachingImages) return
         chatJob?.cancel()
         sending = false
         chatError = null
+        draft = ""
         clearPendingImages()
         viewModelScope.launch { container.chats.newChat() }
     }
 
     fun openChat(id: String) {
+        if (attachingImages) return
         chatJob?.cancel()
         sending = false
         chatError = null
+        draft = ""
         clearPendingImages()
         viewModelScope.launch { container.chats.open(id) }
     }
 
     fun deleteChat(id: String) {
-        viewModelScope.launch { container.chats.delete(id) }
+        if (attachingImages || sending) return
+        viewModelScope.launch {
+            if (container.chats.state.first().currentId == id) {
+                draft = ""
+                clearPendingImages()
+                chatError = null
+            }
+            container.chats.delete(id)
+        }
     }
 
     fun discardResult() {
