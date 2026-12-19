@@ -54,7 +54,9 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.AudioFile
+import androidx.compose.material.icons.outlined.FitnessCenter
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material3.AlertDialog
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
@@ -114,7 +116,6 @@ import com.gymfit.app.ui.components.GfChip
 import com.gymfit.app.ui.components.Hairline
 import com.gymfit.app.ui.components.IconAction
 import com.gymfit.app.ui.components.IntSlider
-import com.gymfit.app.ui.components.ModelChip
 import com.gymfit.app.ui.components.ModelPickerSheet
 import com.gymfit.app.ui.components.Overline
 import com.gymfit.app.ui.components.PrimaryButton
@@ -155,7 +156,6 @@ fun CoachScreen(nav: AppNavigator) {
     val drawer = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
     val focus = LocalFocusManager.current
-    val chats by vm.messages.collectAsStateWithLifecycle()
     fun closeDrawer() {
         focus.clearFocus()
         scope.launch { drawer.close() }
@@ -185,10 +185,6 @@ fun CoachScreen(nav: AppNavigator) {
             ModalDrawerSheet(drawerContainerColor = c.bg) {
                 CoachHistory(vm, onDismiss = { mode = 1; closeDrawer() },
                     build = { mode = 0; closeDrawer() },
-                    fromChat = if (chats.isNotEmpty()) ({
-                        closeDrawer()
-                        vm.planFromChat { mode = 0 }
-                    }) else null,
                     settings = { closeDrawer(); nav.tab(SettingsRoute) })
             }
         },
@@ -198,16 +194,10 @@ fun CoachScreen(nav: AppNavigator) {
                 verticalAlignment = Alignment.CenterVertically) {
                 if (endpoint != null) IconAction(Icons.Filled.Menu, "Open chats", enabled = !vm.busy,
                     onClick = { focus.clearFocus(); scope.launch { drawer.open() } })
-                if (endpoint != null && mode == 1) {
-                    Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-                        ModelChip(s, endpoint, onClick = { if (!vm.busy) pickingModel = true })
-                    }
-                    IconAction(Icons.Outlined.EditNote, "New chat", enabled = !vm.busy, onClick = vm::newChat)
-                } else {
-                    Text(if (endpoint == null) "AI Coach" else "Build a plan", style = GymFitType.title, color = c.ink,
-                        modifier = Modifier.padding(start = 8.dp).weight(1f))
-                    if (endpoint != null) TextAction("Chat", onClick = { mode = 1 })
-                }
+                Text(if (mode == 0 && endpoint != null) "Build a plan" else "AI Coach",
+                    style = GymFitType.title, color = c.ink,
+                    modifier = Modifier.padding(start = 8.dp).weight(1f))
+                if (endpoint != null && mode == 0) TextAction("Chat", onClick = { mode = 1 })
             }
             if (endpoint == null) {
                 LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -232,7 +222,14 @@ fun CoachScreen(nav: AppNavigator) {
                     )
                 }
             }
-            if (mode == 0) PlanBuilder(vm, nav) else Chat(vm, s, endpoint, onOpenModelPicker = { pickingModel = true })
+            if (mode == 0) PlanBuilder(vm, nav) else Chat(
+                vm, s, endpoint,
+                onOpenModelPicker = { pickingModel = true },
+                onCreatePlan = {
+                    focus.clearFocus()
+                    vm.planFromChat { mode = 0 }
+                },
+            )
         }
     }
 
@@ -471,6 +468,7 @@ private fun Chat(
     settings: AppSettings,
     endpoint: AiEndpoint,
     onOpenModelPicker: () -> Unit,
+    onCreatePlan: () -> Unit,
 ) {
     val c = GymFit.colors
     val messages by vm.messages.collectAsStateWithLifecycle()
@@ -544,6 +542,19 @@ private fun Chat(
                         else confirm = m to action
                     }
                     if (m.changes.isNotEmpty()) ChangesCard(m, canUndo = vm.canUndo(m, plan), onUndo = { vm.undo(m) })
+                    if (!m.fromUser && m.id == messages.lastOrNull()?.id && !vm.generating) {
+                        Row(
+                            Modifier.padding(top = 6.dp).clip(RoundedCornerShape(24.dp))
+                                .border(1.dp, c.borderControl, RoundedCornerShape(24.dp))
+                                .clickable(enabled = !vm.busy, role = Role.Button, onClick = onCreatePlan)
+                                .heightIn(min = 48.dp).padding(horizontal = 16.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Icon(Icons.Filled.AutoAwesome, null, tint = c.accentText, modifier = Modifier.size(18.dp))
+                            Text("Create a plan from this chat", style = GymFitType.meta, color = c.ink)
+                        }
+                    }
                 }
                 if (vm.sending) {
                     item {
@@ -814,7 +825,6 @@ private fun CoachHistory(
     vm: CoachViewModel,
     onDismiss: () -> Unit,
     build: () -> Unit,
-    fromChat: (() -> Unit)?,
     settings: () -> Unit,
 ) {
     val c = GymFit.colors
@@ -831,14 +841,27 @@ private fun CoachHistory(
     Column(Modifier.fillMaxSize().padding(horizontal = 14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("AI Coach", style = GymFitType.title, color = c.ink, modifier = Modifier.weight(1f).padding(start = 8.dp))
-            IconAction(Icons.Outlined.EditNote, "New chat", enabled = !vm.busy, onClick = { vm.newChat(); onDismiss() })
+            IconAction(Icons.Outlined.Settings, "Settings", onClick = settings, tint = c.inkMuted)
         }
         OutlinedTextField(query, { query = it }, singleLine = true, modifier = Modifier.fillMaxWidth(),
             leadingIcon = { Icon(Icons.Outlined.Search, null) }, placeholder = { Text("Search chats") },
             shape = CircleShape, colors = gfTextFieldColors())
         if (query.isBlank()) {
-            TextAction("Build a plan", onClick = build)
-            if (fromChat != null) TextAction("Create plan from this chat", onClick = fromChat)
+            Row(
+                Modifier.fillMaxWidth().padding(vertical = 16.dp)
+                    .clip(RoundedCornerShape(16.dp)).background(c.surfaceRaised)
+                    .clickable(enabled = !vm.busy, role = Role.Button, onClick = build)
+                    .padding(horizontal = 14.dp, vertical = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Icon(Icons.Outlined.FitnessCenter, null, tint = c.accentText)
+                Column(Modifier.weight(1f)) {
+                    Text("Build a plan", style = GymFitType.bodyStrong, color = c.ink)
+                    Text("Start with your goals and equipment", style = GymFitType.caption, color = c.inkMuted)
+                }
+                Icon(Icons.Filled.ChevronRight, null, tint = c.inkMuted)
+            }
         }
         Hairline()
         Overline(if (query.isBlank()) "Recent chats" else "Search results")
@@ -867,7 +890,17 @@ private fun CoachHistory(
             }
         }
         Hairline()
-        TextAction("Settings", onClick = settings)
+        PrimaryButton(
+            "New chat",
+            onClick = {
+                query = ""
+                vm.newChat()
+                onDismiss()
+            },
+            modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
+            icon = Icons.Outlined.EditNote,
+            enabled = !vm.busy,
+        )
     }
     deleting?.let { id ->
         AlertDialog(onDismissRequest = { deleting = null }, title = { Text("Delete chat?") },

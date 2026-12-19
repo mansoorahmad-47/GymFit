@@ -90,7 +90,7 @@ class AiClient(baseHttp: OkHttpClient, private val onFreeRequest: () -> Unit = {
         maxTokens: Int = 16000,
     ): String = withContext(Dispatchers.IO) {
         if (config.apiKey.isBlank()) throw AiException("Add your ${config.provider.shortLabel} API key in Settings first.")
-        if (config.model.isBlank()) throw AiException("Choose a ${config.provider.shortLabel} model: tap the model name at the top of AI Coach.")
+        if (config.model.isBlank()) throw AiException("Choose a ${config.provider.shortLabel} model: tap the message field in AI Coach, then tap the model name.")
         when (config.provider) {
             AiProvider.OPENROUTER_FREE -> {
                 val picked = config.freeModel

@@ -2,19 +2,16 @@
 
 package com.gymfit.app.ui.components
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -24,8 +21,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
@@ -59,7 +54,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -76,43 +70,6 @@ import com.gymfit.app.data.settings.ModelInputs
 import com.gymfit.app.ui.theme.GymFit
 import com.gymfit.app.ui.theme.GymFitType
 import kotlinx.coroutines.launch
-
-/** Shows the active model (using any custom nickname) and opens the model picker. */
-@Composable
-fun ModelChip(settings: AppSettings, endpoint: AiEndpoint, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val c = GymFit.colors
-    val model = settings.modelFor(endpoint)
-    val alias = settings.modelAlias(endpoint.id, model)
-    val fav = model.isNotBlank() && settings.isFavorite(endpoint.id, model)
-    val label = when {
-        alias.isNotBlank() -> alias
-        endpoint.provider == AiProvider.OPENROUTER_FREE -> settings.modelDisplayName(endpoint.id, model).substringAfter(": ")
-        else -> "${endpoint.shortLabel} · ${model.ifBlank { "choose model" }}"
-    }
-    Row(
-        modifier
-            .widthIn(max = 220.dp)
-            .heightIn(min = 40.dp)
-            .clip(RoundedCornerShape(999.dp))
-            .background(c.surfaceRaised)
-            .clickable(role = Role.Button, onClickLabel = "Change model", onClick = onClick)
-            .padding(start = 12.dp, end = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(
-            if (fav) Icons.Filled.Star else Icons.Default.AutoAwesome,
-            contentDescription = null,
-            tint = c.accentText,
-            modifier = Modifier.size(16.dp),
-        )
-        Column(Modifier.weight(1f, fill = false).padding(start = 6.dp)) {
-            Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                style = GymFitType.meta.copy(fontWeight = GymFitType.bodyStrong.fontWeight), color = c.ink)
-            if (model.isNotBlank()) Text(settings.inputsFor(endpoint).label, style = GymFitType.caption, color = c.inkMuted)
-        }
-        Icon(Icons.Default.ArrowDropDown, contentDescription = null, tint = c.inkMuted, modifier = Modifier.size(20.dp))
-    }
-}
 
 /**
  * Bottom sheet listing user-starred Favourites followed by the models of every endpoint in [endpoints].
