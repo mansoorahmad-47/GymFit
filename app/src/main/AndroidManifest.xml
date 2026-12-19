@@ -18,6 +18,20 @@
         android:theme="@style/Theme.GymFit.Starting"
         tools:targetApi="33">
 
+        <!-- Only restores the existing task. The OAuth callback stays on loopback. -->
+        <activity
+            android:name=".OpenRouterReturnActivity"
+            android:exported="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="${applicationId}" android:host="openrouter" android:path="/return" />
+            </intent-filter>
+        </activity>
+
         <activity
             android:name=".MainActivity"
             android:exported="true"

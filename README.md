@@ -35,8 +35,8 @@ Gemini design a plan for you.
 - **AI coach.** The plan builder takes your goal, level, equipment, time, priorities and
   injuries, and the AI selects the exercises from the app's catalog. The coach chat is saved,
   can create a plan from the conversation, and can edit your current plan for you (with undo).
-  It works with OpenAI, Anthropic, Google Gemini
-  or any OpenAI-compatible API, using your own API key.
+  Sign in to OpenRouter for free models, or bring a key for OpenAI, Anthropic, Google Gemini
+  or another OpenAI-compatible API.
 - **In-app updates (GitHub build).** Each time you open the app it checks GitHub Releases
   and pops up "Update available". **Update now** downloads the new APK, verifies it and
   installs it **over** the existing app, so your plans are kept.
@@ -178,15 +178,40 @@ Users can also check manually, skip a version, or turn off automatic download in
 - Play App Signing: you can let Google manage the app signing key, or upload your own
   (`gymfit-release.jks`). If you upload your own, sideloaded GitHub APKs and Play installs
   share the same signature.
-- You'll need a privacy policy and the Data safety form. GymFit stores plans and settings
-  on the device only. The only data sent off the device is AI coach messages, sent to the
-  AI provider the user configured with their own key. There's no analytics or tracking.
+- You'll need a privacy policy and the Data safety form. Describe the optional AI connections,
+  including OpenRouter authentication, quota checks and the data sent for coaching (see below).
 - Keep `targetSdk` current (Play raises the minimum every year; it's 36 now).
 
 ## AI coach
 
-In **Settings → AI coach**, add a key for one or more providers, pick a model (or tap
-**Load models**), then **Save & test**.
+### Free AI Coach
+
+1. Open **AI Coach → Connect free AI**. If you already have a provider, go to
+   **Settings → AI coach** to connect without removing it.
+2. Sign in to OpenRouter in your browser using Google or another available sign-in method.
+   Approve GymFit, then tap **Return to GymFit** or close the tab. GymFit selects Free AI.
+3. Choose **Build a plan** or **Chat**. The counter shows requests left on your OpenRouter
+   account across apps. Tap refresh to recheck it. If OpenRouter doesn't report a count,
+   GymFit shows that it's unavailable. The daily counter resets at midnight UTC.
+
+GymFit uses [OpenRouter OAuth with PKCE](https://openrouter.ai/docs/guides/overview/auth/oauth).
+The browser may show `127.0.0.1` and a port number. This is a temporary address on your own
+phone. No GymFit server or developer key is required. If the browser can't return, switch
+back to GymFit and choose **Use a one-time code instead**. Approve the new sign-in and
+paste the single-use authorization code into GymFit. Restart sign-in if the app closed or
+the session expired.
+
+The [free router](https://openrouter.ai/docs/guides/routing/routers/free-router) chooses a
+model per request. GymFit sets zero price limits, excludes providers that collect prompts for
+training and never retries on a paid connection. Free models can be busy or unavailable,
+especially for images. [Account limits](https://openrouter.ai/docs/api_reference/limits)
+can change. **Disconnect** removes the local credential. **Manage access** opens OpenRouter
+to revoke the key there. To use a different connection, explicitly select it.
+
+### Manual connections
+
+In **Settings → Your API connections**, add a key for one or more providers, pick a model,
+then tap **Save and test**. Manually configured models can incur charges.
 
 | Provider | Get a key | Notes |
 |----------|-----------|-------|
@@ -195,10 +220,14 @@ In **Settings → AI coach**, add a key for one or more providers, pick a model 
 | Gemini (Google) | aistudio.google.com/apikey | `generateContent`, JSON output for plans |
 | OpenAI-compatible | OpenRouter, Groq, Together, … | set the base URL, e.g. `https://openrouter.ai/api/v1` |
 
-Keys are encrypted with the Android Keystore and excluded from backups. Requests go
-directly from the phone to the provider, and the provider bills usage to the user's
-account. The coach is only given the app's exercise catalog, so every exercise it picks
-has an animation and a muscle map. Unknown exercises are dropped and listed.
+### Data sent to the coach
+
+Keys are encrypted with the Android Keystore and excluded from backups. The phone sends
+requests directly to the selected service. With Free AI, OpenRouter forwards the prompt to
+a selected model provider. Depending on the feature, requests include the exercise catalog,
+current plan, workout preferences and notes, recent chat history and photos. This can include
+earlier messages when switching providers in an existing chat. Start a new chat to leave
+that history out. Unknown exercises in generated plans are dropped and listed.
 
 **Chat** conversations are saved on the phone (Chat → history to reopen or delete them).
 The coach also sees the current plan and can change it when asked ("add face pulls to Pull A",

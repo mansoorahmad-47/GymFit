@@ -1,8 +1,7 @@
 package com.gymfit.app.ai
 
 /**
- * Supported AI backends. The user brings their own API key; requests go
- * directly from the phone to the chosen provider.
+ * Each connection uses the user's account, either through sign-in or a manual key.
  */
 enum class AiProvider(
     val id: String,
@@ -13,6 +12,15 @@ enum class AiProvider(
     val keyUrl: String?,
     val keyHint: String,
 ) {
+    OPENROUTER_FREE(
+        id = "openrouter_free",
+        label = "OpenRouter Free",
+        shortLabel = "Free AI",
+        defaultModel = FREE_ROUTER,
+        suggestedModels = listOf(FREE_ROUTER),
+        keyUrl = null,
+        keyHint = "",
+    ),
     OPENAI(
         id = "openai",
         label = "ChatGPT (OpenAI)",
@@ -54,3 +62,5 @@ enum class AiProvider(
         fun fromId(id: String?): AiProvider? = entries.firstOrNull { it.id == id }
     }
 }
+
+const val FREE_ROUTER = "openrouter/free"

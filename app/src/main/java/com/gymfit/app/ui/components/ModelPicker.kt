@@ -75,7 +75,11 @@ fun ModelChip(settings: AppSettings, endpoint: AiEndpoint, onClick: () -> Unit, 
     val model = settings.modelFor(endpoint)
     val alias = settings.modelAlias(endpoint.id, model)
     val fav = model.isNotBlank() && settings.isFavorite(endpoint.id, model)
-    val label = alias.ifBlank { "${endpoint.shortLabel} · ${model.ifBlank { "choose model" }}" }
+    val label = when {
+        alias.isNotBlank() -> alias
+        endpoint.provider == AiProvider.OPENROUTER_FREE -> endpoint.shortLabel
+        else -> "${endpoint.shortLabel} · ${model.ifBlank { "choose model" }}"
+    }
     Row(
         modifier
             .widthIn(max = 220.dp)
@@ -167,7 +171,9 @@ fun ModelPickerSheet(
 
     // Fetch the list the first time an endpoint is shown.
     LaunchedEffect(Unit) {
-        endpoints.filter { s.hasKey(it.id) && s.aiModelOptions[it.id] == null }.forEach { refresh(it) }
+        endpoints.filter {
+            it.provider != AiProvider.OPENROUTER_FREE && s.hasKey(it.id) && s.aiModelOptions[it.id] == null
+        }.forEach { refresh(it) }
     }
 
     val needle = query.trim()
@@ -217,7 +223,7 @@ fun ModelPickerSheet(
                         val alias = s.modelAlias(ep.id, m)
                         val selected = s.modelFor(ep) == m && (!switchProvider || activeEndpoint?.id == ep.id)
                         ModelRow(
-                            primary = alias.ifBlank { m },
+                            primary = s.modelDisplayName(ep.id, m),
                             secondary = if (alias.isNotBlank()) "${ep.shortLabel} · $m" else ep.shortLabel,
                             selected = selected,
                             favorite = true,
@@ -232,6 +238,7 @@ fun ModelPickerSheet(
                 }
 
                 for (ep in endpoints) {
+                    val free = ep.provider == AiProvider.OPENROUTER_FREE
                     val models = s.modelChoices(ep).filter { m ->
                         needle.isBlank() ||
                             m.contains(needle, ignoreCase = true) ||
@@ -251,7 +258,7 @@ fun ModelPickerSheet(
                             if (loading[ep.id] == true) {
                                 CircularProgressIndicator(Modifier.size(20.dp).padding(2.dp), strokeWidth = 2.dp)
                                 Spacer(Modifier.width(14.dp))
-                            } else if (s.hasKey(ep.id)) {
+                            } else if (!free && s.hasKey(ep.id)) {
                                 IconButton(onClick = { refresh(ep) }) {
                                     Icon(Icons.Default.Refresh, contentDescription = if (azure) "Check deployments again" else "Reload ${ep.shortLabel} models")
                                 }
@@ -288,8 +295,8 @@ fun ModelPickerSheet(
                         val alias = s.modelAlias(ep.id, m)
                         val selected = s.modelFor(ep) == m && (!switchProvider || activeEndpoint?.id == ep.id)
                         ModelRow(
-                            primary = alias.ifBlank { m },
-                            secondary = alias.takeIf { it.isNotBlank() }?.let { m },
+                            primary = s.modelDisplayName(ep.id, m),
+                            secondary = if (free) "Automatic · Free models only" else alias.takeIf { it.isNotBlank() }?.let { m },
                             selected = selected,
                             favorite = s.isFavorite(ep.id, m),
                             onSelect = { choose(ep, m) },
@@ -299,7 +306,7 @@ fun ModelPickerSheet(
                         )
                     }
                     item(key = "t-" + ep.id) {
-                        TextButton(onClick = { typing = ep }, modifier = Modifier.padding(horizontal = 8.dp)) {
+                        if (!free) TextButton(onClick = { typing = ep }, modifier = Modifier.padding(horizontal = 8.dp)) {
                             Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
                             Text(if (ep.provider == AiProvider.CUSTOM) "Type a model or deployment name" else "Type a model name")

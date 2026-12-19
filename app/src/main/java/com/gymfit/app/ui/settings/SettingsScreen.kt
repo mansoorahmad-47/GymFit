@@ -69,6 +69,7 @@ import com.gymfit.app.data.settings.AppSettings
 import com.gymfit.app.data.settings.CustomApiEndpoint
 import com.gymfit.app.data.settings.ThemeMode
 import com.gymfit.app.ui.AppNavigator
+import com.gymfit.app.ui.coach.FreeCoachCard
 import com.gymfit.app.ui.components.GfCard
 import com.gymfit.app.ui.components.GfSheet
 import com.gymfit.app.ui.components.GfSwitch
@@ -105,6 +106,8 @@ fun SettingsScreen(nav: AppNavigator) {
         ScreenTitle("Settings")
         LazyColumn(Modifier.imePadding(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 32.dp)) {
             item { SectionLabel("AI coach") }
+            item { FreeCoachCard(s) }
+            item { SectionLabel("Your API connections") }
             item {
                 GfCard(Modifier.fillMaxWidth(), padding = PaddingValues(0.dp)) {
                     endpoints.forEachIndexed { i, ep ->

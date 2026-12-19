@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.gymfit.app.ai.AiClient
 import com.gymfit.app.ai.AiCoach
+import com.gymfit.app.ai.OpenRouterApi
+import com.gymfit.app.ai.OpenRouterConnection
 import com.gymfit.app.anim.AnimationRepository
 import com.gymfit.app.bodymap.BodyMapRepository
 import com.gymfit.app.data.catalog.ExerciseCatalog
@@ -37,7 +39,8 @@ class AppContainer(context: Context) {
     val plans = PlanRepository(context, catalog)
     val chats = ChatRepository(context)
     val log = WorkoutLogRepository(context)
-    val aiClient = AiClient(http)
+    val openRouter = OpenRouterConnection(OpenRouterApi(http), settings, appScope)
+    val aiClient = AiClient(http, openRouter::refreshQuota)
     val coach = AiCoach(aiClient, settings, catalog)
     val updater: AppUpdater = FlavorModule.createUpdater(context, settings, http, appScope)
 }

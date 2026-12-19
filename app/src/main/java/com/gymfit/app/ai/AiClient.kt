@@ -58,7 +58,7 @@ data class AiConfig(
  * Minimal HTTP client for OpenAI, Anthropic, Gemini and OpenAI-compatible APIs.
  * Requests go straight from the device to the provider with the user's own key.
  */
-class AiClient(baseHttp: OkHttpClient) {
+class AiClient(baseHttp: OkHttpClient, private val onFreeRequest: () -> Unit = {}) {
 
     private val http = baseHttp.newBuilder()
         .connectTimeout(20, TimeUnit.SECONDS)
@@ -68,6 +68,7 @@ class AiClient(baseHttp: OkHttpClient) {
         .build()
 
     private val json = Json { ignoreUnknownKeys = true }
+    private val freeHttp = http.newBuilder().followRedirects(false).build()
     private val jsonType = "application/json; charset=utf-8".toMediaType()
 
     /** Sends [messages] after [system] and returns the model's text reply. */
@@ -81,6 +82,26 @@ class AiClient(baseHttp: OkHttpClient) {
         if (config.apiKey.isBlank()) throw AiException("Add your ${config.provider.shortLabel} API key in Settings first.")
         if (config.model.isBlank()) throw AiException("Choose a ${config.provider.shortLabel} model: tap the model name at the top of AI Coach.")
         when (config.provider) {
+            AiProvider.OPENROUTER_FREE -> {
+                if (config.model != FREE_ROUTER) throw AiException("Free AI only supports automatic free models.")
+                try {
+                    openAi(config, OpenRouterApi.BASE, system, messages, jsonOutput, maxTokens, official = false)
+                } catch (e: AiException) {
+                    throw when (e.code) {
+                        401 -> AiException("Your OpenRouter connection expired. Reconnect Free AI in Settings.", code = e.code)
+                        402 -> AiException("OpenRouter blocked this request. Check your account or try again later.", code = e.code)
+                        403, 404, 503 -> AiException(
+                            "No free model is available for this request with GymFit’s privacy settings. " +
+                                if (messages.any { it.images.isNotEmpty() }) "Try a text-only chat." else "Try again later.",
+                            code = e.code,
+                        )
+                        429 -> AiException("OpenRouter’s limit was reached. Check your free requests or try again later.", code = e.code)
+                        else -> e
+                    }
+                } finally {
+                    onFreeRequest()
+                }
+            }
             AiProvider.OPENAI -> openAi(config, OPENAI_BASE, system, messages, jsonOutput, maxTokens, official = true)
             AiProvider.CUSTOM -> openAi(config, customBase(config), system, messages, jsonOutput, maxTokens, official = false)
             AiProvider.ANTHROPIC -> anthropic(config, system, messages, maxTokens)
@@ -93,6 +114,7 @@ class AiClient(baseHttp: OkHttpClient) {
         withContext(Dispatchers.IO) {
             if (apiKey.isBlank()) throw AiException("Enter an API key first.")
             when (provider) {
+                AiProvider.OPENROUTER_FREE -> provider.suggestedModels
                 AiProvider.OPENAI, AiProvider.CUSTOM -> {
                     val base = if (provider == AiProvider.OPENAI) OPENAI_BASE else customBase(AiConfig(provider, apiKey, "", customBaseUrl))
                     if (provider == AiProvider.CUSTOM && isAzure(base)) return@withContext azureDeployments(base, apiKey)
@@ -188,13 +210,15 @@ class AiClient(baseHttp: OkHttpClient) {
     ): String {
         val url = joinUrl(base, "chat/completions")
         val headers = authHeaders(c.provider, base, c.apiKey)
-        var tokenParam: String? = "max_completion_tokens"
+        val free = c.provider == AiProvider.OPENROUTER_FREE
+        var tokenParam: String? = if (free) "max_tokens" else "max_completion_tokens"
         var jsonMode = jsonOutput
         var includeImages = true
         var res: JsonObject? = null
         while (res == null) {
             try {
-                res = post(url, openAiBody(c, system, messages, maxTokens, tokenParam, jsonMode, includeImages), headers)
+                val body = openAiBody(c, system, messages, maxTokens, tokenParam, jsonMode, includeImages)
+                res = post(url, body, headers, if (free) freeHttp else http)
             } catch (e: AiException) {
                 val detail = e.detail.lowercase()
                 when {
@@ -211,7 +235,7 @@ class AiClient(baseHttp: OkHttpClient) {
                         includeImages = false
                     }
                     e.code != 400 || official -> throw e
-                    tokenParam != null && tokenParam in detail ->
+                    !free && tokenParam != null && tokenParam in detail ->
                         tokenParam = if (tokenParam == "max_completion_tokens") "max_tokens" else null
                     jsonMode && "response_format" in detail -> jsonMode = false
                     else -> throw e
@@ -243,6 +267,18 @@ class AiClient(baseHttp: OkHttpClient) {
     ): JsonObject =
         buildJsonObject {
             put("model", c.model)
+            if (c.provider == AiProvider.OPENROUTER_FREE) {
+                // These restrictions also apply on every compatibility retry.
+                putJsonObject("provider") {
+                    put("data_collection", "deny")
+                    putJsonObject("max_price") {
+                        put("prompt", 0)
+                        put("completion", 0)
+                        put("request", 0)
+                        put("image", 0)
+                    }
+                }
+            }
             putJsonArray("messages") {
                 addJsonObject { put("role", "system"); put("content", system) }
                 messages.forEach { m ->
@@ -400,10 +436,10 @@ class AiClient(baseHttp: OkHttpClient) {
 
     // ------------------------------------------------------------------ http
 
-    private fun post(url: String, body: JsonObject, headers: Map<String, String>): JsonObject {
+    private fun post(url: String, body: JsonObject, headers: Map<String, String>, client: OkHttpClient = http): JsonObject {
         val req = Request.Builder().url(url).post(body.toString().toRequestBody(jsonType))
         headers.forEach { (k, v) -> req.header(k, v) }
-        return execute(req.build())
+        return execute(req.build(), client)
     }
 
     private fun get(url: String, headers: Map<String, String>): JsonObject {
@@ -412,9 +448,9 @@ class AiClient(baseHttp: OkHttpClient) {
         return execute(req.build())
     }
 
-    private fun execute(request: Request): JsonObject {
+    private fun execute(request: Request, client: OkHttpClient = http): JsonObject {
         try {
-            http.newCall(request).execute().use { res ->
+            client.newCall(request).execute().use { res ->
                 val text = res.body.string()
                 val parsed = runCatching { json.parseToJsonElement(text).jsonObject }.getOrNull()
                 if (!res.isSuccessful) {

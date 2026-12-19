@@ -66,8 +66,11 @@ class AiCoach(
     suspend fun config(endpoint: AiEndpoint? = null): AiConfig {
         val s = settings.current()
         val ep = endpoint ?: s.activeEndpoint()
-            ?: throw AiException("Connect an AI provider (ChatGPT, Claude or Gemini) in Settings first.")
-        val key = settings.apiKey(ep.id) ?: throw AiException("Add your ${ep.shortLabel} API key in Settings first.")
+            ?: throw AiException("Connect Free AI or choose a provider in Settings first.")
+        val key = settings.apiKey(ep.id) ?: throw AiException(
+            if (ep.provider == AiProvider.OPENROUTER_FREE) "Reconnect Free AI in Settings."
+            else "Add your ${ep.shortLabel} API key in Settings first.",
+        )
         return AiConfig(ep.provider, key, s.modelFor(ep), ep.baseUrl)
     }
 
@@ -88,6 +91,7 @@ class AiCoach(
      * chosen yet, picks a sensible default so the user never has to type a model id.
      */
     suspend fun refreshModels(endpoint: AiEndpoint): List<String> {
+        if (endpoint.provider == AiProvider.OPENROUTER_FREE) return endpoint.provider.suggestedModels
         val key = settings.apiKey(endpoint.id) ?: throw AiException("Save your ${endpoint.shortLabel} API key first.")
         val list = client.listModels(endpoint.provider, key, endpoint.baseUrl)
         settings.update { s ->

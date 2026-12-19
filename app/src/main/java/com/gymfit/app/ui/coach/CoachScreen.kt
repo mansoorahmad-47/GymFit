@@ -44,7 +44,6 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.AddPhotoAlternate
 import androidx.compose.material3.CircularProgressIndicator
@@ -76,6 +75,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.gymfit.app.LocalAppContainer
 import com.gymfit.app.ai.AiCoach
+import com.gymfit.app.ai.AiProvider
 import com.gymfit.app.ai.GeneratedPlan
 import com.gymfit.app.data.chat.ChatImageStore
 import com.gymfit.app.data.chat.StoredChatImage
@@ -90,7 +90,6 @@ import com.gymfit.app.data.settings.AppSettings
 import kotlinx.coroutines.launch
 import com.gymfit.app.ui.AppNavigator
 import com.gymfit.app.ui.components.BottomActionBar
-import com.gymfit.app.ui.components.EmptyState
 import com.gymfit.app.ui.components.GfCard
 import com.gymfit.app.ui.components.GfChip
 import com.gymfit.app.ui.components.GfSheet
@@ -141,7 +140,7 @@ fun CoachScreen(nav: AppNavigator) {
 
     // Keys saved before model lists existed: fetch the list once so a default gets chosen.
     LaunchedEffect(endpoint?.id) {
-        if (endpoint != null && s.aiModelOptions[endpoint.id] == null) {
+        if (endpoint != null && endpoint.provider != AiProvider.OPENROUTER_FREE && s.aiModelOptions[endpoint.id] == null) {
             try {
                 container.coach.refreshModels(endpoint)
             } catch (_: Exception) {
@@ -155,14 +154,17 @@ fun CoachScreen(nav: AppNavigator) {
             if (endpoint != null) ModelChip(s, endpoint, onClick = { pickingModel = true })
         }
         if (endpoint == null) {
-            EmptyState(
-                Icons.Filled.Key,
-                "Connect your AI",
-                "Add an API key for ChatGPT (OpenAI), Claude (Anthropic), Gemini (Google) or any OpenAI-compatible API in Settings. " +
-                    "The coach then builds plans, picks the exercises for every day, and answers training questions.",
-                Modifier.padding(16.dp),
-            ) { PrimaryButton("Open settings", onClick = { nav.tab(SettingsRoute) }, modifier = Modifier.fillMaxWidth()) }
+            LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                item { FreeCoachCard(s) }
+                if (configured.isNotEmpty()) {
+                    item { SecondaryButton("Choose a connected model", onClick = { pickingModel = true }, modifier = Modifier.fillMaxWidth()) }
+                }
+                item { SecondaryButton("Use your own API key", onClick = { nav.tab(SettingsRoute) }, modifier = Modifier.fillMaxWidth()) }
+            }
             return@Column
+        }
+        if (endpoint.provider == AiProvider.OPENROUTER_FREE) {
+            FreeQuotaLine(Modifier.padding(start = 24.dp, end = 8.dp), onReconnect = { nav.tab(SettingsRoute) })
         }
         SegmentedTabs(listOf("Build a plan", "Chat"), mode, { mode = it }, Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp))
         if (mode == 0) PlanBuilder(vm, nav) else Chat(vm, s, endpoint, onOpenModelPicker = { pickingModel = true }, onPlanReady = { mode = 0 })

@@ -81,7 +81,8 @@ data class AppSettings(
     fun modelFor(endpoint: AiEndpoint): String = modelForId(endpoint.id, endpoint.provider)
 
     private fun modelForId(slotId: String, p: AiProvider): String =
-        aiModels[slotId]?.takeIf { it.isNotBlank() } ?: p.defaultModel
+        if (p == AiProvider.OPENROUTER_FREE) p.defaultModel
+        else aiModels[slotId]?.takeIf { it.isNotBlank() } ?: p.defaultModel
 
     /**
      * Migrates a pre-multi-key `"custom"` setup seamlessly into [customApis] without losing its key, URL, or model.
@@ -102,7 +103,7 @@ data class AppSettings(
 
     /** Built-in providers followed by all user-added/migrated endpoints. */
     fun allEndpoints(): List<AiEndpoint> {
-        val builtIn = listOf(AiProvider.OPENAI, AiProvider.ANTHROPIC, AiProvider.GEMINI).map { p ->
+        val builtIn = AiProvider.entries.filter { it != AiProvider.CUSTOM }.map { p ->
             AiEndpoint(id = p.id, provider = p, label = p.label, shortLabel = p.shortLabel)
         }
         val extra = effectiveCustomApis().map { c ->
@@ -127,7 +128,8 @@ data class AppSettings(
 
     /** Endpoints displayed in Settings: always shows at least one Custom/OpenAI-compatible starter slot. */
     fun settingsEndpoints(): List<AiEndpoint> {
-        val all = allEndpoints()
+        // The sign-in connection has its own card, separate from editable API keys.
+        val all = allEndpoints().filterNot { it.provider == AiProvider.OPENROUTER_FREE }
         if (all.any { it.isCustomEntry }) return all
         return all + AiEndpoint(
             id = AiProvider.CUSTOM.id,
@@ -143,7 +145,20 @@ data class AppSettings(
 
     fun configuredEndpoints(): List<AiEndpoint> = allEndpoints().filter { hasKey(it.id) }
 
-    fun activeEndpoint(): AiEndpoint? = endpointById(aiProvider)?.takeIf { hasKey(it.id) } ?: configuredEndpoints().firstOrNull()
+    fun activeEndpoint(): AiEndpoint? {
+        val selected = endpointById(aiProvider)?.takeIf { hasKey(it.id) }
+        // After disconnecting Free AI, wait for an explicit choice before using a paid key.
+        if (aiProvider == AiProvider.OPENROUTER_FREE.id) return selected
+        return selected ?: configuredEndpoints().firstOrNull()
+    }
+
+    fun withoutFreeCoach(): AppSettings {
+        val id = AiProvider.OPENROUTER_FREE.id
+        return copy(
+            aiKeys = aiKeys - id,
+            aiProvider = if (activeEndpoint()?.id == id) id else aiProvider,
+        )
+    }
 
     /**
      * Models to offer in pickers: the user's own names, then the fetched list (or the
@@ -154,6 +169,7 @@ data class AppSettings(
     fun modelChoices(endpoint: AiEndpoint): List<String> = modelChoicesForId(endpoint.id, endpoint.provider)
 
     private fun modelChoicesForId(slotId: String, p: AiProvider): List<String> {
+        if (p == AiProvider.OPENROUTER_FREE) return p.suggestedModels
         val known = (aiUserModels[slotId].orEmpty() + (aiModelOptions[slotId] ?: p.suggestedModels)).distinct()
         val current = modelForId(slotId, p)
         return if (current.isNotBlank() && current !in known) listOf(current) + known else known
@@ -169,7 +185,9 @@ data class AppSettings(
         aiModelAliases[modelKey(endpointId, modelId)]?.trim().orEmpty()
 
     fun modelDisplayName(endpointId: String, modelId: String): String =
-        modelAlias(endpointId, modelId).ifBlank { modelId }
+        modelAlias(endpointId, modelId).ifBlank {
+            if (endpointId == AiProvider.OPENROUTER_FREE.id) "Free AI" else modelId
+        }
 
     fun isFavorite(endpointId: String, modelId: String): Boolean =
         favoriteModels.any { it.endpointId == endpointId && it.modelId == modelId }
@@ -217,6 +235,13 @@ class SettingsRepository(context: Context) {
 
     suspend fun setApiKey(provider: AiProvider, key: String) = setApiKey(provider.id, key)
 
+    /** Publish the connection and select it in a single DataStore transaction. */
+    suspend fun connectFreeCoach(key: String) {
+        require(key.isNotBlank())
+        val id = AiProvider.OPENROUTER_FREE.id
+        update { s -> s.copy(aiKeys = s.aiKeys + (id to SecretCipher.encrypt(key)), aiProvider = id) }
+    }
+
     suspend fun setApiKey(slotId: String, key: String) = update { s ->
         val keys = if (key.isBlank()) s.aiKeys - slotId else s.aiKeys + (slotId to SecretCipher.encrypt(key.trim()))
         s.copy(aiKeys = keys)
@@ -240,6 +265,7 @@ class SettingsRepository(context: Context) {
     ) = update { cur ->
         val name = modelId.trim()
         if (name.isBlank()) return@update cur
+        if (endpointId == AiProvider.OPENROUTER_FREE.id && name != AiProvider.OPENROUTER_FREE.defaultModel) return@update cur
         val mine = cur.aiUserModels[endpointId].orEmpty()
         val key = cur.modelKey(endpointId, name)
         val nextAliases = if (alias != null) {

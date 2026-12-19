@@ -69,6 +69,18 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+/** A browser return link can only bring GymFit forward. Never forward its data or extras. */
+class OpenRouterReturnActivity : android.app.Activity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        startActivity(
+            Intent(this, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+        )
+        finish()
+    }
+}
+
 /** Android 13+: ask once for notification permission so update alerts can be shown. */
 @Composable
 private fun NotificationPermissionOnce(settings: AppSettings) {

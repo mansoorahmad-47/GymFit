@@ -8,11 +8,34 @@ import com.gymfit.app.data.settings.CustomApiEndpoint
 import com.gymfit.app.data.settings.FavoriteModel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** Picking a model automatically so users don't have to type model ids. */
 class ModelChoiceTest {
+
+    @Test
+    fun freeSlotIgnoresTypedModelsAndDisconnectDoesNotSelectAPaidProvider() {
+        val free = AiProvider.OPENROUTER_FREE
+        val s = AppSettings(
+            aiProvider = free.id,
+            aiKeys = mapOf(free.id to "encrypted", "openai" to "other"),
+            aiModels = mapOf(free.id to "paid/model"),
+            aiUserModels = mapOf(free.id to listOf("other/model")),
+            aiModelOptions = mapOf(free.id to listOf("expensive/model")),
+        )
+        assertEquals(free, s.activeEndpoint()?.provider)
+        assertEquals("openrouter/free", s.modelFor(free))
+        assertEquals(listOf("openrouter/free"), s.modelChoices(free))
+        assertFalse(s.settingsEndpoints().any { it.provider == free })
+        assertEquals("openai", s.copy(aiProvider = "openai").activeEndpoint()?.id)
+        val disconnected = s.withoutFreeCoach()
+        assertNull(disconnected.activeEndpoint())
+        assertEquals("openai", disconnected.configuredEndpoints().single().id)
+        assertNull(s.copy(aiProvider = null).withoutFreeCoach().activeEndpoint())
+        assertEquals("openai", s.copy(aiProvider = "openai").withoutFreeCoach().activeEndpoint()?.id)
+    }
 
     @Test
     fun prefersTheProvidersRecommendedModel() {

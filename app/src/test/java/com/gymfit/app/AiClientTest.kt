@@ -6,6 +6,7 @@ import com.gymfit.app.ai.AiException
 import com.gymfit.app.ai.AiProvider
 import com.gymfit.app.ai.ChatImageData
 import com.gymfit.app.ai.ChatMessage
+import com.gymfit.app.ai.FREE_ROUTER
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -55,6 +56,67 @@ class AiClientTest {
         val client = AiClient(OkHttpClient.Builder().addInterceptor(server).build())
         val config = AiConfig(provider, apiKey = "test-key", model = "gpt-5.1-mini", customBaseUrl = baseUrl)
         return runBlocking { client.complete(config, "system", listOf(ChatMessage(ChatMessage.Role.USER, "hi")), jsonOutput = json) }
+    }
+
+    @Test
+    fun freeCoachEnforcesZeroPricesAndPrivacyEvenWhenRetrying() {
+        val server = FakeServer { body -> if ("response_format" in body) rejected("response_format") else ok }
+        var refreshes = 0
+        val client = AiClient(OkHttpClient.Builder().addInterceptor(server).build()) { refreshes++ }
+        val config = AiConfig(AiProvider.OPENROUTER_FREE, "test", FREE_ROUTER, "https://other.example")
+        val messages = listOf(ChatMessage(ChatMessage.Role.USER, "Help me plan a workout"))
+        val text = runBlocking { client.complete(config, "coach", messages, jsonOutput = true) }
+        assertEquals("OK", text)
+        assertEquals(1, refreshes)
+        assertEquals(2, server.requests.size)
+        for ((request, body) in server.requests) {
+            assertEquals("https://openrouter.ai/api/v1/chat/completions", request.url.toString())
+            assertEquals("Bearer test", request.header("Authorization"))
+            assertEquals("\"openrouter/free\"", body["model"].toString())
+            assertFalse("models" in body)
+            assertEquals("\"deny\"", body["provider"]!!.jsonObject["data_collection"].toString())
+            assertEquals(Json.parseToJsonElement("""{"prompt":0,"completion":0,"request":0,"image":0}"""),
+                body["provider"]!!.jsonObject["max_price"])
+        }
+    }
+
+    @Test
+    fun freeCoachRejectsPaidModelsAndNeverFallsBackWhenRateLimited() {
+        val server = FakeServer { 429 to """{"error":{"message":"Please upgrade"}}""" }
+        var refreshes = 0
+        val client = AiClient(OkHttpClient.Builder().addInterceptor(server).build()) { refreshes++ }
+        val provider = AiProvider.OPENROUTER_FREE
+        assertEquals(listOf(FREE_ROUTER), runBlocking { client.listModels(provider, "test") })
+        for (model in listOf("paid/model", FREE_ROUTER)) {
+            try {
+                runBlocking { client.complete(AiConfig(provider, "test", model), "coach", emptyList()) }
+                fail("expected failure")
+            } catch (e: AiException) {
+                if (model == FREE_ROUTER) assertEquals(429, e.code)
+            }
+        }
+        assertEquals(1, server.requests.size)
+        assertEquals(1, refreshes)
+    }
+
+    @Test
+    fun freePhotoRequestDoesNotRelaxPrivacyOrChangeProvidersWhenNoRouteExists() {
+        val server = FakeServer { 404 to """{"error":{"message":"No matching providers"}}""" }
+        val client = AiClient(OkHttpClient.Builder().addInterceptor(server).build())
+        val photo = ChatImageData("image/jpeg", "test-data")
+        val message = ChatMessage(ChatMessage.Role.USER, "Identify this machine", listOf(photo))
+        try {
+            runBlocking {
+                client.complete(AiConfig(AiProvider.OPENROUTER_FREE, "test", FREE_ROUTER), "coach", listOf(message))
+            }
+            fail("Expected a free-model availability error")
+        } catch (e: AiException) {
+            assertEquals(404, e.code)
+            assertTrue(e.message!!.contains("text-only"))
+        }
+        val request = server.requests.single().second
+        assertTrue(request["messages"].toString().contains("image_url"))
+        assertEquals("\"deny\"", request["provider"]!!.jsonObject["data_collection"].toString())
     }
 
     @Test
