@@ -26,12 +26,13 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
+import java.util.concurrent.CopyOnWriteArrayList
 
 /** Request format for OpenAI-compatible servers, checked against fake servers (no network). */
 class AiClientTest {
 
     private class FakeServer(private val handler: (JsonObject) -> Pair<Int, String>) : Interceptor {
-        val requests = mutableListOf<Pair<Request, JsonObject>>()
+        val requests = CopyOnWriteArrayList<Pair<Request, JsonObject>>()
 
         override fun intercept(chain: Interceptor.Chain): Response {
             val req = chain.request()
@@ -151,8 +152,11 @@ class AiClientTest {
             client.listModels(AiProvider.OPENROUTER_FREE, "secret", "https://other.example")
         })
         val requests = server.requests.map { it.first }
-        assertEquals(listOf("https://openrouter.ai/api/v1/models", "https://openrouter.ai/api/v1/endpoints/zdr"),
-            requests.map { it.url.toString() })
+        // The two independent lookups run concurrently. Require each URL exactly once in either order.
+        assertEquals(
+            listOf("https://openrouter.ai/api/v1/endpoints/zdr", "https://openrouter.ai/api/v1/models"),
+            requests.map { it.url.toString() }.sorted(),
+        )
         requests.forEach { request ->
             assertEquals("GET", request.method)
             assertNull(request.header("Authorization"))
