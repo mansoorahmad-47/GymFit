@@ -4,7 +4,21 @@
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
+    <!-- Keep a full dp between plates at status bar size. -->
     <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M8,11h8v2h-8zM5,6h2a1,1 0,0 1,1 1v10a1,1 0,0 1,-1 1h-2a1,1 0,0 1,-1 -1v-10a1,1 0,0 1,1 -1zM17,6h2a1,1 0,0 1,1 1v10a1,1 0,0 1,-1 1h-2a1,1 0,0 1,-1 -1v-10a1,1 0,0 1,1 -1zM1.5,9h1.5v6h-1.5zM21,9h1.5v6h-1.5z" />
+        android:fillColor="#FFFFFF"
+        android:pathData="M23,12
+            A11,11 0,1 1,19.778,4.222
+            L17.362,7.5
+            A7,7 0,1 0,18.928,13
+            H14 V15 Q14,15.5 13.5,15.5
+            H12.5 Q12,15.5 12,15
+            V9 Q12,8.5 12.5,8.5
+            H13.5 Q14,8.5 14,9
+            V11 H22.5 Q23,11 23,11.5 Z
+            M9.5,9.5 H10.5 Q11,9.5 11,10
+            V14 Q11,14.5 10.5,14.5
+            H9.5 Q9,14.5 9,14
+            V10 Q9,9.5 9.5,9.5 Z
+            M7,10.5 H8 V13.5 H7 Z" />
 </vector>

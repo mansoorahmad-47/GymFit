@@ -1,11 +1,13 @@
 package com.gymfit.app.ui.settings
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -48,6 +50,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -56,6 +60,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.gymfit.app.BuildConfig
 import com.gymfit.app.LocalAppContainer
+import com.gymfit.app.R
 import com.gymfit.app.ai.AiClient
 import com.gymfit.app.ai.AiException
 import com.gymfit.app.ai.AiProvider
@@ -536,10 +541,21 @@ private fun AboutSection() {
     val container = LocalAppContainer.current
     val c = GymFit.colors
     Column(Modifier.padding(horizontal = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("GymFit ${BuildConfig.VERSION_NAME}", style = GymFitType.bodyStrong, color = c.ink)
-            Tag(if (BuildConfig.SELF_UPDATE) "GitHub build" else "Play build")
-            if (BuildConfig.DEBUG) Tag("debug")
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Image(
+                painter = painterResource(R.drawable.gymfit_logo),
+                contentDescription = null,
+                modifier = Modifier.size(52.dp)
+                    .background(colorResource(R.color.ic_launcher_background), RoundedCornerShape(14.dp))
+                    .padding(8.dp),
+            )
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("GymFit ${BuildConfig.VERSION_NAME}", style = GymFitType.titleSm, color = c.ink)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Tag(if (BuildConfig.SELF_UPDATE) "GitHub build" else "Play build")
+                    if (BuildConfig.DEBUG) Tag("debug")
+                }
+            }
         }
         Text("${container.catalog.all.size} exercises with movement guides and muscle maps.", style = GymFitType.meta, color = c.inkMuted)
         Text(
