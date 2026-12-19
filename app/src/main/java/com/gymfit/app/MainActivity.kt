@@ -80,20 +80,32 @@ class MainActivity : ComponentActivity() {
     // tab after approval. ActivityResultLauncher does not expose its request code.
     @Suppress("DEPRECATION")
     private fun openSignInTab(url: String, automatic: Boolean) {
-        val height = (resources.displayMetrics.heightPixels * 0.82f).roundToInt()
-        val tab = CustomTabsIntent.Builder()
-            .setInitialActivityHeightPx(height, CustomTabsIntent.ACTIVITY_HEIGHT_ADJUSTABLE)
-            .setToolbarCornerRadiusDp(20)
-            .setBackgroundInteractionEnabled(false)
-            .setShareState(CustomTabsIntent.SHARE_STATE_OFF)
-            .build()
-        val browser = CustomTabsClient.getPackageName(this, emptyList())
-        if (browser != null && automatic) {
-            startActivityForResult(tab.intent.setPackage(browser).setData(url.toUri()), OPENROUTER_TAB)
-        } else {
-            // Browsers without Custom Tabs can still handle the regular HTTPS URL.
-            tab.launchUrl(this, url.toUri())
+        val uri = url.toUri()
+        if (automatic) {
+            try {
+                val browser = CustomTabsClient.getPackageName(this, emptyList())
+                if (browser != null) {
+                    val height = (resources.displayMetrics.heightPixels * 0.82f).roundToInt()
+                    val builder = CustomTabsIntent.Builder()
+                        .setBackgroundInteractionEnabled(false)
+                        .setShareState(CustomTabsIntent.SHARE_STATE_OFF)
+                    if (height > 0) {
+                        builder.setInitialActivityHeightPx(height, CustomTabsIntent.ACTIVITY_HEIGHT_ADJUSTABLE)
+                    }
+                    startActivityForResult(builder.build().intent.setPackage(browser).setData(uri), OPENROUTER_TAB)
+                    return
+                }
+            } catch (_: ActivityNotFoundException) {
+                // The selected Custom Tabs provider may have disappeared.
+            } catch (_: SecurityException) {
+                // A device policy may block this provider but allow another browser.
+            } catch (_: IllegalArgumentException) {
+                // Unsupported Custom Tab options should not interrupt sign-in.
+            }
         }
+        // Use an ordinary browser when Custom Tabs are unavailable, or when the
+        // user needs to copy a one-time code and return to the app manually.
+        startActivity(Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE))
     }
 
     @Deprecated("Only used to detect dismissal of the sign-in tab")
