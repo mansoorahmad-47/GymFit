@@ -41,6 +41,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SheetValue
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberBottomSheetState
@@ -56,6 +57,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -121,6 +124,8 @@ fun ModelPickerSheet(
     val scope = rememberCoroutineScope()
     val settings by container.settings.settings.collectAsStateWithLifecycle(initialValue = null)
     val s = settings ?: return
+    val catalogWarning by container.coach.freeCatalogWarning.collectAsStateWithLifecycle()
+    val freeChoices = remember(s.freeModels, s.allowFreeModelDataCollection) { s.visibleFreeModels() }
     val loading = remember { mutableStateMapOf<String, Boolean>() }
     val errors = remember { mutableStateMapOf<String, String>() }
     var query by remember { mutableStateOf("") }
@@ -180,11 +185,15 @@ fun ModelPickerSheet(
         }.forEach { refresh(it) }
     }
 
-    fun freeDescription(id: String): String = when {
-        id == FREE_ROUTER -> "Photos + text · Picks a free model per request"
-        id == s.recommendedFreeModel().id -> "Recommended · Photos + text"
-        s.freeModel(id)?.images == true -> "Photos + text"
-        else -> "Text only"
+    fun freeDescription(id: String): String {
+        val model = s.freeModel(id)
+        val format = if (model?.images == true) "Photos + text" else "Text only"
+        return when {
+            id == FREE_ROUTER -> "$format · Chooses an eligible model"
+            id == s.recommendedFreeModel().id -> "Recommended · $format"
+            model?.hasVerifiedPrivateEndpoint == false -> "$format · May collect data"
+            else -> format
+        }
     }
 
     val needle = query.trim()
@@ -250,9 +259,15 @@ fun ModelPickerSheet(
                     }
                 }
 
+                if (endpoints.any { it.provider == AiProvider.OPENROUTER_FREE && s.hasKey(it.id) }) {
+                    item(key = "free-data-privacy") {
+                        OpenRouterDataPrivacy(s, Modifier.padding(horizontal = 16.dp))
+                    }
+                }
+
                 for (ep in endpoints) {
                     val free = ep.provider == AiProvider.OPENROUTER_FREE
-                    val models = s.modelChoices(ep).filter { m ->
+                    val models = if (free && freeChoices.isEmpty()) emptyList() else s.modelChoices(ep).filter { m ->
                         needle.isBlank() ||
                             m.contains(needle, ignoreCase = true) ||
                             s.modelDisplayName(ep.id, m).contains(needle, ignoreCase = true) ||
@@ -278,9 +293,14 @@ fun ModelPickerSheet(
                                 }
                             }
                         }
-                        if (free && s.freeModels.isEmpty() && loading[ep.id] != true) {
+                        if (free && loading[ep.id] != true && catalogWarning != null) {
                             Text(
-                                "Automatic can pick a free model for you. Refresh to check for individual models.",
+                                catalogWarning.orEmpty(), style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(horizontal = 16.dp),
+                            )
+                        } else if (free && freeChoices.isEmpty() && loading[ep.id] != true) {
+                            Text(
+                                "No matching free chat models right now. Refresh the list or choose another connection.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(horizontal = 16.dp),
@@ -537,4 +557,58 @@ private fun AddCustomModelDialog(
             }
         },
     )
+}
+
+/** Keeps the privacy choice visible in both the model picker and OpenRouter settings. */
+@Composable
+internal fun OpenRouterDataPrivacy(settings: AppSettings, modifier: Modifier = Modifier) {
+    val container = LocalAppContainer.current
+    val allowed = settings.allowFreeModelDataCollection
+    val id = AiProvider.OPENROUTER_FREE.id
+    val connection = settings.aiKeys[id]
+    var confirming by remember(connection) { mutableStateOf(false) }
+    fun change(value: Boolean) {
+        confirming = false
+        container.appScope.launch {
+            container.settings.update {
+                if (it.aiKeys[id] == connection) it.copy(allowFreeModelDataCollection = value) else it
+            }
+        }
+    }
+
+    Row(
+        modifier.fillMaxWidth().padding(vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text("Allow data-collecting models", style = GymFitType.bodyStrong, color = GymFit.colors.ink)
+            Text(
+                when {
+                    allowed -> "Providers may store chats and photos or use them for training."
+                    settings.freeModels.any { it.images } && settings.visibleFreeModels().none { it.images } ->
+                        "No free photo models currently match this privacy setting. You can keep collection off and use another connection for photos."
+                    else -> "Only free models with verified private providers are shown."
+                },
+                style = GymFitType.caption, color = GymFit.colors.inkMuted,
+            )
+        }
+        Switch(
+            checked = allowed,
+            onCheckedChange = { if (it) confirming = true else change(false) },
+            modifier = Modifier.semantics { contentDescription = "Allow data-collecting models" },
+        )
+    }
+    if (confirming) {
+        AlertDialog(
+            onDismissRequest = { confirming = false },
+            title = { Text("Allow data-collecting models?") },
+            text = {
+                Text("Providers may store and train on your recent messages, workout details and photos, including earlier messages in this chat. " +
+                    "This applies to Automatic and backup models too. Your OpenRouter account rules still apply.")
+            },
+            confirmButton = { TextButton(onClick = { change(true) }) { Text("Allow") } },
+            dismissButton = { TextButton(onClick = { confirming = false }) { Text("Keep off") } },
+        )
+    }
 }

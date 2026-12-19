@@ -167,9 +167,13 @@ fun CoachScreen(nav: AppNavigator) {
         }
         if (endpoint.provider == AiProvider.OPENROUTER_FREE) {
             FreeQuotaLine(Modifier.padding(start = 24.dp, end = 8.dp), onReconnect = { nav.tab(SettingsRoute) })
-            if (s.freeModelWithCollection == s.modelFor(endpoint)) {
+            val fallbackNotice by container.coach.freeModelNotice.collectAsStateWithLifecycle()
+            fallbackNotice?.let {
+                Text(it, style = GymFitType.caption, color = c.inkMuted, modifier = Modifier.padding(horizontal = 24.dp))
+            }
+            if (s.allowFreeModelDataCollection) {
                 Text(
-                    "This provider may store chats and photos for training.",
+                    "Providers may store chats and photos for training.",
                     style = GymFitType.caption, color = c.accentText, modifier = Modifier.padding(horizontal = 24.dp),
                 )
             }
@@ -510,7 +514,11 @@ private fun Chat(
         val needsPhotoModel = vm.pendingImages.isNotEmpty() && endpoint.provider == AiProvider.OPENROUTER_FREE &&
             settings.freeModel(settings.modelFor(endpoint))?.images == false
         if (needsPhotoModel) {
-            TextAction("Choose a model that accepts photos", onClick = onOpenModelPicker)
+            TextAction(
+                if (settings.visibleFreeModels().any { it.images }) "Choose a model that accepts photos"
+                else "Review photo options or remove the attachment",
+                onClick = onOpenModelPicker,
+            )
         }
         if (vm.pendingImages.isNotEmpty()) {
             LazyRow(

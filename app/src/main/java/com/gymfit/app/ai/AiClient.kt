@@ -16,6 +16,7 @@ import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -36,6 +37,7 @@ class AiException(
     val code: Int? = null,
     /** The provider's own error text, if any. */
     val detail: String = "",
+    val canTryAnotherFreeModel: Boolean = false,
 ) : Exception(message, cause)
 
 data class ChatImageData(val mimeType: String, val base64: String)
@@ -72,7 +74,7 @@ class AiClient(baseHttp: OkHttpClient, private val onFreeRequest: () -> Unit = {
         .build()
 
     private val json = Json { ignoreUnknownKeys = true }
-    private val freeHttp = http.newBuilder().followRedirects(false).build()
+    private val freeHttp = http.newBuilder().followRedirects(false).retryOnConnectionFailure(false).build()
     private val catalogHttp = freeHttp.newBuilder().callTimeout(12, TimeUnit.SECONDS).build()
     private val jsonType = "application/json; charset=utf-8".toMediaType()
 
@@ -88,7 +90,10 @@ class AiClient(baseHttp: OkHttpClient, private val onFreeRequest: () -> Unit = {
         if (config.model.isBlank()) throw AiException("Choose a ${config.provider.shortLabel} model: tap the model name at the top of AI Coach.")
         when (config.provider) {
             AiProvider.OPENROUTER_FREE -> {
-                if (config.model != FREE_ROUTER && config.freeModel?.id != config.model) {
+                val picked = config.freeModel
+                if (config.model != FREE_ROUTER && (picked == null || picked.id != config.model ||
+                    !picked.supportsChat || (!config.allowModelDataCollection && !picked.hasVerifiedPrivateEndpoint))
+                ) {
                     throw AiException("Choose a model from the OpenRouter Free list.")
                 }
                 if (config.freeModel?.images == false && messages.lastOrNull()?.images?.isNotEmpty() == true) {
@@ -97,17 +102,13 @@ class AiClient(baseHttp: OkHttpClient, private val onFreeRequest: () -> Unit = {
                 try {
                     openAi(config, OpenRouterApi.BASE, system, messages, jsonOutput, maxTokens, official = false)
                 } catch (e: AiException) {
-                    throw when (e.code) {
-                        401 -> AiException("Your OpenRouter connection expired. Reconnect Free AI in Settings.", code = e.code)
-                        402 -> AiException("OpenRouter blocked this request. Check your account or try again later.", code = e.code)
-                        403, 404, 503 -> AiException(
-                            "This free model is unavailable with your current settings. " +
-                                if (messages.any { it.images.isNotEmpty() }) "Choose another Photos model or try a text-only chat."
-                                else "Choose another free model or check Model privacy in Settings.",
-                            code = e.code,
+                    if (e.code == 404 && e.canTryAnotherFreeModel && messages.any { it.images.isNotEmpty() }) {
+                        throw AiException(
+                            "No route supports this photo request. Choose another Photos model or try a text-only chat.",
+                            code = 404, canTryAnotherFreeModel = true,
                         )
-                        else -> e
                     }
+                    throw e
                 } finally {
                     onFreeRequest()
                 }
@@ -120,17 +121,34 @@ class AiClient(baseHttp: OkHttpClient, private val onFreeRequest: () -> Unit = {
     }
 
     /** This is a public list. Never attach a user credential or send a billable probe. */
-    internal suspend fun listFreeModels(): List<FreeModel> = withContext(Dispatchers.IO) {
+    internal suspend fun listFreeModels(): FreeCatalog = withContext(Dispatchers.IO) {
         val request = Request.Builder().url("${OpenRouterApi.BASE}/models").build()
         try {
-            catalogHttp.newCall(request).execute().use { response ->
+            val policies = async { privateOpenRouterModels() }
+            val models = catalogHttp.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) throw AiException("Couldn’t load free models. Try again later.", code = response.code)
                 OpenRouterModels.read(response.body.byteStream())
             }
+            FreeCatalog(models, policies.await())
         } catch (e: IOException) {
             throw AiException("Couldn’t load free models. Check your connection and try again.", e)
         } catch (e: SerializationException) {
             throw AiException("OpenRouter’s model list couldn’t be read. Try again later.", e)
+        }
+    }
+
+    private fun privateOpenRouterModels(): Map<String, Set<String>>? {
+        val request = Request.Builder().url("${OpenRouterApi.BASE}/endpoints/zdr").build()
+        return try {
+            catalogHttp.newCall(request).execute().use { response ->
+                if (!response.isSuccessful) null else OpenRouterModels.readPrivateProviders(response.body.byteStream())
+            }
+        } catch (_: IOException) {
+            null
+        } catch (_: SerializationException) {
+            null
+        } catch (_: AiException) {
+            null
         }
     }
 
@@ -139,7 +157,7 @@ class AiClient(baseHttp: OkHttpClient, private val onFreeRequest: () -> Unit = {
         withContext(Dispatchers.IO) {
             if (apiKey.isBlank()) throw AiException("Enter an API key first.")
             when (provider) {
-                AiProvider.OPENROUTER_FREE -> return@withContext listFreeModels().map { it.id } + FREE_ROUTER
+                AiProvider.OPENROUTER_FREE -> return@withContext listFreeModels().models.map { it.id } + FREE_ROUTER
                 AiProvider.OPENAI, AiProvider.CUSTOM -> {
                     val base = if (provider == AiProvider.OPENAI) OPENAI_BASE else customBase(AiConfig(provider, apiKey, "", customBaseUrl))
                     if (provider == AiProvider.CUSTOM && isAzure(base)) return@withContext azureDeployments(base, apiKey)
@@ -237,7 +255,7 @@ class AiClient(baseHttp: OkHttpClient, private val onFreeRequest: () -> Unit = {
         val headers = authHeaders(c.provider, base, c.apiKey)
         val free = c.provider == AiProvider.OPENROUTER_FREE
         var tokenParam: String? = if (free) "max_tokens" else "max_completion_tokens"
-        var jsonMode = jsonOutput
+        var jsonMode = jsonOutput && (!free || c.freeModel?.supportsJson != false)
         var includeImages = !free || c.freeModel?.images != false
         var res: JsonObject? = null
         while (res == null) {
@@ -296,7 +314,14 @@ class AiClient(baseHttp: OkHttpClient, private val onFreeRequest: () -> Unit = {
             if (c.provider == AiProvider.OPENROUTER_FREE) {
                 // These restrictions also apply on every compatibility retry.
                 putJsonObject("provider") {
-                    put("data_collection", if (c.allowModelDataCollection && c.model != FREE_ROUTER) "allow" else "deny")
+                    put("data_collection", if (c.allowModelDataCollection) "allow" else "deny")
+                    if (!c.allowModelDataCollection) {
+                        put("zdr", true)
+                        val providers = c.freeModel?.privateProviders.orEmpty()
+                        if (providers.isNotEmpty()) putJsonArray("only") {
+                            providers.forEach { add(JsonPrimitive(it)) }
+                        }
+                    }
                     putJsonObject("max_price") {
                         put("prompt", 0)
                         put("completion", 0)
@@ -479,10 +504,16 @@ class AiClient(baseHttp: OkHttpClient, private val onFreeRequest: () -> Unit = {
             client.newCall(request).execute().use { res ->
                 val text = res.body.string()
                 val parsed = runCatching { json.parseToJsonElement(text).jsonObject }.getOrNull()
-                if (!res.isSuccessful) {
-                    if (res.code == 429 && client === freeHttp) {
-                        throw openRouterRateLimit(parsed, res.header("Retry-After"))
+                if (client === freeHttp) {
+                    val error = parsed?.get("error") as? JsonObject
+                    if (!res.isSuccessful || error != null) {
+                        val code = if (res.isSuccessful) (error?.get("code") as? JsonPrimitive)?.intOrNull ?: 400 else res.code
+                        val retry = res.header("Retry-After")
+                        if (code == 429) throw openRouterRateLimit(parsed, retry)
+                        throw freeRequestError(code, text, retry)
                     }
+                }
+                if (!res.isSuccessful) {
                     val detail = errorDetail(parsed, text)
                     throw AiException(errorMessage(res.code, detail), code = res.code, detail = detail)
                 }
@@ -492,6 +523,40 @@ class AiClient(baseHttp: OkHttpClient, private val onFreeRequest: () -> Unit = {
             throw e
         } catch (e: IOException) {
             throw AiException("Network error: ${e.message ?: "check your connection"}", e)
+        }
+    }
+
+    /** Only explicit availability failures can trigger a second model. Never show provider payloads. */
+    private fun freeRequestError(code: Int, body: String, retry: String?): AiException {
+        val reason = body.lowercase()
+        fun failed(message: String, unavailable: Boolean = false, parameter: String = "") =
+            AiException(message, code = code, detail = parameter, canTryAnotherFreeModel = unavailable)
+        val blocked = "content_policy_violation" in reason || "guardrail" in reason || "moderation" in reason ||
+            "content filter" in reason || "refusal" in reason
+        val privacy = "privacy" in reason || "data policy" in reason || "data collection" in reason ||
+            "zero data retention" in reason
+        return when {
+            code == 401 -> failed("Your OpenRouter connection expired. Reconnect Free AI in Settings.")
+            code == 402 -> failed("OpenRouter blocked this request. Check your account limits.")
+            blocked -> failed("OpenRouter or the provider declined this request under its policies.")
+            code == 403 -> failed("OpenRouter denied access. Check your account permissions or choose a different model.")
+            code in listOf(404, 503) && privacy ->
+                failed("No provider matches your data policy. Choose another model or review your OpenRouter privacy settings.")
+            code == 400 && "degraded function cannot be invoked" in reason ->
+                failed("The model provider’s server is temporarily unavailable. Choose another free model or try later.", true)
+            code == 400 && "response_format" in reason ->
+                failed("This model doesn’t support JSON mode.", parameter = "response_format")
+            code == 400 && isMultimodalUnsupportedError(reason) ->
+                failed("This model doesn’t support photos.", parameter = "image_url")
+            code == 400 && ("context_length" in reason || "context length" in reason) ->
+                failed("This conversation is too long for the selected model. Start a new chat.")
+            code == 400 -> failed("The model couldn’t process this request. Try a shorter message or a different model.")
+            code == 404 -> failed("No provider currently serves this model for this request. Choose another free model.", true)
+            code in 502..504 && !retry.isNullOrBlank() ->
+                failed("The provider is busy. Wait before trying again.")
+            code in 502..504 ->
+                failed("The provider is temporarily unavailable. Try another free model or wait a moment.", true)
+            else -> failed("OpenRouter couldn’t complete this request ($code). Try again later.")
         }
     }
 

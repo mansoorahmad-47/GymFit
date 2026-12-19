@@ -150,10 +150,13 @@ class AiClientTest {
         assertEquals(listOf("test/photo:free", FREE_ROUTER), runBlocking {
             client.listModels(AiProvider.OPENROUTER_FREE, "secret", "https://other.example")
         })
-        val request = server.requests.single().first
-        assertEquals("GET", request.method)
-        assertEquals("https://openrouter.ai/api/v1/models", request.url.toString())
-        assertNull(request.header("Authorization"))
+        val requests = server.requests.map { it.first }
+        assertEquals(listOf("https://openrouter.ai/api/v1/models", "https://openrouter.ai/api/v1/endpoints/zdr"),
+            requests.map { it.url.toString() })
+        requests.forEach { request ->
+            assertEquals("GET", request.method)
+            assertNull(request.header("Authorization"))
+        }
     }
 
     @Test
@@ -162,7 +165,7 @@ class AiClientTest {
         val client = AiClient(OkHttpClient.Builder().addInterceptor(server).build())
         val photo = ChatMessage(ChatMessage.Role.USER, "What machine is this?", listOf(ChatImageData("image/jpeg", "TEST")))
         val text = ChatMessage(ChatMessage.Role.USER, "Give me a warmup.")
-        val model = FreeModel("example/chat:free", "Test", images = false)
+        val model = FreeModel("example/chat:free", "Test", images = false, privateProviders = setOf("test/private"))
         val config = AiConfig(AiProvider.OPENROUTER_FREE, "key", model.id, freeModel = model)
         try {
             runBlocking { client.complete(config, "coach", listOf(photo)) }
@@ -186,17 +189,42 @@ class AiClientTest {
     }
 
     @Test
-    fun namedModelOptInStillForbidsChargesAndNeverAppliesToAutomaticRouting() {
+    fun explicitDataOptInAppliesToNamedAndAutomaticButNeverAllowsCharges() {
         val server = FakeServer { ok }
         val client = AiClient(OkHttpClient.Builder().addInterceptor(server).build())
-        val named = FreeModel("example/named:free", "Named", images = true)
+        val named = FreeModel("example/named:free", "Named", images = true, privateProviders = setOf("test/private"))
         for (model in listOf(named, FreeModel.automatic)) {
-            val config = AiConfig(AiProvider.OPENROUTER_FREE, "key", model.id, freeModel = model, allowModelDataCollection = true)
-            runBlocking { client.complete(config, "coach", listOf(ChatMessage(ChatMessage.Role.USER, "hi"))) }
-            val provider = server.requests.last().second["provider"]!!.jsonObject
-            assertEquals(if (model == named) "\"allow\"" else "\"deny\"", provider["data_collection"].toString())
-            assertEquals("0", provider["max_price"]!!.jsonObject["completion"].toString())
+            for (enabled in listOf(false, true)) {
+                val config = AiConfig(AiProvider.OPENROUTER_FREE, "key", model.id, freeModel = model, allowModelDataCollection = enabled)
+                runBlocking { client.complete(config, "coach", listOf(ChatMessage(ChatMessage.Role.USER, "hi"))) }
+                val provider = server.requests.last().second["provider"]!!.jsonObject
+                assertEquals(if (enabled) "\"allow\"" else "\"deny\"", provider["data_collection"].toString())
+                assertEquals(if (enabled) null else "true", provider["zdr"]?.toString())
+                if (!enabled && model == named) assertEquals("[\"test/private\"]", provider["only"].toString())
+                else assertNull(provider["only"])
+                val prices = provider["max_price"]!!.jsonObject
+                for (field in listOf("prompt", "completion", "request", "image")) assertEquals("0", prices[field].toString())
+            }
         }
+    }
+
+    @Test
+    fun degradedProvider400ExplainsOutageWithoutLeakingProviderDetails() {
+        val server = FakeServer {
+            400 to """{"status":400,"title":"Bad Request","detail":"Function id 'private-id': DEGRADED function cannot be invoked"}"""
+        }
+        val client = AiClient(OkHttpClient.Builder().addInterceptor(server).build())
+        try {
+            runBlocking {
+                client.complete(AiConfig(AiProvider.OPENROUTER_FREE, "key", FREE_ROUTER), "coach", emptyList())
+            }
+            fail("Expected provider outage")
+        } catch (e: AiException) {
+            assertEquals(400, e.code)
+            assertTrue(e.message.orEmpty().contains("server is temporarily unavailable"))
+            assertFalse(e.message.orEmpty().contains("private-id"))
+        }
+        assertEquals(1, server.requests.size)
     }
 
     @Test

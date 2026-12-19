@@ -14,11 +14,9 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -35,14 +33,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.gymfit.app.LocalAppContainer
 import com.gymfit.app.R
 import com.gymfit.app.ai.AiProvider
-import com.gymfit.app.ai.FREE_ROUTER
-import com.gymfit.app.ai.FreeModel
 import com.gymfit.app.ai.QuotaState
 import com.gymfit.app.ai.SignInState
 import com.gymfit.app.data.settings.AppSettings
 import com.gymfit.app.ui.components.GfCard
 import com.gymfit.app.ui.components.IconAction
 import com.gymfit.app.ui.components.ModelPickerSheet
+import com.gymfit.app.ui.components.OpenRouterDataPrivacy
 import com.gymfit.app.ui.components.PrimaryButton
 import com.gymfit.app.ui.components.TextAction
 import com.gymfit.app.ui.components.gfTextFieldColors
@@ -93,7 +90,7 @@ internal fun FreeCoachCard(settings: AppSettings, modifier: Modifier = Modifier)
                 style = GymFitType.body, color = c.ink, modifier = Modifier.padding(top = 16.dp),
             )
             Text(
-                "Start with a free model that accepts photos, or choose another. Your account’s daily limit applies.",
+                "GymFit picks a free chat model and prefers one that accepts photos when available. Your account’s daily limit applies.",
                 style = GymFitType.meta, color = c.inkMuted, modifier = Modifier.padding(top = 8.dp),
             )
             Text(
@@ -156,10 +153,7 @@ internal fun FreeCoachCard(settings: AppSettings, modifier: Modifier = Modifier)
                     FreeQuotaLine(onReconnect = { connection.connect() })
                     val model = settings.modelDisplayName(free.id, settings.modelFor(free))
                     TextAction("Choose model · $model", onClick = { picking = true })
-                    val selected = settings.freeModel(settings.modelFor(free))
-                    if (active && selected != null && selected.id != FREE_ROUTER) {
-                        ModelPrivacy(selected, settings.freeModelWithCollection == selected.id)
-                    }
+                    OpenRouterDataPrivacy(settings)
                     if (!active) {
                         PrimaryButton("Use free AI", onClick = {
                             container.appScope.launch { container.settings.selectModel(free.id, settings.modelFor(free)) }
@@ -176,37 +170,6 @@ internal fun FreeCoachCard(settings: AppSettings, modifier: Modifier = Modifier)
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun ModelPrivacy(model: FreeModel, allowed: Boolean) {
-    val container = LocalAppContainer.current
-    var showDialog by remember(model.id) { mutableStateOf(false) }
-    fun setAllowed(value: Boolean) {
-        container.appScope.launch {
-            container.settings.update { it.copy(freeModelWithCollection = model.id.takeIf { value }) }
-        }
-        showDialog = false
-    }
-    TextAction(
-        if (allowed) "Stop allowing data collection" else "Model privacy · Collection blocked",
-        onClick = { if (allowed) setAllowed(false) else showDialog = true },
-    )
-    if (showDialog) {
-        AlertDialog(
-            onDismissRequest = { showDialog = false },
-            title = { Text("Allow data collection for ${model.name}?") },
-            text = {
-                Text(
-                    "Some free providers require permission to store and train on your messages, workout details and photos. " +
-                        "Avoid sharing sensitive information. Your OpenRouter account settings still apply. " +
-                        "Switching models or disconnecting turns this permission off.",
-                )
-            },
-            confirmButton = { TextButton(onClick = { setAllowed(true) }) { Text("Allow for this model") } },
-            dismissButton = { TextButton(onClick = { showDialog = false }) { Text("Keep blocking") } },
-        )
     }
 }
 

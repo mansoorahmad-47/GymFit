@@ -3,6 +3,7 @@ package com.gymfit.app
 import com.gymfit.app.ai.AiException
 import com.gymfit.app.ai.AiProvider
 import com.gymfit.app.ai.FREE_ROUTER
+import com.gymfit.app.ai.FreeCatalog
 import com.gymfit.app.ai.FreeModel
 import com.gymfit.app.ai.OpenRouterModels
 import com.gymfit.app.core.AppJson
@@ -32,12 +33,15 @@ class OpenRouterModelsTest {
 
     private fun read(vararg rows: String): List<FreeModel> =
         OpenRouterModels.read("""{"data":[${rows.joinToString(",")}]}""".byteInputStream())
+            .map { it.copy(privateProviders = setOf("verified")) }
 
     @Test
     fun picksAVisionModelAndOnlyListsZeroCostChatChoices() {
         val result = read(
             row("text/chat:free"), row("vision/other:free", true), row(gemma, true), row(gemma, true),
             row("~alias/latest:free"), row(FREE_ROUTER, true),
+            row("scaledown/toolcall:free"), row("scaledown/toolcall-fast:free"),
+            row("other/tool-only:free").replace("\"unrelated\"", "\"supported_parameters\":[\"tools\",\"tool_choice\"],\"unrelated\""),
             row("paid/text", prices = """{"prompt":"0.01","completion":"0"}"""),
             row("paid/extra:free", prices = """{"prompt":"0","completion":"0","request":"0.1"}"""),
             row("paid/image", true, """{"prompt":0,"completion":0,"image":0.01}"""),
@@ -74,11 +78,13 @@ class OpenRouterModelsTest {
     }
 
     @Test
-    fun prefersOtherVisionOptionsWhenGemmaIsGoneAndFallsBackToFreeRouterWithoutVision() {
+    fun prefersOtherVisionOptionsThenAnEligibleTextModelWithoutVision() {
         val text = row("test/text:free")
         val one = AppSettings().withFreeModels(read(text, row("alt/photo:free", true)))
         assertEquals("alt/photo:free", one.modelFor(free))
-        assertEquals(FREE_ROUTER, one.withFreeModels(read(text)).modelFor(free))
+        val textOnly = one.withFreeModels(read(text))
+        assertEquals("test/text:free", textOnly.modelFor(free))
+        assertFalse(textOnly.freeModel(FREE_ROUTER)!!.images)
     }
 
     @Test(expected = AiException::class)
@@ -87,24 +93,70 @@ class OpenRouterModelsTest {
     }
 
     @Test
-    fun consentCannotFollowAnAccountOrModelChangeOrApplyToTheRouter() {
+    fun privateCatalogOnlyIncludesVerifiedModelsAndReappliesAfterToggleOff() {
+        val listed = read(row(gemma, true), row("vision/collector:free", true), row("text/unknown:free"))
+            .map { it.copy(privateProviders = if (it.id == gemma) setOf("verified") else emptySet()) }
         val initial = AppSettings(
-            aiProvider = free.id,
-            aiKeys = mapOf(free.id to "first", "openai" to "key"),
-            freeModels = read(row(gemma, true), row("alt/photo:free", true)),
+            aiProvider = free.id, aiKeys = mapOf(free.id to "first"),
+            favoriteModels = listOf(FavoriteModel(free.id, "vision/collector:free")),
+        ).withFreeModels(listed)
+        assertEquals(listOf(gemma, FREE_ROUTER), initial.modelChoices(free))
+        assertTrue(initial.activeFavorites().isEmpty())
+        val consent = initial.copy(allowFreeModelDataCollection = true,
+            aiModels = mapOf(free.id to "vision/collector:free")).checkFreeModelConsent(initial)
+        assertEquals("vision/collector:free", consent.modelFor(free))
+        assertTrue("text/unknown:free" in consent.modelChoices(free))
+        assertEquals("vision/collector:free", consent.activeFavorites().single().second)
+        val off = consent.copy(allowFreeModelDataCollection = false)
+        assertEquals(gemma, off.modelFor(free))
+        assertFalse("vision/collector:free" in off.modelChoices(free))
+        assertTrue(off.activeFavorites().isEmpty())
+        assertFalse(consent.copy(aiKeys = mapOf(free.id to "second")).checkFreeModelConsent(consent).allowFreeModelDataCollection)
+        assertFalse(consent.withoutFreeCoach().allowFreeModelDataCollection)
+    }
+
+    @Test
+    fun privateEndpointListAndOldModelCacheFailClosed() {
+        val ids = OpenRouterModels.readPrivateProviders(
+            """{"data":[
+                {"model_id":"safe/chat:free","tag":"provider","pricing":$zero,"safety_retention":false},
+                {"model_id":"safe/chat:free","tag":"other","pricing":$zero,"safety_retention":true},
+                {"model_id":"safe/chat:free","tag":"paid","pricing":{"prompt":"0","completion":"1"},"safety_retention":false},
+                {"model_id":"unknown/chat:free","tag":"unknown","pricing":$zero},
+                {"tag":"unknown"}]}""".byteInputStream(),
         )
-        val consent = initial.copy(freeModelWithCollection = gemma).checkFreeModelConsent(initial)
-        assertEquals(gemma, consent.freeModelWithCollection)
-        val router = initial.copy(aiModels = mapOf(free.id to FREE_ROUTER))
-        assertEquals(null, router.copy(freeModelWithCollection = FREE_ROUTER).checkFreeModelConsent(router).freeModelWithCollection)
-        for (changed in listOf(
-            consent.copy(aiProvider = "openai"),
-            consent.copy(aiKeys = mapOf(free.id to "second")),
-            consent.copy(aiModels = mapOf(free.id to "alt/photo:free")),
-            consent.withFreeModels(read(row("alt/photo:free", true))),
-            consent.withoutFreeCoach(),
-        )) {
-            assertEquals(null, changed.checkFreeModelConsent(consent).freeModelWithCollection)
+        assertEquals(mapOf("safe/chat:free" to setOf("provider")), ids)
+        val saved = AppJson.decodeFromString(AppSettings.serializer(),
+            """{"freeModelWithCollection":"vision/old:free","freeModels":[{"id":"vision/old:free","name":"Old","images":true}]}""")
+        assertEquals(listOf(FREE_ROUTER), saved.modelChoices(free))
+        assertFalse(saved.allowFreeModelDataCollection)
+    }
+
+    @Test
+    fun unreadablePrivacyRowsTriggerAShortRetryInsteadOfClearingTheCache() {
+        for (body in listOf("""{"data":[]}""", """{"data":[{"tag":"provider"}]}""")) {
+            val error = runCatching { OpenRouterModels.readPrivateProviders(body.byteInputStream()) }.exceptionOrNull()
+            assertTrue(error is AiException)
         }
+    }
+
+    @Test
+    fun missingPrivacyFeedPreservesKnownProvidersOnlyForStillFreeIds() {
+        val old = read(row("first/text:free"), row("removed/paid"))
+        val rows = read(row("first/text:free"), row("new/text:free")).map { it.copy(privateProviders = emptySet()) }
+        val partial = FreeCatalog(rows, null).resolve(old)
+        assertEquals(listOf("first/text:free"), AppSettings(freeModels = partial).visibleFreeModels().map { it.id })
+        assertFalse(partial.last().hasVerifiedPrivateEndpoint)
+        assertFalse(FreeCatalog(rows, emptyMap()).resolve(old).any { it.hasVerifiedPrivateEndpoint })
+        assertFalse(FreeCatalog(rows, null).resolve(emptyList()).any { it.hasVerifiedPrivateEndpoint })
+    }
+
+    @Test
+    fun legacyToolOnlyModelsCannotBeSelectedEvenWithDataCollectionOn() {
+        val tools = FreeModel("scaledown/toolcall:free", "Toolcall", images = false)
+        val old = AppSettings(freeModels = listOf(tools), aiModels = mapOf(free.id to tools.id),
+            allowFreeModelDataCollection = true)
+        assertFalse(tools.id in old.modelChoices(free))
+        assertEquals(FREE_ROUTER, old.modelFor(free))
     }
 }

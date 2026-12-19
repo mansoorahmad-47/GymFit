@@ -57,8 +57,8 @@ data class AppSettings(
     val aiModelOptions: Map<String, List<String>> = emptyMap(),
     /** Last successful public OpenRouter catalog, ordered with recommended vision models first. */
     val freeModels: List<FreeModel> = emptyList(),
-    /** A separate, explicit opt-in for the currently selected named model only. */
-    val freeModelWithCollection: String? = null,
+    /** Explicit opt-in for this OpenRouter connection; defaults to private. */
+    val allowFreeModelDataCollection: Boolean = false,
     /** endpoint id -> model names the user typed in (kept even when not in the fetched list) */
     val aiUserModels: Map<String, List<String>> = emptyMap(),
     /** endpoint id -> API key encrypted with [SecretCipher] */
@@ -87,16 +87,22 @@ data class AppSettings(
     fun modelFor(endpoint: AiEndpoint): String = modelForId(endpoint.id, endpoint.provider)
 
     fun freeModel(id: String?): FreeModel? =
-        if (id == FREE_ROUTER) FreeModel.automatic else freeModels.firstOrNull { it.id == id }
+        if (id == FREE_ROUTER) FreeModel.automatic.copy(images = visibleFreeModels().any { it.images })
+        else visibleFreeModels().firstOrNull { it.id == id }
 
-    fun recommendedFreeModel(): FreeModel = freeModels.firstOrNull { it.images } ?: FreeModel.automatic
+    internal fun visibleFreeModels(): List<FreeModel> = freeModels.filter {
+        it.supportsChat && (allowFreeModelDataCollection || it.hasVerifiedPrivateEndpoint)
+    }
+
+    fun recommendedFreeModel(): FreeModel {
+        val eligible = visibleFreeModels()
+        return eligible.firstOrNull { it.images } ?: eligible.firstOrNull() ?: FreeModel.automatic.copy(images = false)
+    }
 
     internal fun checkFreeModelConsent(previous: AppSettings): AppSettings {
-        val id = freeModelWithCollection ?: return this
-        val free = AiProvider.OPENROUTER_FREE
-        val valid = id != FREE_ROUTER && activeEndpoint()?.provider == free &&
-            previous.aiKeys[free.id] == aiKeys[free.id] && id == modelFor(free) && id == previous.modelFor(free)
-        return if (valid) this else copy(freeModelWithCollection = null)
+        val id = AiProvider.OPENROUTER_FREE.id
+        return if (hasKey(id) && previous.aiKeys[id] == aiKeys[id]) this
+        else copy(allowFreeModelDataCollection = false)
     }
 
     fun withFreeModels(models: List<FreeModel>): AppSettings {
@@ -184,7 +190,7 @@ data class AppSettings(
         val id = AiProvider.OPENROUTER_FREE.id
         return copy(
             aiKeys = aiKeys - id,
-            freeModelWithCollection = null,
+            allowFreeModelDataCollection = false,
             aiProvider = if (activeEndpoint()?.id == id) id else aiProvider,
         )
     }
@@ -199,7 +205,7 @@ data class AppSettings(
 
     private fun modelChoicesForId(slotId: String, p: AiProvider): List<String> {
         if (p == AiProvider.OPENROUTER_FREE) {
-            return (listOf(recommendedFreeModel().id, FREE_ROUTER) + freeModels.map { it.id }).distinct()
+            return (listOf(recommendedFreeModel().id, FREE_ROUTER) + visibleFreeModels().map { it.id }).distinct()
         }
         val known = (aiUserModels[slotId].orEmpty() + (aiModelOptions[slotId] ?: p.suggestedModels)).distinct()
         val current = modelForId(slotId, p)

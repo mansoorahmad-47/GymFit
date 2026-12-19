@@ -11,6 +11,8 @@ import com.gymfit.app.data.plans.PlanDay
 import com.gymfit.app.data.plans.PlanExercise
 import com.gymfit.app.data.settings.AiEndpoint
 import com.gymfit.app.data.settings.SettingsRepository
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.Serializable
@@ -68,22 +70,45 @@ class AiCoach(
 
     private val freeCatalogLock = Mutex()
     private var nextCatalogCheck = 0L
+    private val catalogWarning = MutableStateFlow<String?>(null)
+    val freeCatalogWarning = catalogWarning.asStateFlow()
+    private val router = FreeModelRouter(settings::current)
+    val freeModelNotice = router.notice
 
-    /** Refresh automatically on first use and hourly. Manual refresh can always retry. */
+    /** A failed provider lookup shouldn't erase the last trusted routes or be cached for an hour. */
     suspend fun refreshFreeModels(force: Boolean = false): List<String> = freeCatalogLock.withLock {
         val now = System.currentTimeMillis()
         if (force || now >= nextCatalogCheck) {
-            try {
-                val models = client.listFreeModels()
-                settings.update { it.withFreeModels(models) }
-                nextCatalogCheck = now + TimeUnit.HOURS.toMillis(1)
+            catalogWarning.value = try {
+                val catalog = client.listFreeModels()
+                settings.update { it.withFreeModels(catalog.resolve(it.freeModels)) }
+                if (catalog.privateProviders == null) {
+                    "Couldn’t refresh privacy details. With collection off, only previously verified providers are available."
+                } else null
             } catch (e: AiException) {
-                // Keep the last verified list, or use OpenRouter's free router on a first launch.
-                nextCatalogCheck = now + TimeUnit.SECONDS.toMillis(30)
-                if (force) throw e
+                e.message ?: "Couldn’t refresh free models."
             }
+            nextCatalogCheck = now + if (catalogWarning.value == null) TimeUnit.HOURS.toMillis(1)
+                else TimeUnit.SECONDS.toMillis(30)
         }
         settings.current().modelChoices(AiProvider.OPENROUTER_FREE)
+    }
+
+    private suspend fun complete(system: String, messages: List<ChatMessage>, chat: Boolean = false): String {
+        val before = settings.current()
+        val ep = before.activeEndpoint() ?: throw AiException("Connect Free AI or choose a provider in Settings first.")
+        val tokens = if (chat) 8000 else 16000
+        if (ep.provider == AiProvider.OPENROUTER_FREE) {
+            val key = settings.apiKey(ep.id) ?: throw AiException("Reconnect Free AI in Settings.")
+            refreshFreeModels()
+            return router.complete(before, key, messages) { route, content ->
+                client.complete(route, system, content, jsonOutput = true, maxTokens = tokens)
+            }
+        }
+        // Local compatible servers often need the chat prompt without constrained JSON decoding.
+        val cfg = config(ep)
+        val json = !chat || cfg.provider != AiProvider.CUSTOM || AiClient.isAzure(cfg.customBaseUrl)
+        return client.complete(cfg, system, messages, jsonOutput = json, maxTokens = tokens)
     }
 
     suspend fun config(endpoint: AiEndpoint? = null): AiConfig {
@@ -98,10 +123,14 @@ class AiCoach(
             refreshFreeModels()
             val latest = settings.current()
             if (s.aiKeys[ep.id] != latest.aiKeys[ep.id]) throw AiException("Your connection changed. Please try again.")
-            val model = latest.modelFor(ep)
+            if (latest.allowFreeModelDataCollection != s.allowFreeModelDataCollection) {
+                throw AiException("Your privacy settings changed. Please try again.")
+            }
+            val model = latest.modelFor(ep).let { if (it == FREE_ROUTER) latest.recommendedFreeModel().id else it }
+            if (model == FREE_ROUTER) throw AiException("No eligible free model. Refresh the list and try again.")
             return AiConfig(
                 ep.provider, key, model, freeModel = latest.freeModel(model),
-                allowModelDataCollection = model == latest.freeModelWithCollection && model == s.freeModelWithCollection,
+                allowModelDataCollection = latest.allowFreeModelDataCollection,
             )
         }
         return AiConfig(ep.provider, key, s.modelFor(ep), ep.baseUrl)
@@ -176,7 +205,7 @@ class AiCoach(
             appendLine()
             append(PLAN_SCHEMA)
         }
-        val text = client.complete(config(), systemPrompt(), listOf(ChatMessage(ChatMessage.Role.USER, user)), jsonOutput = true)
+        val text = complete(systemPrompt(), listOf(ChatMessage(ChatMessage.Role.USER, user)))
         return parsePlan(text, req.method.id, "${req.method.name} · AI")
     }
 
@@ -185,11 +214,7 @@ class AiCoach(
      * which the caller applies with [PlanEditor].
      */
     suspend fun chat(history: List<ChatMessage>, plan: Plan?): CoachReply {
-        val cfg = config()
-        // Non-Azure OpenAI-compatible servers (vLLM/NIM/SGLang) often use constrained JSON decoding
-        // that corrupts free-form chat into `{": reply": "reply"}`; let them follow the prompt cleanly.
-        val useJsonMode = cfg.provider != AiProvider.CUSTOM || AiClient.isAzure(cfg.customBaseUrl)
-        val text = client.complete(cfg, chatPrompt(plan), history.takeLast(30), jsonOutput = useJsonMode, maxTokens = 8000)
+        val text = complete(chatPrompt(plan), history.takeLast(30), chat = true)
         return parseCoachReply(text)
     }
 
@@ -200,7 +225,7 @@ class AiCoach(
             "Now create the workout plan we discussed (or the best plan for me if we did not settle on one).\n\n" +
                 "Also set \"method\" to one of: ${WorkoutMethods.all.joinToString { it.id }}.\n\n$PLAN_SCHEMA",
         )
-        val text = client.complete(config(), systemPrompt(), history.takeLast(30) + ask, jsonOutput = true)
+        val text = complete(systemPrompt(), history.takeLast(30) + ask)
         return parsePlan(text, null, "AI plan")
     }
 
