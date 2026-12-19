@@ -35,6 +35,27 @@ class ChatImageStore(context: Context) {
 
     fun fileOf(fileName: String): File = File(dir, fileName)
 
+    suspend fun saveVoice(bytes: ByteArray) = withContext(Dispatchers.IO) {
+        dir.mkdirs()
+        val file = fileOf("${newId()}.wav")
+        file.writeBytes(bytes)
+        StoredChatImage(file.name, "audio/wav")
+    }
+
+    suspend fun readText(uri: Uri) = withContext(Dispatchers.IO) {
+        val bytes = ByteArray(32 * 1024 + 1)
+        var size = 0
+        requireNotNull(appContext.contentResolver.openInputStream(uri)).use { stream ->
+            while (size < bytes.size) {
+                val count = stream.read(bytes, size, bytes.size - size)
+                if (count < 0) break
+                size += count
+            }
+        }
+        require(size in 1 until bytes.size)
+        bytes.decodeToString(0, size, throwOnInvalidSequence = true).also { require(it.isNotBlank() && 0.toChar() !in it) }
+    }
+
     suspend fun saveAudio(uri: Uri): StoredChatImage? = withContext(Dispatchers.IO) {
         val resolver = appContext.contentResolver
         try {
@@ -76,7 +97,7 @@ class ChatImageStore(context: Context) {
         }
     }
 
-    suspend fun saveFromUri(uri: Uri): StoredChatImage? = withContext(Dispatchers.IO) {
+    suspend fun saveFromUri(uri: Uri, camera: Boolean = false): StoredChatImage? = withContext(Dispatchers.IO) {
         try {
             val bmp = decodeNormalizedBitmap(appContext.contentResolver, uri) ?: return@withContext null
             val longest = maxOf(bmp.width, bmp.height)
@@ -100,6 +121,10 @@ class ChatImageStore(context: Context) {
         } catch (e: Exception) {
             if (e is CancellationException) throw e
             null
+        } finally {
+            if (camera && uri.authority == appContext.packageName + ".coach.camera") {
+                runCatching { appContext.contentResolver.delete(uri, null, null) }
+            }
         }
     }
 

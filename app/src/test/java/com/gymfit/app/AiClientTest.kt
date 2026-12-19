@@ -9,6 +9,10 @@ import com.gymfit.app.ai.ChatMessage
 import com.gymfit.app.ai.FREE_ROUTER
 import com.gymfit.app.ai.FreeModel
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
@@ -229,6 +233,24 @@ class AiClientTest {
             assertFalse(e.message.orEmpty().contains("private-id"))
         }
         assertEquals(1, server.requests.size)
+    }
+
+    @Test
+    fun stoppingAReplyCancelsTheNetworkCall() = runBlocking {
+        val started = CompletableDeferred<okhttp3.Call>()
+        val client = AiClient(OkHttpClient.Builder().addInterceptor { chain ->
+            val call = chain.call()
+            started.complete(call)
+            val deadline = System.nanoTime() + 5_000_000_000L
+            while (!call.isCanceled() && System.nanoTime() < deadline) Thread.sleep(10)
+            throw java.io.IOException("stopped")
+        }.build())
+        val request = launch {
+            client.complete(AiConfig(AiProvider.OPENAI, "key", "model"), "coach", emptyList())
+        }
+        val call = withTimeout(5000) { started.await() }
+        request.cancelAndJoin()
+        assertTrue(call.isCanceled())
     }
 
     @Test

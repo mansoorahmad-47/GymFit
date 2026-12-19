@@ -12,6 +12,8 @@ data class ModelInputs(
     val audio: Boolean = false,
     val features: List<String> = emptyList(),
 ) {
+    fun matchesInputs(filter: ModelInputs) = photos == filter.photos && audio == filter.audio
+
     val description get() = (listOf(label) + features).joinToString(" · ")
     val label get() = when {
         photos && audio -> "Photos + audio + text"

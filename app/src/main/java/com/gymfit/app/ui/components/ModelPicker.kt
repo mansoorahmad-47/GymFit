@@ -5,7 +5,6 @@ package com.gymfit.app.ui.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -19,6 +18,10 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
@@ -130,6 +133,13 @@ fun ModelPickerSheet(
     val freeChoices = remember(s.freeModels, s.allowFreeModelDataCollection) { s.visibleFreeModels() }
     val loading = remember { mutableStateMapOf<String, Boolean>() }
     val errors = remember { mutableStateMapOf<String, String>() }
+    var filter by remember { mutableStateOf<ModelInputs?>(null) }
+    var filtering by remember { mutableStateOf(false) }
+    fun matches(ep: AiEndpoint, id: String): Boolean {
+        val selected = filter ?: return true
+        val input = s.inputsFor(ep, id)
+        return input.matchesInputs(selected)
+    }
     var query by remember { mutableStateOf("") }
     var typing by remember { mutableStateOf<AiEndpoint?>(null) }
     var renaming by remember { mutableStateOf<Pair<AiEndpoint, String>?>(null) }
@@ -202,7 +212,7 @@ fun ModelPickerSheet(
     val favEntries = s.favoriteModels.mapNotNull { fav ->
         val ep = byId[fav.endpointId] ?: return@mapNotNull null
         val m = fav.modelId.trim()
-        if (m.isBlank()) return@mapNotNull null
+        if (m.isBlank() || !matches(ep, m)) return@mapNotNull null
         if (ep.provider == AiProvider.OPENROUTER_FREE && s.freeModel(m) == null) return@mapNotNull null
         if (needle.isNotBlank() &&
             !m.contains(needle, ignoreCase = true) &&
@@ -220,7 +230,27 @@ fun ModelPickerSheet(
         sheetState = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded)),
     ) {
         Column(Modifier.navigationBarsPadding()) {
-            Text("Choose AI model", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 16.dp))
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("Models", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                Box {
+                    TextButton(onClick = { filtering = true }) {
+                        Icon(Icons.Default.FilterList, "Filter models", Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(filter?.label ?: "Filter")
+                    }
+                    DropdownMenu(expanded = filtering, onDismissRequest = { filtering = false }) {
+                        listOf(ModelInputs(), ModelInputs(true), ModelInputs(true, true)).forEach { option ->
+                            DropdownMenuItem(
+                                text = { Text(option.label) },
+                                leadingIcon = { RadioButton(selected = filter == option, onClick = null) },
+                                onClick = { filter = if (filter == option) null else option; filtering = false },
+                            )
+                        }
+                        if (filter != null) DropdownMenuItem(text = { Text("Clear filter") },
+                            onClick = { filter = null; filtering = false })
+                    }
+                }
+            }
             if (total > 8 || s.favoriteModels.isNotEmpty()) {
                 OutlinedTextField(
                     query, { query = it },
@@ -270,6 +300,7 @@ fun ModelPickerSheet(
                 for (ep in endpoints) {
                     val free = ep.provider == AiProvider.OPENROUTER_FREE
                     val models = if (free && freeChoices.isEmpty()) emptyList() else s.modelChoices(ep).filter { m ->
+                        if (!matches(ep, m)) return@filter false
                         needle.isBlank() ||
                             m.contains(needle, ignoreCase = true) ||
                             s.modelDisplayName(ep.id, m).contains(needle, ignoreCase = true) ||
@@ -314,6 +345,9 @@ fun ModelPickerSheet(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(horizontal = 16.dp),
                             )
+                        } else if (filter != null && models.isEmpty() && loading[ep.id] != true) {
+                            Text("No matching models", style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.padding(horizontal = 16.dp))
                         } else if (azure && models.isEmpty() && s.aiModelOptions[ep.id] != null) {
                             Text(
                                 "No deployments found under their model names. Add yours with \"Type a model or deployment name\" below.",

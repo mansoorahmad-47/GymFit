@@ -1,6 +1,10 @@
 package com.gymfit.app.ui.coach
 
 import android.net.Uri
+import com.gymfit.app.data.chat.VoiceNote
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import com.gymfit.app.data.settings.inputsFor
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -61,6 +65,7 @@ class CoachViewModel(private val container: AppContainer) : ViewModel() {
     // Chat: stored on the phone, so it survives leaving the screen and restarting the app.
     val messages: StateFlow<List<StoredMessage>> =
         container.chats.messages.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    val currentChatId = container.chats.state.map { it.currentId }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
     val conversations: StateFlow<List<Conversation>> =
         container.chats.state.map { it.conversations }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
@@ -81,11 +86,67 @@ class CoachViewModel(private val container: AppContainer) : ViewModel() {
     private var planJob: Job? = null
     private var chatJob: Job? = null
 
+    private var recordingJob: Job? = null
+    private var finish = CompletableDeferred<Unit>()
+    var recording by mutableStateOf(false)
+        private set
+    var elapsed by mutableIntStateOf(0)
+        private set
+    var micLevel by mutableStateOf(0f)
+        private set
+    val busy get() = recording || attachingImages || sending || generating
+
+    fun reportError(message: String) { chatError = message }
+
+    fun record() {
+        if (busy || pendingImages.any { it.isAudio } || pendingImages.size >= ChatImageStore.MAX_ATTACHMENTS) return
+        finish = CompletableDeferred()
+        recording = true
+        elapsed = 0
+        micLevel = 0f
+        chatError = null
+        recordingJob = viewModelScope.launch {
+            try {
+                val bytes = VoiceNote.capture(finish) { seconds, peak -> elapsed = seconds; micLevel = peak }
+                pendingImages = pendingImages + container.chats.imageStore.saveVoice(bytes)
+            } catch (e: Exception) {
+                if (e !is CancellationException) chatError = "Couldn’t record. Check microphone access and try a longer note."
+            } finally {
+                recording = false
+            }
+        }
+    }
+
+    fun finishRecording() { finish.complete(Unit) }
+    fun cancelRecording() { recordingJob?.cancel() }
+
+    fun importText(uri: Uri) {
+        if (busy) return
+        attachingImages = true
+        viewModelScope.launch {
+            try {
+                val text = container.chats.imageStore.readText(uri)
+                draft = listOf(draft, text).filter { it.isNotBlank() }.joinToString("\n\n")
+                chatError = null
+                focusDraft = true
+            } catch (e: Exception) {
+                if (e !is CancellationException) chatError = "Choose a UTF-8 text file up to 32 KB."
+            } finally {
+                attachingImages = false
+            }
+        }
+    }
+
+    fun stopReply() {
+        chatJob?.cancel()
+        chatError = "Response stopped."
+    }
+
     var draft by mutableStateOf("")
     var focusDraft by mutableStateOf(false)
 
     internal fun changePrompt(message: StoredMessage, action: PromptAction) {
-        if (sending || attachingImages || generating) return
+        if (busy) return
         if (action != PromptAction.Delete && (draft.isNotEmpty() || pendingImages.isNotEmpty())) return
         attachingImages = true
         viewModelScope.launch {
@@ -117,8 +178,8 @@ class CoachViewModel(private val container: AppContainer) : ViewModel() {
         }
     }
 
-    fun addImages(uris: List<Uri>, audio: Boolean = false) {
-        if (attachingImages || sending) return
+    fun addImages(uris: List<Uri>, audio: Boolean = false, camera: Boolean = false) {
+        if (busy) return
         if (uris.isEmpty()) return
         val remaining = ChatImageStore.MAX_ATTACHMENTS - pendingImages.size
         if (remaining <= 0) return
@@ -128,7 +189,7 @@ class CoachViewModel(private val container: AppContainer) : ViewModel() {
             chatError = null
             try {
                 val store = container.chats.imageStore
-                val saved = toLoad.mapNotNull { if (audio) store.saveAudio(it) else store.saveFromUri(it) }
+                val saved = toLoad.mapNotNull { if (audio) store.saveAudio(it) else store.saveFromUri(it, camera) }
                 if (saved.isNotEmpty()) pendingImages = (pendingImages + saved).take(ChatImageStore.MAX_ATTACHMENTS)
                 if (saved.size < toLoad.size) {
                     chatError = if (audio) "Choose an MP3 or WAV file up to 4 MB." else if (saved.isEmpty()) {
@@ -175,7 +236,7 @@ class CoachViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     fun send(text: String) {
-        if ((text.isBlank() && pendingImages.isEmpty()) || sending || attachingImages) return
+        if ((text.isBlank() && pendingImages.isEmpty()) || busy) return
         val attached = pendingImages
         pendingImages = emptyList()
         chatError = null
@@ -194,7 +255,7 @@ class CoachViewModel(private val container: AppContainer) : ViewModel() {
 
     /** Asks again after an error, for the last message the user sent. */
     fun retry() {
-        if (sending || attachingImages || messages.value.lastOrNull()?.fromUser != true) return
+        if (busy || messages.value.lastOrNull()?.fromUser != true) return
         chatError = null
         sending = true
         chatJob = viewModelScope.launch {
@@ -230,8 +291,10 @@ class CoachViewModel(private val container: AppContainer) : ViewModel() {
     /** Gets the coach's reply to the saved conversation and applies any plan changes it makes. */
     private suspend fun answer() {
         val history = toChatMessages(container.chats.messages.first())
+        currentCoroutineContext().ensureActive()
         val plan = currentPlan.value
         val reply = container.coach.chat(history, plan)
+        currentCoroutineContext().ensureActive()
         var message = StoredMessage(role = StoredMessage.ASSISTANT, content = reply.text)
         if (plan != null && reply.edits.isNotEmpty()) {
             val result = PlanEditor.apply(plan, reply.edits, ::findExercise)
@@ -280,7 +343,8 @@ class CoachViewModel(private val container: AppContainer) : ViewModel() {
                 result = container.coach.planFromChat(toChatMessages(messages.value))
                 onReady()
             } catch (e: Exception) {
-                if (e !is CancellationException) error = e.message ?: "Something went wrong."
+                if (e is CancellationException) throw e
+                error = e.message ?: "Something went wrong."
                 onReady()
             } finally {
                 generating = false
@@ -294,7 +358,7 @@ class CoachViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     fun newChat() {
-        if (attachingImages) return
+        if (busy) return
         chatJob?.cancel()
         sending = false
         chatError = null
@@ -304,7 +368,7 @@ class CoachViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     fun openChat(id: String) {
-        if (attachingImages) return
+        if (busy) return
         chatJob?.cancel()
         sending = false
         chatError = null
@@ -314,7 +378,7 @@ class CoachViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     fun deleteChat(id: String) {
-        if (attachingImages || sending) return
+        if (busy) return
         viewModelScope.launch {
             if (container.chats.state.first().currentId == id) {
                 draft = ""

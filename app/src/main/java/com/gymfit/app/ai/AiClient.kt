@@ -260,7 +260,7 @@ class AiClient(baseHttp: OkHttpClient, private val onFreeRequest: () -> Unit = {
      * some compatible servers only know `max_tokens` or don't support JSON mode. When the
      * server rejects one of these (HTTP 400 naming the parameter), retry without it.
      */
-    private fun openAi(
+    private suspend fun openAi(
         c: AiConfig, base: String, system: String, messages: List<ChatMessage>,
         jsonOutput: Boolean, maxTokens: Int, official: Boolean,
     ): String {
@@ -395,7 +395,7 @@ class AiClient(baseHttp: OkHttpClient, private val onFreeRequest: () -> Unit = {
 
     private fun anthropicHeaders(key: String) = mapOf("x-api-key" to key, "anthropic-version" to "2023-06-01")
 
-    private fun anthropic(c: AiConfig, system: String, messages: List<ChatMessage>, maxTokens: Int): String {
+    private suspend fun anthropic(c: AiConfig, system: String, messages: List<ChatMessage>, maxTokens: Int): String {
         val body = buildJsonObject {
             put("model", c.model)
             put("max_tokens", maxTokens)
@@ -439,7 +439,7 @@ class AiClient(baseHttp: OkHttpClient, private val onFreeRequest: () -> Unit = {
         return text
     }
 
-    private fun gemini(c: AiConfig, system: String, messages: List<ChatMessage>, jsonOutput: Boolean, maxTokens: Int): String {
+    private suspend fun gemini(c: AiConfig, system: String, messages: List<ChatMessage>, jsonOutput: Boolean, maxTokens: Int): String {
         val body = buildJsonObject {
             putJsonObject("systemInstruction") {
                 putJsonArray("parts") { addJsonObject { put("text", system) } }
@@ -509,21 +509,26 @@ class AiClient(baseHttp: OkHttpClient, private val onFreeRequest: () -> Unit = {
 
     // ------------------------------------------------------------------ http
 
-    private fun post(url: String, body: JsonObject, headers: Map<String, String>, client: OkHttpClient = http): JsonObject {
+    private suspend fun post(url: String, body: JsonObject, headers: Map<String, String>, client: OkHttpClient = http): JsonObject {
         val req = Request.Builder().url(url).post(body.toString().toRequestBody(jsonType))
         headers.forEach { (k, v) -> req.header(k, v) }
-        return execute(req.build(), client)
+        val call = client.newCall(req.build())
+        // complete() runs on IO. Cancel only this request when the user stops a reply.
+        return kotlinx.coroutines.suspendCancellableCoroutine { continuation ->
+            continuation.invokeOnCancellation { call.cancel() }
+            continuation.resumeWith(runCatching { execute(call, client) })
+        }
     }
 
     private fun get(url: String, headers: Map<String, String>): JsonObject {
         val req = Request.Builder().url(url).get()
         headers.forEach { (k, v) -> req.header(k, v) }
-        return execute(req.build())
+        return execute(http.newCall(req.build()))
     }
 
-    private fun execute(request: Request, client: OkHttpClient = http): JsonObject {
+    private fun execute(call: okhttp3.Call, client: OkHttpClient = http): JsonObject {
         try {
-            client.newCall(request).execute().use { res ->
+            call.execute().use { res ->
                 val text = res.body.string()
                 val parsed = runCatching { json.parseToJsonElement(text).jsonObject }.getOrNull()
                 if (client === freeHttp) {

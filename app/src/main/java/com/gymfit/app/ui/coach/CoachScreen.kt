@@ -3,10 +3,26 @@
 package com.gymfit.app.ui.coach
 
 import android.graphics.BitmapFactory
+import android.media.MediaPlayer
+import androidx.compose.runtime.DisposableEffect
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.Lifecycle
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Stop
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.outlined.EditNote
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.ModalDrawerSheet
+import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.rememberDrawerState
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalFocusManager
 import android.text.format.DateUtils
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.PickVisualMediaRequest
-import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -43,16 +59,11 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
 import com.gymfit.app.data.settings.inputsFor
-import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.automirrored.filled.Undo
-import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.outlined.AddPhotoAlternate
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
@@ -68,7 +79,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
@@ -86,7 +96,6 @@ import com.gymfit.app.LocalAppContainer
 import com.gymfit.app.ai.AiCoach
 import com.gymfit.app.ai.AiProvider
 import com.gymfit.app.ai.GeneratedPlan
-import com.gymfit.app.data.chat.ChatImageStore
 import com.gymfit.app.data.chat.StoredChatImage
 import com.gymfit.app.data.chat.StoredMessage
 import com.gymfit.app.data.chat.turnAt
@@ -102,7 +111,6 @@ import com.gymfit.app.ui.AppNavigator
 import com.gymfit.app.ui.components.BottomActionBar
 import com.gymfit.app.ui.components.GfCard
 import com.gymfit.app.ui.components.GfChip
-import com.gymfit.app.ui.components.GfSheet
 import com.gymfit.app.ui.components.Hairline
 import com.gymfit.app.ui.components.IconAction
 import com.gymfit.app.ui.components.IntSlider
@@ -111,9 +119,7 @@ import com.gymfit.app.ui.components.ModelPickerSheet
 import com.gymfit.app.ui.components.Overline
 import com.gymfit.app.ui.components.PrimaryButton
 import com.gymfit.app.ui.components.RadioDot
-import com.gymfit.app.ui.components.ScreenTitle
 import com.gymfit.app.ui.components.SecondaryButton
-import com.gymfit.app.ui.components.SegmentedTabs
 import com.gymfit.app.ui.components.TextAction
 import com.gymfit.app.ui.components.gfTextFieldColors
 import com.gymfit.app.ui.components.prettyReps
@@ -145,7 +151,18 @@ fun CoachScreen(nav: AppNavigator) {
     val s = settings ?: return
     val configured = s.configuredEndpoints()
     val endpoint = s.activeEndpoint()
-    var mode by rememberSaveable { mutableIntStateOf(0) }
+    var mode by rememberSaveable { mutableIntStateOf(1) }
+    val drawer = rememberDrawerState(DrawerValue.Closed)
+    val scope = rememberCoroutineScope()
+    val focus = LocalFocusManager.current
+    val chats by vm.messages.collectAsStateWithLifecycle()
+    fun closeDrawer() {
+        focus.clearFocus()
+        scope.launch { drawer.close() }
+    }
+    BackHandler(drawer.isOpen || mode == 0) {
+        if (drawer.isOpen) closeDrawer() else mode = 1
+    }
     var pickingModel by remember { mutableStateOf(false) }
 
     // Keys saved before model lists existed: fetch the list once so a default gets chosen.
@@ -161,35 +178,62 @@ fun CoachScreen(nav: AppNavigator) {
         }
     }
 
-    Column(Modifier.fillMaxSize().background(c.bg)) {
-        ScreenTitle("AI Coach") {
-            if (endpoint != null) ModelChip(s, endpoint, onClick = { pickingModel = true })
-        }
-        if (endpoint == null) {
-            LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                item { FreeCoachCard(s) }
-                if (configured.isNotEmpty()) {
-                    item { SecondaryButton("Choose a connected model", onClick = { pickingModel = true }, modifier = Modifier.fillMaxWidth()) }
+    ModalNavigationDrawer(
+        drawerState = drawer,
+        gesturesEnabled = endpoint != null && (!vm.busy || drawer.isOpen),
+        drawerContent = {
+            ModalDrawerSheet(drawerContainerColor = c.bg) {
+                CoachHistory(vm, onDismiss = { mode = 1; closeDrawer() },
+                    build = { mode = 0; closeDrawer() },
+                    fromChat = if (chats.isNotEmpty()) ({
+                        closeDrawer()
+                        vm.planFromChat { mode = 0 }
+                    }) else null,
+                    settings = { closeDrawer(); nav.tab(SettingsRoute) })
+            }
+        },
+    ) {
+        Column(Modifier.fillMaxSize().background(c.bg)) {
+            Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 8.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                if (endpoint != null) IconAction(Icons.Filled.Menu, "Open chats", enabled = !vm.busy,
+                    onClick = { focus.clearFocus(); scope.launch { drawer.open() } })
+                if (endpoint != null && mode == 1) {
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                        ModelChip(s, endpoint, onClick = { if (!vm.busy) pickingModel = true })
+                    }
+                    IconAction(Icons.Outlined.EditNote, "New chat", enabled = !vm.busy, onClick = vm::newChat)
+                } else {
+                    Text(if (endpoint == null) "AI Coach" else "Build a plan", style = GymFitType.title, color = c.ink,
+                        modifier = Modifier.padding(start = 8.dp).weight(1f))
+                    if (endpoint != null) TextAction("Chat", onClick = { mode = 1 })
                 }
-                item { SecondaryButton("Use your own API key", onClick = { nav.tab(SettingsRoute) }, modifier = Modifier.fillMaxWidth()) }
             }
-            return@Column
+            if (endpoint == null) {
+                LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    item { FreeCoachCard(s) }
+                    if (configured.isNotEmpty()) {
+                        item { SecondaryButton("Choose a connected model", onClick = { pickingModel = true }, modifier = Modifier.fillMaxWidth()) }
+                    }
+                    item { SecondaryButton("Use your own API key", onClick = { nav.tab(SettingsRoute) }, modifier = Modifier.fillMaxWidth()) }
+                }
+                return@Column
+            }
+            if (endpoint.provider == AiProvider.OPENROUTER_FREE) {
+                FreeQuotaLine(Modifier.padding(start = 24.dp, end = 8.dp), onReconnect = { nav.tab(SettingsRoute) })
+                val fallbackNotice by container.coach.freeModelNotice.collectAsStateWithLifecycle()
+                fallbackNotice?.let {
+                    Text(it, style = GymFitType.caption, color = c.inkMuted, modifier = Modifier.padding(horizontal = 24.dp))
+                }
+                if (s.allowFreeModelDataCollection) {
+                    Text(
+                        "Providers may store chats, photos and audio for training.",
+                        style = GymFitType.caption, color = c.accentText, modifier = Modifier.padding(horizontal = 24.dp),
+                    )
+                }
+            }
+            if (mode == 0) PlanBuilder(vm, nav) else Chat(vm, s, endpoint, onOpenModelPicker = { pickingModel = true })
         }
-        if (endpoint.provider == AiProvider.OPENROUTER_FREE) {
-            FreeQuotaLine(Modifier.padding(start = 24.dp, end = 8.dp), onReconnect = { nav.tab(SettingsRoute) })
-            val fallbackNotice by container.coach.freeModelNotice.collectAsStateWithLifecycle()
-            fallbackNotice?.let {
-                Text(it, style = GymFitType.caption, color = c.inkMuted, modifier = Modifier.padding(horizontal = 24.dp))
-            }
-            if (s.allowFreeModelDataCollection) {
-                Text(
-                    "Providers may store chats, photos and audio for training.",
-                    style = GymFitType.caption, color = c.accentText, modifier = Modifier.padding(horizontal = 24.dp),
-                )
-            }
-        }
-        SegmentedTabs(listOf("Build a plan", "Chat"), mode, { mode = it }, Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp))
-        if (mode == 0) PlanBuilder(vm, nav) else Chat(vm, s, endpoint, onOpenModelPicker = { pickingModel = true }, onPlanReady = { mode = 0 })
     }
 
     if (pickingModel) {
@@ -427,11 +471,14 @@ private fun Chat(
     settings: AppSettings,
     endpoint: AiEndpoint,
     onOpenModelPicker: () -> Unit,
-    onPlanReady: () -> Unit,
 ) {
     val c = GymFit.colors
     val messages by vm.messages.collectAsStateWithLifecycle()
     val plan by vm.currentPlan.collectAsStateWithLifecycle()
+    val audio = remember { AudioPreview() }
+    LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { audio.stop() }
+    DisposableEffect(audio) { onDispose { audio.stop() } }
+    LaunchedEffect(vm.recording) { if (vm.recording) audio.stop() }
     val composer = remember { FocusRequester() }
     LaunchedEffect(vm.focusDraft, vm.attachingImages) {
         if (vm.focusDraft && !vm.attachingImages) {
@@ -444,106 +491,88 @@ private fun Chat(
     val incompatible = vm.pendingImages.any { if (it.isAudio) !caps.audio else !caps.photos }
     val latestPrompt = messages.lastOrNull { it.fromUser }
     var confirm by remember { mutableStateOf<Pair<StoredMessage, PromptAction>?>(null) }
-    val audioPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) vm.addImages(listOf(uri), audio = true)
-    }
-    var history by remember { mutableStateOf(false) }
     var previewImage by remember { mutableStateOf<StoredChatImage?>(null) }
     val listState = rememberLazyListState()
-    val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(ChatImageStore.MAX_ATTACHMENTS)) { uris ->
-        vm.addImages(uris)
-    }
-    LaunchedEffect(messages.size, vm.sending, vm.chatError) {
+    val scrollScope = rememberCoroutineScope()
+    val activeChat by vm.currentChatId.collectAsStateWithLifecycle()
+    LaunchedEffect(activeChat, messages.size, vm.sending, vm.chatError) {
         val count = messages.size + (if (vm.sending) 1 else 0) + (if (vm.chatError != null) 1 else 0)
-        if (count > 0) listState.animateScrollToItem(count - 1)
+        if (messages.isEmpty() && vm.chatError != null) {
+            listState.animateScrollToItem(4)
+        } else if (count > 0) listState.animateScrollToItem(count - 1)
     }
     Column(Modifier.fillMaxSize().imePadding()) {
-        Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 8.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Overline(if (plan != null) "Coach can edit" else "No plan yet")
-                Text(
-                    plan?.name ?: "Ask for a plan, then tap Create plan",
-                    style = GymFitType.meta, color = c.inkMuted, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                )
-            }
-            TextAction("New chat", onClick = vm::newChat)
-            IconAction(Icons.Filled.History, "Chat history", onClick = { history = true }, tint = c.inkMuted)
-        }
-        LazyColumn(
-            state = listState,
-            modifier = Modifier.weight(1f),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            if (messages.isEmpty()) {
-                item {
-                    Text(
-                        if (plan != null) "Ask anything about training or tell me what to change in \"${plan?.name}\"."
-                        else "Ask anything about training or describe the plan you want and tap \"Create plan from this chat\".",
-                        style = GymFitType.body, color = c.inkMuted, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                    )
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+            LazyColumn(
+                state = listState,
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                if (messages.isEmpty()) {
+                    item {
+                        Column(Modifier.fillMaxWidth().padding(top = 42.dp, bottom = 16.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text("What can I help with?", style = GymFitType.title, color = c.ink)
+                            plan?.let {
+                                Text("Coach can edit " + it.name, style = GymFitType.caption, color = c.inkMuted,
+                                    modifier = Modifier.padding(top = 6.dp))
+                            }
+                        }
+                    }
+                    items(((if (plan != null) EDIT_STARTERS.take(1) else emptyList()) + STARTERS).take(3)) { s ->
+                        Text(
+                            s, style = GymFitType.body, color = c.ink,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp)
+                                .clip(RoundedCornerShape(14.dp))
+                                .border(1.dp, c.borderControl, RoundedCornerShape(14.dp))
+                                .clickable(role = Role.Button, enabled = !vm.busy && input.isEmpty()) { vm.draft = s; vm.focusDraft = true }
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                        )
+                    }
                 }
-                items((if (plan != null) EDIT_STARTERS else emptyList()) + STARTERS) { s ->
-                    Text(
-                        s, style = GymFitType.body, color = c.ink,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 48.dp)
-                            .clip(RoundedCornerShape(14.dp))
-                            .border(1.dp, c.borderControl, RoundedCornerShape(14.dp))
-                            .clickable(role = Role.Button, enabled = !incompatible && !vm.attachingImages) { vm.send(s) }
-                            .padding(horizontal = 14.dp, vertical = 12.dp),
-                    )
+                items(messages, key = { it.id }) { m ->
+                    Bubble(m, audio, !vm.recording, onImageClick = { previewImage = it })
+                    PromptActions(
+                        m, latestPrompt?.id == m.id,
+                        enabled = !vm.busy,
+                        draftEmpty = input.isEmpty() && vm.pendingImages.isEmpty(),
+                    ) { action ->
+                        if (action == PromptAction.Edit) vm.changePrompt(m, action)
+                        else confirm = m to action
+                    }
+                    if (m.changes.isNotEmpty()) ChangesCard(m, canUndo = vm.canUndo(m, plan), onUndo = { vm.undo(m) })
                 }
-            }
-            items(messages, key = { it.id }) { m ->
-                Bubble(m, onImageClick = { previewImage = it })
-                PromptActions(
-                    m, latestPrompt?.id == m.id,
-                    enabled = !vm.sending && !vm.generating && !vm.attachingImages,
-                    draftEmpty = input.isEmpty() && vm.pendingImages.isEmpty(),
-                ) { action ->
-                    if (action == PromptAction.Edit) vm.changePrompt(m, action)
-                    else confirm = m to action
+                if (vm.sending) {
+                    item {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            CircularProgressIndicator(Modifier.size(18.dp), color = c.accent, trackColor = c.surfaceRaised, strokeWidth = 2.dp)
+                            Spacer(Modifier.width(8.dp))
+                            Text("Thinking…", style = GymFitType.meta, color = c.inkMuted)
+                        }
+                    }
                 }
-                if (m.changes.isNotEmpty()) ChangesCard(m, canUndo = vm.canUndo(m, plan), onUndo = { vm.undo(m) })
-            }
-            if (vm.sending) {
-                item {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        CircularProgressIndicator(Modifier.size(18.dp), color = c.accent, trackColor = c.surfaceRaised, strokeWidth = 2.dp)
-                        Spacer(Modifier.width(8.dp))
-                        Text("Thinking…", style = GymFitType.meta, color = c.inkMuted)
+                vm.chatError?.let { err ->
+                    item {
+                        ErrorCard(err)
+                        if (messages.lastOrNull()?.fromUser == true) TextAction("Try again", onClick = vm::retry)
                     }
                 }
             }
-            vm.chatError?.let { err ->
-                item {
-                    ErrorCard(err)
-                    if (messages.lastOrNull()?.fromUser == true) TextAction("Try again", onClick = vm::retry)
-                }
+            if (messages.isNotEmpty() && listState.canScrollForward) {
+                IconAction(Icons.Filled.KeyboardArrowDown, "Jump to latest",
+                    modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp)
+                        .background(c.surfaceRaised, CircleShape).border(1.dp, c.borderControl, CircleShape),
+                    onClick = { scrollScope.launch {
+                        listState.animateScrollToItem((listState.layoutInfo.totalItemsCount - 1).coerceAtLeast(0))
+                        listState.layoutInfo.visibleItemsInfo.lastOrNull()?.let { listState.animateScrollBy(it.size.toFloat()) }
+                    } })
             }
         }
-        if (messages.isNotEmpty()) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                SecondaryButton(
-                    if (vm.generating) "Creating plan…" else "Create plan from this chat",
-                    onClick = { if (!vm.generating && !vm.sending) vm.planFromChat(onPlanReady) },
-                    icon = Icons.Filled.AutoAwesome, tonal = true, height = 40.dp,
-                )
-            }
-        }
-        val container = LocalAppContainer.current
-        ChatModelBar(
-            settings = settings,
-            activeEndpoint = endpoint,
-            enabled = !vm.sending,
-            onOpenModelPicker = onOpenModelPicker,
-            onSelectFavorite = { favEp, favModel ->
-                container.appScope.launch { container.settings.selectModel(favEp.id, favModel, switchProvider = true) }
-            },
-        )
-        if (incompatible) {
+        if (vm.generating) TextAction("Creating plan… Cancel", onClick = vm::cancel)
+        if (incompatible && !vm.busy) {
             TextAction(
                 "Switch models or remove unsupported attachments",
                 onClick = onOpenModelPicker,
@@ -556,7 +585,7 @@ private fun Chat(
             ) {
                 items(vm.pendingImages, key = { it.fileName }) { img ->
                     Box(Modifier.size(64.dp)) {
-                        if (img.isAudio) AudioTile() else StoredChatBitmap(
+                        if (img.isAudio) AudioTile(img, audio, !vm.recording) else StoredChatBitmap(
                             image = img,
                             modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(10.dp)).clickable { previewImage = img },
                         )
@@ -567,7 +596,7 @@ private fun Chat(
                                 .size(20.dp)
                                 .clip(CircleShape)
                                 .background(c.bg.copy(alpha = 0.85f))
-                                .clickable(role = Role.Button, onClickLabel = "Remove attachment") { vm.removePendingImage(img.fileName) },
+                                .clickable(role = Role.Button, onClickLabel = "Remove attachment") { if (img.isAudio) audio.stop(); vm.removePendingImage(img.fileName) },
                             contentAlignment = Alignment.Center,
                         ) {
                             Icon(Icons.Filled.Close, contentDescription = null, tint = c.ink, modifier = Modifier.size(13.dp))
@@ -576,41 +605,7 @@ private fun Chat(
                 }
             }
         }
-        Row(Modifier.fillMaxWidth().background(c.surfaceBar).padding(horizontal = 8.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (vm.attachingImages) {
-                Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(Modifier.size(18.dp), color = c.accent, strokeWidth = 2.dp)
-                }
-            } else {
-                if (caps.audio) IconAction(
-                    Icons.Outlined.AudioFile, "Attach audio (MP3 or WAV, up to 4 MB)",
-                    enabled = !vm.sending && vm.pendingImages.none { it.isAudio } && vm.pendingImages.size < ChatImageStore.MAX_ATTACHMENTS,
-                    tint = c.inkMuted,
-                    onClick = { audioPicker.launch(arrayOf("audio/mpeg", "audio/wav", "audio/x-wav")) },
-                )
-                if (caps.photos) IconAction(
-                    Icons.Outlined.AddPhotoAlternate,
-                    "Attach photos",
-                    enabled = !vm.sending && vm.pendingImages.size < ChatImageStore.MAX_ATTACHMENTS,
-                    tint = if (vm.pendingImages.size < ChatImageStore.MAX_ATTACHMENTS) c.inkMuted else c.inkSubtle,
-                    onClick = { photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
-                )
-            }
-            OutlinedTextField(
-                input, { vm.draft = it },
-                enabled = !vm.attachingImages,
-                modifier = Modifier.weight(1f).focusRequester(composer),
-                placeholder = { Text(if (plan != null) "Ask, or tell me what to change" else "Message your coach", color = c.inkMuted) },
-                maxLines = 5, colors = gfTextFieldColors(), shape = RoundedCornerShape(24.dp),
-            )
-            Spacer(Modifier.width(8.dp))
-            val canSend = (input.isNotBlank() || vm.pendingImages.isNotEmpty()) && !incompatible && !vm.sending && !vm.attachingImages
-            Box(
-                Modifier.size(48.dp).clip(RoundedCornerShape(999.dp)).background(if (canSend) c.accent else c.surfaceRaised)
-                    .clickable(enabled = canSend, role = Role.Button) { vm.send(input); vm.draft = "" },
-                contentAlignment = Alignment.Center,
-            ) { Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Send", tint = if (canSend) c.onAccent else c.inkSubtle, modifier = Modifier.size(20.dp)) }
-        }
+        CoachComposer(vm, settings, endpoint, composer, incompatible, onOpenModelPicker)
     }
 
     confirm?.let { (prompt, action) ->
@@ -634,7 +629,6 @@ private fun Chat(
             dismissButton = { TextAction("Cancel", onClick = { confirm = null }) },
         )
     }
-    if (history) HistorySheet(vm, onDismiss = { history = false })
     previewImage?.let { img ->
         Dialog(onDismissRequest = { previewImage = null }) {
             Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.bg).clickable { previewImage = null }) {
@@ -654,12 +648,60 @@ private fun Chat(
     }
 }
 
+private class AudioPreview {
+    private var player: MediaPlayer? = null
+    var active by mutableStateOf<String?>(null)
+        private set
+    var failed by mutableStateOf<String?>(null)
+        private set
+
+    fun stop() {
+        player?.release()
+        player = null
+        active = null
+    }
+
+    fun toggle(file: java.io.File) {
+        val wasPlaying = active == file.name
+        stop()
+        if (wasPlaying) return
+        failed = null
+        active = file.name
+        try {
+            val next = MediaPlayer()
+            player = next
+            next.setOnCompletionListener { if (player === it) stop() }
+            next.setOnErrorListener { mp, _, _ ->
+                if (player === mp) { failed = file.name; stop() }
+                true
+            }
+            next.setOnPreparedListener { if (player === it) it.start() }
+            next.setDataSource(file.path)
+            next.prepareAsync()
+        } catch (_: Exception) {
+            failed = file.name
+            stop()
+        }
+    }
+}
+
 @Composable
-private fun AudioTile() {
-    Column(Modifier.size(64.dp).background(GymFit.colors.surfaceRaised, RoundedCornerShape(10.dp)),
+private fun AudioTile(clip: StoredChatImage, audio: AudioPreview, enabled: Boolean) {
+    val file = LocalAppContainer.current.chats.imageStore.fileOf(clip.fileName)
+    val playing = audio.active == clip.fileName
+    DisposableEffect(clip.fileName) {
+        onDispose { if (audio.active == clip.fileName) audio.stop() }
+    }
+    Column(Modifier.size(64.dp).clip(RoundedCornerShape(10.dp)).background(GymFit.colors.surfaceRaised)
+        .clickable(enabled = enabled, role = Role.Button) { audio.toggle(file) },
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-        Icon(Icons.Outlined.AudioFile, null, tint = GymFit.colors.ink)
-        Text("Audio", style = GymFitType.caption, color = GymFit.colors.inkMuted)
+        Icon(if (playing) Icons.Filled.Stop else Icons.Filled.PlayArrow,
+            if (playing) "Stop audio" else "Play audio", tint = GymFit.colors.ink)
+        Text(when {
+            playing -> "Stop"
+            audio.failed == clip.fileName -> "Retry"
+            else -> "Audio"
+        }, style = GymFitType.caption, color = GymFit.colors.inkMuted)
     }
 }
 
@@ -705,22 +747,21 @@ private fun StoredChatBitmap(image: StoredChatImage, modifier: Modifier = Modifi
 }
 
 @Composable
-private fun Bubble(m: StoredMessage, onImageClick: (StoredChatImage) -> Unit) {
+private fun Bubble(m: StoredMessage, audio: AudioPreview, canPlay: Boolean, onImageClick: (StoredChatImage) -> Unit) {
     val c = GymFit.colors
     val mine = m.fromUser
     val shape = RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp, bottomStart = if (mine) 18.dp else 4.dp, bottomEnd = if (mine) 4.dp else 18.dp)
     Row(Modifier.fillMaxWidth(), horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start) {
         Column(
             Modifier
-                .widthIn(max = 320.dp)
-                .background(if (mine) c.surfaceRaised else c.surface, shape)
-                .padding(horizontal = 14.dp, vertical = 10.dp),
+                .then(if (mine) Modifier.widthIn(max = 320.dp).background(c.surfaceRaised, shape)
+                    .padding(horizontal = 14.dp, vertical = 10.dp) else Modifier.fillMaxWidth().padding(horizontal = 4.dp)),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             if (m.images.isNotEmpty()) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     m.images.forEach { img ->
-                        if (img.isAudio) AudioTile() else StoredChatBitmap(
+                        if (img.isAudio) AudioTile(img, audio, canPlay) else StoredChatBitmap(
                             image = img,
                             modifier = Modifier
                                 .size(if (m.images.size == 1) 160.dp else 96.dp)
@@ -769,124 +810,69 @@ private fun ChangesCard(m: StoredMessage, canUndo: Boolean, onUndo: () -> Unit) 
 }
 
 @Composable
-private fun HistorySheet(vm: CoachViewModel, onDismiss: () -> Unit) {
-    val c = GymFit.colors
-    val conversations by vm.conversations.collectAsStateWithLifecycle()
-    GfSheet(onDismiss) {
-        Row(Modifier.padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("Chats", style = GymFitType.title, color = c.ink, modifier = Modifier.weight(1f))
-            TextAction("New chat", onClick = { vm.newChat(); onDismiss() })
-        }
-        if (conversations.isEmpty()) {
-            Text("No saved chats yet.", style = GymFitType.body, color = c.inkMuted, modifier = Modifier.padding(20.dp))
-        }
-        LazyColumn(Modifier.fillMaxWidth().heightIn(max = 480.dp)) {
-            items(conversations, key = { it.id }) { conv ->
-                Hairline()
-                Row(
-                    Modifier.fillMaxWidth().heightIn(min = 64.dp).clickable(role = Role.Button) { vm.openChat(conv.id); onDismiss() }.padding(start = 20.dp, end = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
-                        Text(conv.title.ifBlank { "Chat" }, style = GymFitType.bodyStrong, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(
-                            "${conv.messages.size} messages · " + DateUtils.getRelativeTimeSpanString(conv.updatedAt),
-                            style = GymFitType.caption, color = c.inkMuted, modifier = Modifier.padding(top = 2.dp),
-                        )
-                    }
-                    IconAction(Icons.Filled.DeleteOutline, "Delete chat ${conv.title}", onClick = { vm.deleteChat(conv.id) }, tint = c.inkSubtle)
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ChatModelBar(
-    settings: AppSettings,
-    activeEndpoint: AiEndpoint,
-    enabled: Boolean,
-    onOpenModelPicker: () -> Unit,
-    onSelectFavorite: (AiEndpoint, String) -> Unit,
+private fun CoachHistory(
+    vm: CoachViewModel,
+    onDismiss: () -> Unit,
+    build: () -> Unit,
+    fromChat: (() -> Unit)?,
+    settings: () -> Unit,
 ) {
     val c = GymFit.colors
-    val activeModel = settings.modelFor(activeEndpoint)
-    val activeLabel = settings.modelDisplayName(activeEndpoint.id, activeModel).ifBlank { "Choose model" }
-    val favorites = settings.activeFavorites()
-    Hairline()
-    LazyRow(
-        Modifier.fillMaxWidth().background(c.surfaceBar),
-        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        item(key = "model-picker") {
-            Row(
-                Modifier
-                    .heightIn(min = 32.dp)
-                    .widthIn(max = 200.dp)
-                    .clip(RoundedCornerShape(999.dp))
-                    .background(c.surfaceRaised)
-                    .border(1.dp, c.borderControl, RoundedCornerShape(999.dp))
-                    .clickable(enabled = enabled, role = Role.Button, onClick = onOpenModelPicker)
-                    .padding(start = 10.dp, end = 6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(Icons.Filled.AutoAwesome, contentDescription = null, tint = c.accentText, modifier = Modifier.size(14.dp))
-                Spacer(Modifier.width(5.dp))
-                Column(Modifier.weight(1f, fill = false)) {
-                    Text(activeLabel, style = GymFitType.caption, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(settings.inputsFor(activeEndpoint).label, style = GymFitType.caption, color = c.inkMuted)
-                }
-                Icon(Icons.Filled.ArrowDropDown, contentDescription = "Select model", tint = c.inkMuted, modifier = Modifier.size(18.dp))
-            }
+    val conversations by vm.conversations.collectAsStateWithLifecycle()
+    val current by vm.currentChatId.collectAsStateWithLifecycle()
+    var query by remember { mutableStateOf("") }
+    var deleting by remember { mutableStateOf<String?>(null) }
+    val visible = remember(conversations, query) {
+        conversations.filter { chat ->
+            query.isBlank() || chat.title.contains(query.trim(), true) ||
+                chat.messages.any { it.content.contains(query.trim(), true) }
         }
-        if (favorites.isEmpty()) {
-            item(key = "add-favorites") {
-                Row(
-                    Modifier
-                        .heightIn(min = 32.dp)
-                        .clip(RoundedCornerShape(999.dp))
-                        .background(c.surface)
-                        .border(1.dp, c.borderControl, RoundedCornerShape(999.dp))
-                        .clickable(enabled = enabled, role = Role.Button, onClick = onOpenModelPicker)
-                        .padding(horizontal = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(Icons.Filled.Star, contentDescription = null, tint = c.inkMuted, modifier = Modifier.size(13.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text("Add favourites", style = GymFitType.caption, color = c.inkMuted, maxLines = 1)
-                }
+    }
+    Column(Modifier.fillMaxSize().padding(horizontal = 14.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("AI Coach", style = GymFitType.title, color = c.ink, modifier = Modifier.weight(1f).padding(start = 8.dp))
+            IconAction(Icons.Outlined.EditNote, "New chat", enabled = !vm.busy, onClick = { vm.newChat(); onDismiss() })
+        }
+        OutlinedTextField(query, { query = it }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+            leadingIcon = { Icon(Icons.Outlined.Search, null) }, placeholder = { Text("Search chats") },
+            shape = CircleShape, colors = gfTextFieldColors())
+        if (query.isBlank()) {
+            TextAction("Build a plan", onClick = build)
+            if (fromChat != null) TextAction("Create plan from this chat", onClick = fromChat)
+        }
+        Hairline()
+        Overline(if (query.isBlank()) "Recent chats" else "Search results")
+        LazyColumn(Modifier.weight(1f)) {
+            if (visible.isEmpty()) item {
+                Text(if (query.isBlank()) "No saved chats yet" else "No matching chats",
+                    style = GymFitType.body, color = c.inkMuted, modifier = Modifier.padding(12.dp))
             }
-        } else {
-            items(favorites, key = { (ep, m) -> "chat-fav-${ep.id}/$m" }) { (favEp, favModel) ->
-                val selected = favEp.id == activeEndpoint.id && activeModel == favModel
-                Row(
-                    Modifier
-                        .heightIn(min = 32.dp)
-                        .widthIn(max = 180.dp)
-                        .clip(RoundedCornerShape(999.dp))
-                        .background(if (selected) c.accent else c.surface)
-                        .border(1.dp, if (selected) c.accent else c.borderControl, RoundedCornerShape(999.dp))
-                        .clickable(enabled = enabled, role = Role.Tab, onClick = { onSelectFavorite(favEp, favModel) })
-                        .padding(horizontal = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(
-                        Icons.Filled.Star,
-                        contentDescription = null,
-                        tint = if (selected) c.onAccent else c.accentText,
-                        modifier = Modifier.size(13.dp),
-                    )
-                    Spacer(Modifier.width(4.dp))
-                    Column {
-                        Text(settings.modelDisplayName(favEp.id, favModel), style = GymFitType.caption,
-                            color = if (selected) c.onAccent else c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(settings.inputsFor(favEp, favModel).label, style = GymFitType.caption,
-                            color = if (selected) c.onAccent else c.inkMuted)
+            items(visible, key = { it.id }) { conv ->
+                val active = current == conv.id
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+                    .background(if (active) c.surfaceRaised else c.bg)
+                    .clickable(enabled = !vm.busy, role = Role.Button) {
+                        if (!active) vm.openChat(conv.id)
+                        onDismiss()
+                    }.padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f).padding(vertical = 10.dp)) {
+                        Text(conv.title.ifBlank { "Chat" }, style = GymFitType.bodyStrong, color = c.ink,
+                            maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(DateUtils.getRelativeTimeSpanString(conv.updatedAt).toString(),
+                            style = GymFitType.caption, color = c.inkMuted)
                     }
+                    IconAction(Icons.Filled.DeleteOutline, "Delete chat " + conv.title,
+                        enabled = !vm.busy, onClick = { deleting = conv.id }, tint = c.inkMuted)
                 }
             }
         }
+        Hairline()
+        TextAction("Settings", onClick = settings)
+    }
+    deleting?.let { id ->
+        AlertDialog(onDismissRequest = { deleting = null }, title = { Text("Delete chat?") },
+            text = { Text("This removes the entire chat and its attachments. Saved plans won’t change.") },
+            confirmButton = { TextAction("Delete", onClick = { vm.deleteChat(id); deleting = null }) },
+            dismissButton = { TextAction("Cancel", onClick = { deleting = null }) })
     }
 }
