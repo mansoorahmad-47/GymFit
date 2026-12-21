@@ -410,7 +410,7 @@ fun StatRow(
         Hairline()
         Row(verticalAlignment = Alignment.CenterVertically) {
             StatCell("${labelPrefix}SETS", sets.toString(), c.ink, Modifier.weight(1f), first = true)
-            StatCell("REPS", prettyReps(reps), c.accentText, Modifier.weight(1f))
+            StatCell("REPS", prettyReps(reps), c.ink, Modifier.weight(1f))
             StatCell("REST", formatRest(restSec), c.ink, Modifier.weight(1f))
             if (onClick != null) {
                 Icon(
@@ -427,9 +427,10 @@ private fun StatCell(label: String, value: String, valueColor: Color, modifier: 
     val c = GymFit.colors
     Row(modifier) {
         if (!first) Box(Modifier.width(1.dp).height(56.dp).background(c.hairline))
-        Column(Modifier.padding(start = if (first) 0.dp else 12.dp, top = 8.dp, bottom = 8.dp)) {
-            Text(label, style = GymFitType.overline.copy(letterSpacing = GymFitType.overline.letterSpacing * 0.75f), color = c.inkSubtle)
-            Text(value, style = GymFitType.stat, color = valueColor, modifier = Modifier.padding(top = 2.dp))
+        Column(Modifier.weight(1f).padding(vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(value, style = GymFitType.stat, color = valueColor)
+            Text(label.lowercase().replaceFirstChar { it.uppercase() }, style = GymFitType.meta,
+                color = c.inkMuted, modifier = Modifier.padding(top = 2.dp))
         }
     }
 }

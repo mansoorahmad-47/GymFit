@@ -54,15 +54,16 @@ import com.gymfit.app.ui.components.Hairline
 import com.gymfit.app.ui.components.IconAction
 import com.gymfit.app.ui.components.Overline
 import com.gymfit.app.ui.components.PrimaryButton
+import com.gymfit.app.ui.components.ProgressSegments
 import com.gymfit.app.ui.components.SecondaryButton
 import com.gymfit.app.ui.theme.GymFit
 import com.gymfit.app.ui.theme.GymFitType
-import kotlinx.coroutines.launch
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlinx.coroutines.launch
 
 /** Built when used, so a language change while the app runs is picked up. */
 private fun monthFormat() = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.getDefault())
@@ -83,7 +84,7 @@ fun CalendarScreen(nav: AppNavigator) {
     val info = Streaks.info(workouts, today)
 
     Column(Modifier.fillMaxSize().background(c.bg)) {
-        GfTopBar(onBack = nav::back, title = "Streak calendar")
+        GfTopBar(onBack = nav::back, title = "Workout calendar")
         LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 32.dp)) {
             item { StreakCard(info) }
             item {
@@ -100,6 +101,22 @@ fun CalendarScreen(nav: AppNavigator) {
             }
             item { MonthGrid(ym, today, workouts, log.partialDates, onPick = { picked = it }) }
             item { Legend() }
+            val recent = log.days.filter { YearMonth.from(it.localDate) == ym && (it.done.isNotEmpty() || it.counts) }
+                .sortedByDescending { it.date }.take(3)
+            if (recent.isNotEmpty()) item {
+                Text("Recent workouts", style = GymFitType.title, color = c.ink, modifier = Modifier.padding(vertical = 14.dp))
+                recent.forEach { day ->
+                    Row(Modifier.fillMaxWidth().clickable { picked = day.localDate }.padding(vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(day.dayName.ifBlank { "Workout" }, style = GymFitType.bodyStrong, color = c.ink)
+                            Text(day.localDate.format(dayFormat()), style = GymFitType.meta, color = c.inkMuted)
+                        }
+                        Text(if (day.manual) "Marked" else "${day.done.size} of ${day.total} done",
+                            style = GymFitType.meta, color = if (day.counts) c.accentText else c.inkMuted)
+                    }
+                }
+            }
             item {
                 GfCard(Modifier.fillMaxWidth().padding(top = 16.dp), padding = PaddingValues(14.dp), radius = 16.dp) {
                     Text("How the streak works", style = GymFitType.bodyStrong, color = c.ink)
@@ -128,20 +145,24 @@ fun CalendarScreen(nav: AppNavigator) {
 @Composable
 private fun StreakCard(info: Streaks.Info) {
     val c = GymFit.colors
-    GfCard(Modifier.fillMaxWidth(), selected = info.current > 0, padding = PaddingValues(16.dp), radius = 20.dp) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Filled.LocalFireDepartment, contentDescription = null, tint = if (info.current > 0) c.accent else c.inkSubtle, modifier = Modifier.size(40.dp))
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(info.current.toString(), style = GymFitType.display, color = c.ink)
-                Text("day streak", style = GymFitType.meta, color = c.inkMuted)
+                Text(if (info.current == 1) "1 day" else "${info.current} days", style = GymFitType.display, color = c.ink)
+                Text("Current streak", style = GymFitType.meta, color = c.inkMuted)
             }
             Column(horizontalAlignment = Alignment.End) {
-                Text("${info.thisWeek} of ${Streaks.WEEKLY_TARGET}", style = GymFitType.stat, color = c.ink)
-                Text("this week", style = GymFitType.caption, color = c.inkMuted)
-                Text("Best ${info.best}", style = GymFitType.caption, color = c.inkSubtle, modifier = Modifier.padding(top = 4.dp))
+                Text("Best", style = GymFitType.meta, color = c.inkMuted)
+                Text(info.best.toString(), style = GymFitType.stat, color = c.ink)
             }
         }
+        Row(Modifier.fillMaxWidth().padding(top = 22.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("This week", style = GymFitType.titleSm, color = c.ink, modifier = Modifier.weight(1f))
+            Text("${info.thisWeek} of ${Streaks.WEEKLY_TARGET}", style = GymFitType.bodyStrong, color = c.ink)
+        }
+        ProgressSegments(Streaks.WEEKLY_TARGET, info.thisWeek)
         Text(
             when {
                 info.current == 0 -> "Finish today's workout to start a streak."

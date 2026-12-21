@@ -3,6 +3,7 @@ package com.gymfit.app.ui.settings
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
@@ -46,13 +48,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.KeyboardType
@@ -65,12 +71,13 @@ import com.gymfit.app.ai.AiClient
 import com.gymfit.app.ai.AiException
 import com.gymfit.app.ai.AiProvider
 import com.gymfit.app.data.settings.AiEndpoint
-import com.gymfit.app.data.settings.inputsFor
 import com.gymfit.app.data.settings.AppSettings
 import com.gymfit.app.data.settings.CustomApiEndpoint
 import com.gymfit.app.data.settings.ThemeMode
+import com.gymfit.app.data.settings.inputsFor
 import com.gymfit.app.ui.AppNavigator
 import com.gymfit.app.ui.coach.FreeCoachCard
+import com.gymfit.app.ui.components.BrandRow
 import com.gymfit.app.ui.components.GfCard
 import com.gymfit.app.ui.components.GfSheet
 import com.gymfit.app.ui.components.GfSwitch
@@ -79,9 +86,7 @@ import com.gymfit.app.ui.components.ModelPickerSheet
 import com.gymfit.app.ui.components.Overline
 import com.gymfit.app.ui.components.PrimaryButton
 import com.gymfit.app.ui.components.RadioDot
-import com.gymfit.app.ui.components.ScreenTitle
 import com.gymfit.app.ui.components.SecondaryButton
-import com.gymfit.app.ui.components.SegmentedTabs
 import com.gymfit.app.ui.components.Tag
 import com.gymfit.app.ui.components.TextAction
 import com.gymfit.app.ui.components.gfTextFieldColors
@@ -99,55 +104,62 @@ fun SettingsScreen(nav: AppNavigator) {
     val s = settings ?: return
     val scope = rememberCoroutineScope()
     var expandedId by remember { mutableStateOf<String?>(null) }
+    var showFree by rememberSaveable { mutableStateOf(false) }
+    var showKeys by rememberSaveable { mutableStateOf(false) }
     var addingApi by remember { mutableStateOf(false) }
     val endpoints = s.settingsEndpoints()
     val activeEndpoint = s.activeEndpoint()
 
     Column(Modifier.fillMaxSize().background(c.bg)) {
-        ScreenTitle("Settings")
+        BrandRow()
+        Text("Settings", style = GymFitType.display, color = c.ink, modifier = Modifier.padding(start = 20.dp, top = 6.dp))
         LazyColumn(Modifier.imePadding(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 32.dp)) {
             item { SectionLabel("AI coach") }
-            item { FreeCoachCard(s) }
-            item { SectionLabel("Your API connections") }
             item {
                 GfCard(Modifier.fillMaxWidth(), padding = PaddingValues(0.dp)) {
-                    endpoints.forEachIndexed { i, ep ->
-                        if (i > 0) Hairline()
-                        EndpointRow(
-                            endpoint = ep,
-                            settings = s,
-                            inUse = ep.id == activeEndpoint?.id,
-                            expanded = expandedId == ep.id,
-                            onToggle = { expandedId = if (expandedId == ep.id) null else ep.id },
-                            onMakeActive = { scope.launch { container.settings.update { it.copy(aiProvider = ep.id) } } },
-                        )
-                    }
+                    ConnectionLink("Free AI", if (s.hasKey(AiProvider.OPENROUTER_FREE)) "Connected" else "Connect", showFree) { showFree = !showFree }
+                    Hairline()
+                    ConnectionLink("API connections", endpoints.count { s.hasKey(it.id) }.toString(), showKeys) { showKeys = !showKeys }
                 }
             }
-            item {
-                SecondaryButton(
-                    "Add API connection",
-                    onClick = { addingApi = true },
-                    icon = Icons.Filled.Add,
-                    height = 46.dp,
-                    modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
-                )
+            if (showFree) item { FreeCoachCard(s) }
+            if (showKeys) {
+                item {
+                    GfCard(Modifier.fillMaxWidth(), padding = PaddingValues(0.dp)) {
+                        endpoints.forEachIndexed { i, ep ->
+                            if (i > 0) Hairline()
+                            EndpointRow(
+                                endpoint = ep,
+                                settings = s,
+                                inUse = ep.id == activeEndpoint?.id,
+                                expanded = expandedId == ep.id,
+                                onToggle = { expandedId = if (expandedId == ep.id) null else ep.id },
+                                onMakeActive = { scope.launch { container.settings.update { it.copy(aiProvider = ep.id) } } },
+                            )
+                        }
+                    }
+                }
+                item {
+                    SecondaryButton(
+                        "Add API connection",
+                        onClick = { addingApi = true },
+                        icon = Icons.Filled.Add,
+                        height = 46.dp,
+                        modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+                    )
+                }
+                item {
+                    Text(
+                        "Use your own API keys (OpenAI, Claude, Gemini, Azure OpenAI, OpenRouter, Groq…). Keys are stored encrypted on this phone and you can add as many connections as you need.",
+                        style = GymFitType.caption, color = c.inkMuted, modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 8.dp),
+                    )
+                }
             }
-            item {
-                Text(
-                    "Use your own API keys (OpenAI, Claude, Gemini, Azure OpenAI, OpenRouter, Groq…). Keys are stored encrypted on this phone and you can add as many connections as you need.",
-                    style = GymFitType.caption, color = c.inkMuted, modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 8.dp),
-                )
-            }
-
             item { SectionLabel("Appearance") }
             item {
-                val modes = ThemeMode.entries
-                SegmentedTabs(
-                    modes.map { m -> m.name.lowercase().replaceFirstChar { it.uppercase() } },
-                    modes.indexOf(s.theme),
-                    { i -> scope.launch { container.settings.update { it.copy(theme = modes[i]) } } },
-                )
+                ThemePreviews(s.theme) { mode ->
+                    scope.launch { container.settings.update { it.copy(theme = mode) } }
+                }
             }
 
             item { SectionLabel("App updates") }
@@ -203,7 +215,52 @@ fun SettingsScreen(nav: AppNavigator) {
 }
 
 @Composable
-private fun SectionLabel(text: String) = Overline(text, Modifier.padding(start = 8.dp, top = 24.dp, bottom = 8.dp))
+private fun SectionLabel(text: String) = Text(text, style = GymFitType.title,
+    color = GymFit.colors.ink, modifier = Modifier.padding(start = 4.dp, top = 18.dp, bottom = 10.dp))
+
+@Composable
+private fun ConnectionLink(name: String, status: String, opened: Boolean, toggle: () -> Unit) {
+    val c = GymFit.colors
+    Row(Modifier.fillMaxWidth().clickable(onClick = toggle).padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        Text(name, style = GymFitType.bodyStrong, color = c.ink, modifier = Modifier.weight(1f))
+        Text(status, style = GymFitType.meta, color = c.inkMuted)
+        Icon(if (opened) Icons.Filled.KeyboardArrowDown else Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            null, tint = c.ink, modifier = Modifier.padding(start = 8.dp))
+    }
+}
+
+@Composable
+private fun ThemePreviews(current: ThemeMode, choose: (ThemeMode) -> Unit) {
+    val c = GymFit.colors
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        ThemeMode.entries.forEach { mode ->
+            val on = mode == current
+            val dark = androidx.compose.ui.graphics.Color(0xFF161719)
+            val light = androidx.compose.ui.graphics.Color.White
+            val fill = when (mode) {
+                ThemeMode.LIGHT -> Brush.linearGradient(listOf(light, light))
+                ThemeMode.DARK -> Brush.linearGradient(listOf(dark, dark))
+                ThemeMode.SYSTEM -> Brush.linearGradient(0f to light, .499f to light, .5f to dark, 1f to dark)
+            }
+            val shape = RoundedCornerShape(14.dp)
+            Column(Modifier.weight(1f).clip(shape).clickable(role = Role.RadioButton) { choose(mode) }
+                .semantics { selected = on }, horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(Modifier.fillMaxWidth().height(94.dp).background(fill, shape)
+                    .border(if (on) 2.dp else 1.dp, if (on) c.accent else c.hairline, shape).padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Box(Modifier.fillMaxWidth(.4f).height(7.dp).background(c.accent, CircleShape))
+                    listOf(1f, .7f, 1f).forEachIndexed { i, fraction ->
+                        Box(Modifier.fillMaxWidth(fraction).height(if (i == 2) 26.dp else 5.dp)
+                            .background(androidx.compose.ui.graphics.Color.Gray.copy(.42f), RoundedCornerShape(5.dp)))
+                    }
+                }
+                Text(mode.name.lowercase().replaceFirstChar { it.uppercase() }, style = GymFitType.bodyStrong,
+                    color = if (on) c.accentText else c.inkMuted, modifier = Modifier.padding(vertical = 6.dp))
+            }
+        }
+    }
+}
 
 @Composable
 private fun SwitchRow(title: String, subtitle: String, checked: Boolean, enabled: Boolean = true, onChange: (Boolean) -> Unit) {

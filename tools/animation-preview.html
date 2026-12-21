@@ -539,17 +539,23 @@ function draw() {
 }
 // ---------- body map ----------
 const PALETTE = ['#ff5a3c', '#ffb020', '#2ec4b6', '#7c5cff', '#4cc9f0', '#f72585', '#90be6d', '#f9844a', '#43aa8b', '#e9c46a', '#b5179e', '#577590', '#06d6a0', '#ef476f', '#118ab2', '#ffd166', '#8338ec', '#fb5607', '#3a86ff'];
-function drawBody() {
+const anatomy = new Image();
+anatomy.src = '../app/src/main/res/drawable-nodpi/anatomy.png';
+async function drawBody() {
+  try { await anatomy.decode(); }
+  catch { out.innerHTML = '<p class="err">anatomy.png not found</p>'; return; }
+  if (document.getElementById('mode').value !== 'body') return;
   if (!BODY) { out.innerHTML = '<p class="err">bodymap.json not found</p>'; return; }
   const wrap = document.createElement('div'); wrap.className = 'bm'; out.appendChild(wrap);
   const muscles = [...new Set([...BODY.front.regions, ...BODY.back.regions].map(r => r.muscle))];
   for (const v of ['front', 'back']) {
-    const cv = document.createElement('canvas'); const W = BODY.width, H = BODY.height, k = 1.6;
+    const cv = document.createElement('canvas'); const W = BODY.width, H = BODY.height, k = 0.5;
     cv.width = W * k * 2; cv.height = H * k * 2; cv.style.width = W * k + 'px'; cv.style.height = H * k + 'px';
     const ctx = cv.getContext('2d'); ctx.scale(k * 2, k * 2);
-    const mirror = pts => pts.map(([x, y]) => [W - x, y]);
-    ctx.fillStyle = '#2a3038';
-    for (const pts of [BODY.outline, mirror(BODY.outline)]) { smoothPoly(ctx, pts); ctx.fill(); }
+    const mirror = pts => pts.map(([x, y]) => [2 * BODY[v].axis - x, y]);
+    ctx.drawImage(anatomy, v === 'front' ? 0 : W, 0, W, H, 0, 0, W, H);
+    ctx.globalCompositeOperation = 'source-atop';
+    ctx.globalAlpha = .55;
     for (const r of BODY[v].regions) {
       ctx.fillStyle = PALETTE[muscles.indexOf(r.muscle) % PALETTE.length];
       for (const pts of [r.pts, mirror(r.pts)]) { smoothPoly(ctx, pts); ctx.fill(); ctx.strokeStyle = '#0f1216'; ctx.lineWidth = .8; ctx.stroke(); }

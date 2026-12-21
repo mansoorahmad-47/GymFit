@@ -71,6 +71,8 @@ class GithubUpdater(
     private val scope: CoroutineScope,
 ) : AppUpdater {
 
+    // The debug application suffix doesn't mean this checkout predates the same release.
+    private val installedVersion = if (BuildConfig.DEBUG) BuildConfig.VERSION_NAME.removeSuffix("-debug") else BuildConfig.VERSION_NAME
     private val repo = BuildConfig.UPDATE_REPO
     private val client = GithubReleaseClient(http, repo)
     val store = PendingUpdateStore(context)
@@ -108,7 +110,7 @@ class GithubUpdater(
     init {
         scope.launch(Dispatchers.IO) {
             val p = store.load() ?: return@launch
-            if (SemVer.isNewer(p.release.version, BuildConfig.VERSION_NAME) && store.fileOf(p).exists()) {
+            if (SemVer.isNewer(p.release.version, installedVersion) && store.fileOf(p).exists()) {
                 if (_status.value == UpdateStatus.Idle) _status.value = UpdateStatus.ReadyToInstall(p.release)
             } else {
                 store.clear()
@@ -132,7 +134,7 @@ class GithubUpdater(
             val now = System.currentTimeMillis()
             settings.update { it.copy(lastUpdateCheck = now) }
             val skipped = settings.current().skippedVersion
-            if (release == null || !SemVer.isNewer(release.version, BuildConfig.VERSION_NAME) || release.version == skipped) {
+            if (release == null || !SemVer.isNewer(release.version, installedVersion) || release.version == skipped) {
                 if (release == null || release.version != skipped) store.clear()
                 UpdateStatus.UpToDate(now)
             } else {

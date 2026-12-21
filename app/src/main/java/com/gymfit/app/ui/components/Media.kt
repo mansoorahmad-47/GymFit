@@ -17,10 +17,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
@@ -57,6 +59,7 @@ import com.gymfit.app.LocalAppContainer
 import com.gymfit.app.anim.ExerciseAnimation
 import com.gymfit.app.anim.ExerciseThumbnail
 import com.gymfit.app.bodymap.BodySide
+import com.gymfit.app.bodymap.BodyView
 import com.gymfit.app.bodymap.MuscleBodyMap
 import com.gymfit.app.data.model.Exercise
 import com.gymfit.app.data.model.Muscle
@@ -113,13 +116,18 @@ fun ExerciseMedia(
     playing: Boolean = true,
     speed: Float = 1f,
     showFallbackLabel: Boolean = false,
+    fallbackAspect: Float = 16f / 9f,
     /** Where the "● ○ Video" page indicator sits, clear of the caller's own buttons. */
     indicatorAlignment: Alignment = Alignment.BottomCenter,
     overlay: @Composable BoxScope.(MediaKind) -> Unit = {},
 ) {
     val container = LocalAppContainer.current
-    val clip = remember(exercise.id) { container.clips.clipFor(exercise) }
-    Box(modifier.clip(RoundedCornerShape(14.dp)).background(GymFit.colors.surfaceRaised)) {
+    val clip = remember(exercise.id, container.clips) {
+        container.clips.clipFor(exercise)?.let { LoopingClip(container.clips.uriFor(it)) }
+    }
+    // Fit the whole panel to the decoded video, including when height is capped on wide screens.
+    val frame = modifier.wrapContentWidth().aspectRatio(clip?.aspect ?: fallbackAspect)
+    Box(frame.clip(RoundedCornerShape(14.dp)).background(GymFit.colors.surfaceRaised)) {
         if (clip == null) {
             ExerciseAnimation(exercise, Modifier.fillMaxSize().padding(8.dp), playing = playing, speed = speed, showMuscles = true)
             if (showFallbackLabel) {
@@ -137,7 +145,7 @@ fun ExerciseMedia(
         val pager = rememberPagerState(pageCount = { kinds.size })
         HorizontalPager(pager, Modifier.fillMaxSize().nestedScroll(KeepSwipeInside), beyondViewportPageCount = 1) { page ->
             when (kinds[page]) {
-                MediaKind.VIDEO -> ClipPlayer(container.clips.uriFor(clip), playing && pager.currentPage == page, speed, exercise.name, Modifier.fillMaxSize())
+                MediaKind.VIDEO -> ClipPlayer(clip, playing && pager.currentPage == page, speed, exercise.name, Modifier.fillMaxSize())
                 MediaKind.ANIMATION -> ExerciseAnimation(
                     exercise, Modifier.fillMaxSize().padding(8.dp),
                     playing = playing && pager.currentPage == page, speed = speed, showMuscles = true,
@@ -180,15 +188,14 @@ private fun setSpeed(mp: MediaPlayer, speed: Float) {
  * flashing or lagging behind. Plays only while [playing] and the screen is at least started.
  */
 @Composable
-private fun ClipPlayer(uri: Uri, playing: Boolean, speed: Float, name: String, modifier: Modifier) {
-    val clip = remember(uri) { LoopingClip(uri) }
+private fun ClipPlayer(clip: LoopingClip, playing: Boolean, speed: Float, name: String, modifier: Modifier) {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val state by lifecycle.currentStateFlow.collectAsState()
     val play = playing && state.isAtLeast(Lifecycle.State.STARTED)
     LaunchedEffect(clip, play, speed) { clip.set(play, speed) }
     Box(modifier.semantics { contentDescription = "Video showing how to do $name" }, contentAlignment = Alignment.Center) {
         AndroidView(
-            modifier = Modifier.aspectRatio(clip.aspect),
+            modifier = Modifier.fillMaxSize(),
             factory = { ctx -> TextureView(ctx).apply { surfaceTextureListener = clip.listener(ctx) } },
             onRelease = { clip.release() },
         )
@@ -289,7 +296,8 @@ fun MuscleFigure(primary: Set<Muscle>, secondary: Set<Muscle>, modifier: Modifie
     val side = remember(primary) {
         if (map.front.any { it.muscle in primary }) BodySide.FRONT else BodySide.BACK
     }
-    MuscleBodyMap(side, modifier.width(width), primary = primary, secondary = secondary)
+    val view = BodyView.forTargets(primary + secondary)
+    MuscleBodyMap(side, modifier.width(width), primary = primary, secondary = secondary, view = view)
 }
 
 /** "Barbell · also front delts, triceps" */
@@ -303,10 +311,10 @@ fun ExerciseListRow(exercise: Exercise, meta: String, onClick: () -> Unit, modif
     Column(modifier.padding(start = 24.dp)) {
         Hairline()
         Row(
-            Modifier.fillMaxWidth().heightIn(min = 64.dp).clickable(role = Role.Button, onClick = onClick).padding(end = 16.dp),
+            Modifier.fillMaxWidth().heightIn(min = 82.dp).clickable(role = Role.Button, onClick = onClick).padding(end = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            ExerciseThumb(exercise, size = 48.dp)
+            MovementPhoto(exercise, Modifier.width(96.dp).height(64.dp))
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
                 Text(exercise.name, style = GymFitType.bodyStrong, color = c.ink)

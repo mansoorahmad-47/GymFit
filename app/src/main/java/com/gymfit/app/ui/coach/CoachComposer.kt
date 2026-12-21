@@ -30,8 +30,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
-import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import com.gymfit.app.data.chat.ChatImageStore
 import com.gymfit.app.data.settings.AiEndpoint
 import com.gymfit.app.data.settings.AppSettings
@@ -187,7 +187,7 @@ private fun ComposerActions(vm: CoachViewModel, audio: Boolean, incompatible: Bo
     if (audio) IconAction(Icons.Outlined.Mic, "Record voice note", onClick = record, enabled = !vm.busy)
     val ready = !vm.busy && !incompatible && (vm.draft.isNotBlank() || vm.pendingImages.isNotEmpty())
     IconAction(Icons.Filled.ArrowUpward, "Send", enabled = ready,
-        modifier = Modifier.background(if (ready) c.ink else c.borderControl, CircleShape), tint = c.bg,
+        modifier = Modifier.background(if (ready) c.accent else c.borderControl, CircleShape), tint = c.onAccent,
         onClick = { vm.send(vm.draft); vm.draft = "" })
 }
 

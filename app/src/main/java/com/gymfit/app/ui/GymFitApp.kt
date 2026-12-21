@@ -17,19 +17,19 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.only
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CalendarMonth
@@ -53,7 +53,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
@@ -62,14 +62,8 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.gymfit.app.LocalAppContainer
-import com.gymfit.app.ui.components.Hairline
-import com.gymfit.app.ui.theme.GymFit
-import com.gymfit.app.ui.theme.GymFitType
-import com.gymfit.app.update.UpdateStatus
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -80,13 +74,15 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.gymfit.app.LocalAppContainer
+import com.gymfit.app.ui.calendar.CalendarScreen
 import com.gymfit.app.ui.coach.CoachScreen
+import com.gymfit.app.ui.components.Hairline
 import com.gymfit.app.ui.exercise.ExerciseDetailScreen
 import com.gymfit.app.ui.home.HomeScreen
 import com.gymfit.app.ui.library.LibraryScreen
 import com.gymfit.app.ui.library.MuscleScreen
 import com.gymfit.app.ui.methods.MethodsScreen
-import com.gymfit.app.ui.calendar.CalendarScreen
 import com.gymfit.app.ui.navigation.CalendarRoute
 import com.gymfit.app.ui.navigation.CoachRoute
 import com.gymfit.app.ui.navigation.ExerciseDetailRoute
@@ -103,8 +99,11 @@ import com.gymfit.app.ui.plans.ExercisePickerScreen
 import com.gymfit.app.ui.plans.PlanEditorScreen
 import com.gymfit.app.ui.plans.PlansScreen
 import com.gymfit.app.ui.settings.SettingsScreen
+import com.gymfit.app.ui.theme.GymFit
+import com.gymfit.app.ui.theme.GymFitType
 import com.gymfit.app.ui.update.UpdatePrompt
 import com.gymfit.app.ui.update.UpdateScreen
+import com.gymfit.app.update.UpdateStatus
 import kotlinx.coroutines.flow.MutableStateFlow
 
 private data class Tab(val route: Any, val label: String, val icon: ImageVector, val selectedIcon: ImageVector)
@@ -131,6 +130,11 @@ class AppNavigator(private val nav: NavHostController) {
         popUpTo(nav.graph.findStartDestination().id) { saveState = true }
         launchSingleTop = true
         restoreState = true
+    }
+
+    fun muscleExplorer() {
+        tab(LibraryRoute)
+        nav.currentBackStackEntry?.savedStateHandle?.set("openMuscles", true)
     }
 
     fun exercise(id: String) = nav.navigate(ExerciseDetailRoute(id))
@@ -233,7 +237,12 @@ fun GymFitApp(openUpdateRequest: MutableStateFlow<Boolean>) {
         ) {
             composable<HomeRoute> { TabPage(HomeRoute) { HomeScreen(navigator) } }
             composable<PlansRoute> { TabPage(PlansRoute) { PlansScreen(navigator) } }
-            composable<LibraryRoute> { TabPage(LibraryRoute) { LibraryScreen(navigator) } }
+            composable<LibraryRoute> { entry ->
+                val muscles by entry.savedStateHandle.getStateFlow("openMuscles", false).collectAsStateWithLifecycle()
+                TabPage(LibraryRoute) {
+                    LibraryScreen(navigator, muscles) { entry.savedStateHandle["openMuscles"] = false }
+                }
+            }
             composable<CoachRoute> { TabPage(CoachRoute) { CoachScreen(navigator) } }
             composable<SettingsRoute> { TabPage(SettingsRoute) { SettingsScreen(navigator) } }
             composable<UpdateRoute> { Page { UpdateScreen(navigator) } }
@@ -278,13 +287,13 @@ private fun GfNavBar(isSelected: (Tab) -> Boolean, onSelect: (Tab) -> Unit, sett
                     verticalArrangement = Arrangement.Center,
                 ) {
                     Box(
-                        Modifier.size(width = 56.dp, height = 30.dp).clip(RoundedCornerShape(999.dp)).background(if (on) c.surfaceRaised else Color.Transparent),
+                        Modifier.size(width = 56.dp, height = 30.dp),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Icon(if (on) t.selectedIcon else t.icon, contentDescription = null, tint = if (on) c.accentText else c.inkSubtle, modifier = Modifier.size(22.dp))
+                        Icon(if (on) t.selectedIcon else t.icon, contentDescription = null, tint = if (on) c.accentText else c.ink, modifier = Modifier.size(24.dp))
                         if (badge) Box(Modifier.align(Alignment.TopEnd).padding(top = 3.dp, end = 13.dp).size(8.dp).background(c.accent, CircleShape))
                     }
-                    Text(t.label, style = GymFitType.caption.copy(fontWeight = FontWeight.SemiBold), color = if (on) c.ink else c.inkSubtle, maxLines = 1, modifier = Modifier.padding(top = 4.dp))
+                    Text(t.label, style = GymFitType.caption.copy(fontWeight = FontWeight.SemiBold), color = if (on) c.accentText else c.ink, maxLines = 1, modifier = Modifier.padding(top = 4.dp))
                 }
             }
         }

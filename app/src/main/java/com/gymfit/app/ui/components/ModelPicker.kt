@@ -4,6 +4,7 @@ package com.gymfit.app.ui.components
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -15,13 +16,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.layout.Box
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
@@ -30,6 +29,8 @@ import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -65,8 +66,8 @@ import com.gymfit.app.ai.AiProvider
 import com.gymfit.app.ai.FREE_ROUTER
 import com.gymfit.app.data.settings.AiEndpoint
 import com.gymfit.app.data.settings.AppSettings
-import com.gymfit.app.data.settings.inputsFor
 import com.gymfit.app.data.settings.ModelInputs
+import com.gymfit.app.data.settings.inputsFor
 import com.gymfit.app.ui.theme.GymFit
 import com.gymfit.app.ui.theme.GymFitType
 import kotlinx.coroutines.launch
@@ -188,7 +189,7 @@ fun ModelPickerSheet(
     ) {
         Column(Modifier.navigationBarsPadding()) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("Models", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                Text("Models", style = GymFitType.heading, modifier = Modifier.weight(1f))
                 Box {
                     TextButton(onClick = { filtering = true }) {
                         Icon(Icons.Default.FilterList, "Filter models", Modifier.size(18.dp))
@@ -226,7 +227,7 @@ fun ModelPickerSheet(
                         ) {
                             Icon(Icons.Filled.Star, contentDescription = null, tint = GymFit.colors.accentText, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Favourites", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                            Text("Favourites", style = GymFitType.titleSm, color = GymFit.colors.ink)
                         }
                     }
                     items(favEntries, key = { (ep, m) -> "fav-${ep.id}/$m" }) { (ep, m) ->
@@ -270,8 +271,8 @@ fun ModelPickerSheet(
                                 if (azure && ep.shortLabel == "Azure OpenAI") "Your Azure deployments"
                                 else if (azure) "${ep.shortLabel} · Azure deployments"
                                 else ep.label,
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.primary,
+                                style = GymFitType.titleSm,
+                                color = GymFit.colors.ink,
                                 modifier = Modifier.weight(1f),
                             )
                             if (loading[ep.id] == true) {
@@ -407,9 +408,11 @@ private fun ModelRow(
         Modifier.fillMaxWidth().clickable(onClick = onSelect).padding(start = 4.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        RadioButton(selected = selected, onClick = onSelect)
-        Column(Modifier.weight(1f).padding(vertical = 6.dp)) {
-            Text(primary, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (selected) Icon(Icons.Default.CheckCircle, "Selected", tint = c.accentText,
+            modifier = Modifier.padding(horizontal = 10.dp).size(22.dp))
+        else Spacer(Modifier.width(16.dp))
+        Column(Modifier.weight(1f).padding(vertical = 12.dp)) {
+            Text(primary, style = GymFitType.bodyStrong, maxLines = 2, overflow = TextOverflow.Ellipsis)
             if (!secondary.isNullOrBlank()) {
                 Text(
                     secondary,

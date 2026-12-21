@@ -4,30 +4,14 @@ package com.gymfit.app.ui.coach
 
 import android.graphics.BitmapFactory
 import android.media.MediaPlayer
-import androidx.compose.runtime.DisposableEffect
-import androidx.lifecycle.compose.LifecycleEventEffect
-import androidx.lifecycle.Lifecycle
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Stop
-import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.outlined.EditNote
-import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material3.ModalNavigationDrawer
-import androidx.compose.material3.ModalDrawerSheet
-import androidx.compose.material3.DrawerValue
-import androidx.compose.material3.rememberDrawerState
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.platform.LocalFocusManager
 import android.text.format.DateUtils
-import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -43,6 +27,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -53,51 +38,66 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.ContentCopy
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.FitnessCenter
-import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material3.AlertDialog
-import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.text.AnnotatedString
-import com.gymfit.app.data.settings.inputsFor
 import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.EditNote
+import androidx.compose.material.icons.outlined.FitnessCenter
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.ModalDrawerSheet
+import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.gymfit.app.LocalAppContainer
@@ -108,14 +108,13 @@ import com.gymfit.app.data.chat.MAX_CHAT_TITLE_LENGTH
 import com.gymfit.app.data.chat.StoredChatImage
 import com.gymfit.app.data.chat.StoredMessage
 import com.gymfit.app.data.chat.turnAt
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import com.gymfit.app.data.methods.WorkoutMethod
 import com.gymfit.app.data.methods.WorkoutMethods
 import com.gymfit.app.data.model.Equipment
 import com.gymfit.app.data.model.Muscle
 import com.gymfit.app.data.settings.AiEndpoint
 import com.gymfit.app.data.settings.AppSettings
-import kotlinx.coroutines.launch
+import com.gymfit.app.data.settings.inputsFor
 import com.gymfit.app.ui.AppNavigator
 import com.gymfit.app.ui.components.BottomActionBar
 import com.gymfit.app.ui.components.GfCard
@@ -124,16 +123,22 @@ import com.gymfit.app.ui.components.Hairline
 import com.gymfit.app.ui.components.IconAction
 import com.gymfit.app.ui.components.IntSlider
 import com.gymfit.app.ui.components.ModelPickerSheet
+import com.gymfit.app.ui.components.MovementPhoto
 import com.gymfit.app.ui.components.Overline
 import com.gymfit.app.ui.components.PrimaryButton
+import com.gymfit.app.ui.components.ProgressSegments
 import com.gymfit.app.ui.components.RadioDot
 import com.gymfit.app.ui.components.SecondaryButton
 import com.gymfit.app.ui.components.TextAction
+import com.gymfit.app.ui.components.TrainingCover
 import com.gymfit.app.ui.components.gfTextFieldColors
 import com.gymfit.app.ui.components.prettyReps
 import com.gymfit.app.ui.navigation.SettingsRoute
 import com.gymfit.app.ui.theme.GymFit
 import com.gymfit.app.ui.theme.GymFitType
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 private val STEP_NAMES = listOf("Method", "Goal", "Experience", "Equipment", "Time & notes")
 
@@ -239,6 +244,7 @@ fun CoachScreen(nav: AppNavigator) {
             }
             if (mode == 0) PlanBuilder(vm, nav) else Chat(
                 vm, s, endpoint,
+                onExercise = { nav.exercise(it) },
                 onOpenModelPicker = { pickingModel = true },
                 onCreatePlan = {
                     focus.clearFocus()
@@ -279,24 +285,36 @@ private fun PlanBuilder(vm: CoachViewModel, nav: AppNavigator) {
     val step = vm.step.coerceIn(STEP_NAMES.indices)
     val method = WorkoutMethods.byId(vm.methodId)
     Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 18.dp), verticalAlignment = Alignment.CenterVertically) {
-            Overline("Step ${step + 1} of ${STEP_NAMES.size} · ${STEP_NAMES[step]}", Modifier.weight(1f))
+        ProgressSegments(STEP_NAMES.size, step + 1, Modifier.padding(horizontal = 20.dp, vertical = 12.dp))
+        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+            Overline("Step ${step + 1} of ${STEP_NAMES.size}", Modifier.weight(1f), color = c.accentText)
             if (step > 0 && method != null) Text(method.name, style = GymFitType.caption, color = c.inkMuted)
-        }
-        Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 8.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            STEP_NAMES.indices.forEach { i ->
-                Box(Modifier.weight(1f).height(4.dp).clip(RoundedCornerShape(2.dp)).background(if (i <= step) c.accent else c.surfaceRaised))
-            }
         }
         LazyColumn(Modifier.weight(1f).imePadding(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             when (step) {
                 0 -> {
-                    item { Question("Which way do you want to split your week?") }
+                    item { Text("Choose your split", style = GymFitType.heading, color = c.ink) }
                     items(WorkoutMethods.all, key = { it.id }) { m ->
-                        ChoiceCard(m.name, "${m.daysPerWeek} · ${m.level}", vm.methodId == m.id) { vm.methodId = m.id }
+                        ChoiceCard(m.name, "${m.daysPerWeek} · ${m.level}", vm.methodId == m.id, method = m) { vm.methodId = m.id }
                     }
                     if (vm.methodId == WorkoutMethods.CUSTOM.id) item {
                         SliderBlock("Training days", "${vm.customDays} days") { IntSlider(vm.customDays, 2..7) { vm.customDays = it } }
+                    }
+                    if (method != null) item {
+                        val count = if (method == WorkoutMethods.CUSTOM) vm.customDays else method.days.size
+                        Text("Your week", style = GymFitType.titleSm, color = c.ink, modifier = Modifier.padding(vertical = 10.dp))
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            listOf("M", "T", "W", "T", "F", "S", "S").forEachIndexed { index, day ->
+                                val training = (0 until count).any { it * 7 / count == index }
+                                Box(Modifier.weight(1f).height(40.dp).background(
+                                    if (training) c.accent.copy(.22f) else c.surfaceRaised, RoundedCornerShape(10.dp)),
+                                    contentAlignment = Alignment.Center) {
+                                    Text(day, style = GymFitType.bodyStrong, color = if (training) c.accentText else c.inkMuted)
+                                }
+                            }
+                        }
+                        Text("Example schedule · $count training days", style = GymFitType.meta,
+                            color = c.inkMuted, modifier = Modifier.padding(top = 8.dp))
                     }
                 }
                 1 -> {
@@ -368,7 +386,7 @@ private fun Question(text: String) {
 }
 
 @Composable
-private fun ChoiceCard(title: String, note: String, selected: Boolean, onClick: () -> Unit) {
+private fun ChoiceCard(title: String, note: String, selected: Boolean, method: WorkoutMethod? = null, onClick: () -> Unit) {
     val c = GymFit.colors
     val shape = RoundedCornerShape(16.dp)
     Row(
@@ -383,12 +401,17 @@ private fun ChoiceCard(title: String, note: String, selected: Boolean, onClick: 
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        RadioDot(selected)
-        Spacer(Modifier.width(14.dp))
-        Column {
+        if (method != null) {
+            val id = method.days.firstOrNull()?.defaults?.firstOrNull()?.exerciseId
+            MovementPhoto(LocalAppContainer.current.catalog.get(id), Modifier.width(74.dp).height(60.dp))
+            Spacer(Modifier.width(12.dp))
+        }
+        Column(Modifier.weight(1f)) {
             Text(title, style = GymFitType.bodyStrong, color = c.ink)
             if (note.isNotBlank()) Text(note, style = GymFitType.meta, color = c.inkMuted, modifier = Modifier.padding(top = 2.dp))
         }
+        Spacer(Modifier.width(8.dp))
+        RadioDot(selected)
     }
 }
 
@@ -482,6 +505,7 @@ private fun Chat(
     vm: CoachViewModel,
     settings: AppSettings,
     endpoint: AiEndpoint,
+    onExercise: (String) -> Unit,
     onOpenModelPicker: () -> Unit,
     onCreatePlan: () -> Unit,
 ) {
@@ -548,6 +572,7 @@ private fun Chat(
                 }
                 items(messages, key = { it.id }) { m ->
                     Bubble(m, audio, !vm.recording, onImageClick = { previewImage = it })
+                    if (!m.fromUser) ExerciseReference(m.content, onExercise)
                     PromptActions(
                         m, latestPrompt?.id == m.id,
                         enabled = !vm.busy,
@@ -732,6 +757,29 @@ private fun AudioTile(clip: StoredChatImage, audio: AudioPreview, enabled: Boole
 }
 
 @Composable
+private fun ExerciseReference(text: String, open: (String) -> Unit) {
+    val catalog = LocalAppContainer.current.catalog
+    val exercise = remember(text, catalog) {
+        val name = firstExerciseMention(text, catalog.all.map { it.name })
+        if (name == null) null else catalog.all.firstOrNull { it.name == name }
+    } ?: return
+    val c = GymFit.colors
+    Column(Modifier.padding(top = 10.dp).widthIn(max = 360.dp).fillMaxWidth()
+        .clip(RoundedCornerShape(16.dp)).background(c.surface)
+        .clickable(role = Role.Button) { open(exercise.id) }) {
+        MovementPhoto(exercise, Modifier.fillMaxWidth().height(144.dp))
+        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(exercise.name, style = GymFitType.titleSm, color = c.ink)
+                Text(exercise.equipment.label + " · " + exercise.primary.joinToString { it.label },
+                    style = GymFitType.meta, color = c.inkMuted)
+            }
+            Icon(Icons.Filled.ChevronRight, "Exercise guide", tint = c.ink)
+        }
+    }
+}
+
+@Composable
 private fun PromptActions(
     message: StoredMessage,
     latest: Boolean,
@@ -784,6 +832,7 @@ private fun Bubble(m: StoredMessage, audio: AudioPreview, canPlay: Boolean, onIm
                     .padding(horizontal = 14.dp, vertical = 10.dp) else Modifier.fillMaxWidth().padding(horizontal = 4.dp)),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            if (!mine) Icon(Icons.Filled.AutoAwesome, "AI Coach", tint = c.accentText, modifier = Modifier.size(18.dp))
             if (m.images.isNotEmpty()) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     m.images.forEach { img ->
@@ -799,7 +848,7 @@ private fun Bubble(m: StoredMessage, audio: AudioPreview, canPlay: Boolean, onIm
             }
             if (m.content.isNotBlank()) {
                 SelectionContainer {
-                    Text(m.content, color = c.ink, style = GymFitType.body)
+                    Text(m.content, color = c.ink, style = GymFitType.body.copy(fontSize = GymFitType.bodyStrong.fontSize))
                 }
             }
         }
@@ -881,7 +930,7 @@ private fun CoachHistory(
     }
     Column(Modifier.fillMaxSize().padding(horizontal = 14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("AI Coach", style = GymFitType.title, color = c.ink, modifier = Modifier.weight(1f).padding(start = 8.dp))
+            Text("AI Coach", style = GymFitType.heading, color = c.ink, modifier = Modifier.weight(1f).padding(start = 8.dp))
             IconAction(Icons.Outlined.Settings, "Settings", onClick = settings, tint = c.inkMuted)
         }
         // An editable field is only composed after an explicit tap, so opening the drawer never starts the IME.
@@ -906,30 +955,30 @@ private fun CoachHistory(
             }
         }
         if (query.isBlank()) {
-            Row(
-                Modifier.fillMaxWidth().padding(vertical = 16.dp)
-                    .clip(RoundedCornerShape(16.dp)).background(c.surfaceRaised)
-                    .clickable(enabled = !vm.busy, role = Role.Button, onClick = build)
-                    .padding(horizontal = 14.dp, vertical = 16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Icon(Icons.Outlined.FitnessCenter, null, tint = c.accentText)
-                Column(Modifier.weight(1f)) {
-                    Text("Build a plan", style = GymFitType.bodyStrong, color = c.ink)
-                    Text("Start with your goals and equipment", style = GymFitType.caption, color = c.inkMuted)
+            TrainingCover(Modifier.padding(vertical = 14.dp).fillMaxWidth().clickable(enabled = !vm.busy, onClick = build)) {
+                Row(Modifier.padding(horizontal = 14.dp, vertical = 22.dp),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Icon(Icons.Outlined.FitnessCenter, null, tint = c.accent)
+                    Text("Build a plan", style = GymFitType.titleSm, color = Color.White)
+                    Icon(Icons.Filled.ChevronRight, null, tint = Color.White)
                 }
-                Icon(Icons.Filled.ChevronRight, null, tint = c.inkMuted)
             }
         }
         Hairline()
-        Overline(if (query.isBlank()) "Recent chats" else "Search results")
+        val earlier = visible.firstOrNull { !DateUtils.isToday(it.updatedAt) }?.id
         LazyColumn(Modifier.weight(1f)) {
             if (visible.isEmpty()) item {
                 Text(if (query.isBlank()) "No saved chats yet" else "No matching chats",
                     style = GymFitType.body, color = c.inkMuted, modifier = Modifier.padding(12.dp))
             }
             items(visible, key = { it.id }) { conv ->
+                if (conv.id == visible.firstOrNull()?.id || (query.isBlank() && conv.id == earlier)) {
+                    Overline(when {
+                        query.isNotBlank() -> "Search results"
+                        conv.id == earlier -> "Earlier"
+                        else -> "Today"
+                    }, Modifier.padding(start = 10.dp, top = 14.dp, bottom = 6.dp))
+                }
                 val active = current == conv.id
                 Box(Modifier.fillMaxWidth()) {
                     Column(

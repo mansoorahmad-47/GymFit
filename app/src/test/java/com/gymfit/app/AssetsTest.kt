@@ -1,5 +1,9 @@
 package com.gymfit.app
 
+import androidx.compose.ui.geometry.Offset
+import com.gymfit.app.bodymap.BodySide
+import com.gymfit.app.bodymap.BodyView
+import com.gymfit.app.bodymap.parseBodyMap
 import com.gymfit.app.anim.AnimationParser
 import com.gymfit.app.anim.PoseSolver
 import com.gymfit.app.anim.Side
@@ -7,6 +11,7 @@ import com.gymfit.app.core.AppJson
 import com.gymfit.app.data.methods.WorkoutMethods
 import com.gymfit.app.data.model.ExerciseFile
 import com.gymfit.app.data.model.Muscle
+import com.gymfit.app.data.model.MuscleGroup
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -80,6 +85,51 @@ class AssetsTest {
             for (d in m.days) {
                 val missing = d.defaults.map { it.exerciseId }.filter { it !in ids }
                 assertTrue("${m.id}/${d.name}: unknown exercises $missing", missing.isEmpty())
+            }
+        }
+    }
+
+    @Test
+    fun anatomyTapsTrackBothSidesOfEachFigure() {
+        val map = parseBodyMap(asset("bodymap.json"))
+        fun checkPair(side: BodySide, x: Int, y: Int, otherX: Int, muscle: Muscle) {
+            for (px in listOf(x, otherX)) {
+                assertEquals(muscle, map.hitTest(side, Offset(px.toFloat(), y.toFloat())))
+            }
+        }
+        checkPair(BodySide.FRONT, 204, 368, 340, Muscle.CHEST)
+        checkPair(BodySide.FRONT, 96, 490, 448, Muscle.BICEPS)
+        checkPair(BodySide.FRONT, 176, 910, 368, Muscle.QUADS)
+        checkPair(BodySide.BACK, 70, 453, 426, Muscle.TRICEPS)
+        checkPair(BodySide.BACK, 174, 475, 322, Muscle.LATS)
+        checkPair(BodySide.BACK, 119, 1156, 377, Muscle.CALVES)
+        assertEquals(null, map.hitTest(BodySide.FRONT, Offset.Zero))
+    }
+
+    @Test
+    fun eachMuscleOpensInTheMatchingCloseUp() {
+        val map = parseBodyMap(asset("bodymap.json"))
+        for (muscle in Muscle.entries) {
+            val view = BodyView.forTargets(setOf(muscle))
+            assertEquals(if (muscle.group == MuscleGroup.LEGS) BodyView.LOWER else BodyView.UPPER, view)
+            val regions = (map.front + map.back).filter { it.muscle == muscle }
+            assertTrue("Missing highlight for $muscle", regions.isNotEmpty())
+            assertTrue("Clipped $muscle in $view", regions.all { region ->
+                region.halves.all { points -> points.all { it.y >= view.top && it.y <= view.bottom } }
+            })
+        }
+    }
+
+    @Test
+    fun closeUpsKeepEveryHighlightedRegionInFrame() {
+        val map = parseBodyMap(asset("bodymap.json"))
+        for (exercise in exercises) {
+            val targets = (exercise.primary + exercise.secondary).mapNotNull(Muscle::fromId)
+            val view = BodyView.forTargets(targets)
+            for (region in (map.front + map.back).filter { it.muscle in targets }) {
+                assertTrue("Clipped ${region.muscle} in ${exercise.id}", region.halves.flatten().all {
+                    it.x in 0f..map.width && it.y >= view.top && it.y <= view.bottom && it.y <= map.height
+                })
             }
         }
     }

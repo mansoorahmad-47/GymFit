@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -39,6 +38,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.outlined.AutoAwesome
@@ -67,7 +67,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -100,10 +99,10 @@ import com.gymfit.app.ui.components.GfSheet
 import com.gymfit.app.ui.components.GfTopBar
 import com.gymfit.app.ui.components.Hairline
 import com.gymfit.app.ui.components.IconAction
-import com.gymfit.app.ui.components.MuscleLine
 import com.gymfit.app.ui.components.NodeBadge
 import com.gymfit.app.ui.components.Overline
 import com.gymfit.app.ui.components.PrimaryButton
+import com.gymfit.app.ui.components.ProgressSegments
 import com.gymfit.app.ui.components.SecondaryButton
 import com.gymfit.app.ui.components.SetsRepsDialog
 import com.gymfit.app.ui.components.StatRow
@@ -131,8 +130,8 @@ private sealed interface EditorDialog {
 fun PlanEditorScreen(nav: AppNavigator, planId: String, initialDayId: String?) {
     val container = LocalAppContainer.current
     val c = GymFit.colors
-    val plan by container.plans.plan(planId).collectAsStateWithLifecycle(initialValue = null)
     val state by container.plans.state.collectAsStateWithLifecycle(initialValue = PlansState())
+    val plan = state.plans.firstOrNull { it.id == planId }
     var loaded by rememberSaveable { mutableStateOf(false) }
     var selected by rememberSaveable { mutableIntStateOf(0) }
     var reorder by rememberSaveable { mutableStateOf(false) }
@@ -140,7 +139,8 @@ fun PlanEditorScreen(nav: AppNavigator, planId: String, initialDayId: String?) {
     var menuEntry by remember { mutableStateOf<PlanExercise?>(null) }
     var swapEntry by remember { mutableStateOf<PlanExercise?>(null) }
     var planMenu by remember { mutableStateOf(false) }
-    val log by container.log.state.collectAsStateWithLifecycle(initialValue = LogState())
+    val savedLog by container.log.state.collectAsStateWithLifecycle(initialValue = null)
+    val log = savedLog ?: LogState()
     val today = remember { LocalDate.now() }
     val scope = rememberCoroutineScope()
 
@@ -155,7 +155,7 @@ fun PlanEditorScreen(nav: AppNavigator, planId: String, initialDayId: String?) {
     }
     val p = plan
     val dayId = p?.days?.getOrNull(selected)?.id
-    LaunchedEffect(dayId) { if (p != null && dayId != null) container.plans.setLastOpened(p.id, dayId) }
+    LaunchedEffect(dayId, loaded) { if (loaded && p != null && dayId != null) container.plans.setLastOpened(p.id, dayId) }
 
     if (p == null) {
         Box(Modifier.fillMaxSize().background(c.bg))
@@ -167,7 +167,22 @@ fun PlanEditorScreen(nav: AppNavigator, planId: String, initialDayId: String?) {
         .map { it.id }.toSet()
     val dayDone = day != null && day.id in doneDays
     val pager = rememberPagerState(pageCount = { day?.exercises?.size ?: 0 })
-    LaunchedEffect(day?.id) { if (pager.pageCount > 0) pager.scrollToPage(0) }
+    LaunchedEffect(day?.id, savedLog != null) {
+        if (day != null && savedLog != null && pager.pageCount > 0) {
+            pager.scrollToPage(day.resumeIndex(doneIds))
+        }
+    }
+
+    fun toggle(entry: PlanExercise) {
+        val d = day ?: return
+        val i = d.exercises.indexOfFirst { it.id == entry.id }
+        container.appScope.launch { container.log.toggleExercise(p, d, entry.id) }
+        if (entry.id !in doneIds && i == pager.currentPage) {
+            val next = (d.exercises.indices.drop(i + 1) + d.exercises.indices.take(i))
+                .firstOrNull { d.exercises[it].id !in doneIds }
+            if (next != null) scope.launch { pager.animateScrollToPage(next) }
+        }
+    }
 
     fun updateDay(transform: (PlanDay) -> PlanDay) {
         val d = day ?: return
@@ -226,17 +241,7 @@ fun PlanEditorScreen(nav: AppNavigator, planId: String, initialDayId: String?) {
                         swap = { swapEntry = it },
                         more = { menuEntry = it },
                         edit = { dialog = EditorDialog.EditEntry(day.id, it) },
-                        toggle = { entry ->
-                            val marking = entry.id !in doneIds
-                            container.appScope.launch { container.log.toggleExercise(p, day, entry.id) }
-                            // After ticking the shown exercise off, move on to the next one still to do.
-                            val i = day.exercises.indexOfFirst { it.id == entry.id }
-                            if (marking && i == pager.currentPage) {
-                                val next = (day.exercises.indices.drop(i + 1) + day.exercises.indices.take(i))
-                                    .firstOrNull { day.exercises[it].id !in doneIds && it != i }
-                                if (next != null) scope.launch { pager.animateScrollToPage(next) }
-                            }
-                        },
+                        toggle = ::toggle,
                         select = { i -> scope.launch { pager.animateScrollToPage(i) } },
                     )
                     val view = DayView(day, doneIds, pager)
@@ -248,19 +253,18 @@ fun PlanEditorScreen(nav: AppNavigator, planId: String, initialDayId: String?) {
 
         if (hasBar) {
             BottomActionBar {
-                Column(Modifier.weight(1f)) {
-                    val done = day.exercises.count { it.id in doneIds }
-                    Text(
-                        when {
-                            dayDone -> "All ${day.exercises.size} done today"
-                            done > 0 -> "$done of ${day.exercises.size} done"
-                            else -> "${day.exercises.size} exercises"
-                        },
-                        style = GymFitType.bodyStrong, color = if (dayDone) c.accentText else c.ink,
-                    )
-                    Text("${day.exercises.sumOf { it.sets }} working sets", style = GymFitType.meta, color = c.inkMuted)
+                val entry = day.exercises.getOrNull(pager.currentPage)
+                if (entry != null) {
+                    if (entry.id in doneIds) {
+                        SecondaryButton("Done · tap to undo", onClick = { toggle(entry) },
+                            icon = Icons.Filled.CheckCircle, textColor = c.accentText, modifier = Modifier.weight(1f))
+                    } else {
+                        PrimaryButton("Mark as done", onClick = { toggle(entry) }, icon = Icons.Filled.Check,
+                            enabled = !pager.isScrollInProgress && savedLog != null,
+                            modifier = Modifier.weight(1f))
+                    }
                 }
-                PrimaryButton("Add exercise", onClick = { nav.picker(p.id, day.id) }, icon = Icons.Filled.Add)
+                IconAction(Icons.Filled.Add, "Add exercise", onClick = { nav.picker(p.id, day.id) })
             }
         }
     }
@@ -346,12 +350,16 @@ private fun MenuItem(text: String, danger: Boolean = false, onClick: () -> Unit)
 private fun DayHeader(plan: Plan, day: PlanDay, selected: Int, doneDays: Set<String>, onSelect: (Int) -> Unit, onAddDay: () -> Unit) {
     val c = GymFit.colors
     Column {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(day.name, style = GymFitType.display, color = c.ink, modifier = Modifier.weight(1f, fill = false), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(focusSummary(day.focus), style = GymFitType.meta, color = c.inkMuted, modifier = Modifier.padding(bottom = 4.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(day.name, style = GymFitType.heading, color = c.ink, modifier = Modifier.padding(horizontal = 18.dp))
+        Text(focusSummary(day.focus), style = GymFitType.meta, color = c.inkMuted,
+            modifier = Modifier.padding(horizontal = 18.dp), maxLines = 2, overflow = TextOverflow.Ellipsis)
+        val tabs = androidx.compose.foundation.lazy.rememberLazyListState(initialFirstVisibleItemIndex = selected)
+        LaunchedEffect(selected) {
+            if (tabs.layoutInfo.visibleItemsInfo.none { it.index == selected }) tabs.scrollToItem(selected)
         }
         LazyRow(
-            Modifier.padding(top = 14.dp),
+            Modifier.padding(top = 10.dp),
+            state = tabs,
             contentPadding = PaddingValues(start = 24.dp, end = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -422,12 +430,16 @@ private fun PortraitDay(plan: Plan, v: DayView, header: @Composable () -> Unit, 
             item { EmptyDay(plan, day, nav) }
             return@LazyColumn
         }
-        item(key = "cards") { ExercisePager(v, h, Modifier.padding(top = 16.dp)) }
+        item(key = "cards") {
+            ProgressSegments(day.exercises.size, day.exercises.count { it.id in v.doneIds },
+                Modifier.padding(horizontal = 18.dp, vertical = 14.dp))
+            ExercisePager(v, h, Modifier.fillMaxWidth())
+        }
         item { ListHeader(day.exercises.count { it.id in v.doneIds }, day.exercises.size, onReorder) }
         itemsIndexed(day.exercises, key = { _, e -> e.id }) { i, entry ->
             val ex = container.catalog.get(entry.exerciseId) ?: return@itemsIndexed
             TimelineRow(
-                entry, ex, number = i + 1, last = i == day.exercises.lastIndex,
+                entry, ex, number = i + 1,
                 shown = i == v.pager.currentPage, done = entry.id in v.doneIds, h = h, modifier = Modifier.animateItem(),
             )
         }
@@ -451,7 +463,7 @@ private fun LandscapeDay(plan: Plan, v: DayView, header: @Composable () -> Unit,
             item { ListHeader(day.exercises.count { it.id in v.doneIds }, day.exercises.size, onReorder) }
             itemsIndexed(day.exercises, key = { _, e -> e.id }) { i, entry ->
                 val ex = container.catalog.get(entry.exerciseId) ?: return@itemsIndexed
-                TimelineRow(entry, ex, number = i + 1, last = i == day.exercises.lastIndex, shown = i == v.pager.currentPage, done = entry.id in v.doneIds, h = h)
+                TimelineRow(entry, ex, number = i + 1, shown = i == v.pager.currentPage, done = entry.id in v.doneIds, h = h)
             }
         }
     }
@@ -460,7 +472,8 @@ private fun LandscapeDay(plan: Plan, v: DayView, header: @Composable () -> Unit,
 @Composable
 private fun ListHeader(done: Int, total: Int, onReorder: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 16.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Overline(if (done > 0) "Exercises · $done of $total done" else "Exercises", Modifier.weight(1f))
+        Text("Workout", style = GymFitType.title, color = GymFit.colors.ink, modifier = Modifier.weight(1f))
+        Text("$done / $total", style = GymFitType.meta, color = GymFit.colors.inkMuted, modifier = Modifier.padding(end = 12.dp))
         TextAction("Reorder", onClick = onReorder)
     }
 }
@@ -493,7 +506,7 @@ private fun ExercisePager(v: DayView, h: RowHandlers, modifier: Modifier, maxCli
         HorizontalPager(
             state = v.pager,
             contentPadding = PaddingValues(horizontal = 16.dp),
-            pageSpacing = 8.dp,
+            pageSpacing = 16.dp,
             verticalAlignment = Alignment.Top,
             key = { v.day.exercises.getOrNull(it)?.id ?: it },
         ) { page ->
@@ -501,34 +514,33 @@ private fun ExercisePager(v: DayView, h: RowHandlers, modifier: Modifier, maxCli
             val ex = catalog.get(entry.exerciseId) ?: return@HorizontalPager
             ExerciseCard(entry, ex, page, v.day.exercises.size, entry.id in v.doneIds, h, maxClip)
         }
-        if (v.day.exercises.size > 1) {
-            Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.Center) {
-                v.day.exercises.forEachIndexed { i, e ->
-                    val on = i == v.pager.currentPage
-                    Box(
-                        Modifier.padding(horizontal = 3.dp).size(width = if (on) 16.dp else 6.dp, height = 6.dp).clip(CircleShape)
-                            .background(if (on) c.accent else if (e.id in v.doneIds) c.accentText.copy(alpha = 0.45f) else c.surfaceRaised),
-                    )
-                }
-            }
-        }
     }
 }
 
 @Composable
 private fun ExerciseCard(entry: PlanExercise, ex: Exercise, index: Int, total: Int, done: Boolean, h: RowHandlers, maxClip: Int) {
     val c = GymFit.colors
-    // Every card has the same layout and reserves the same lines, so all cards are the same height.
-    GfCard(Modifier.fillMaxWidth(), padding = PaddingValues(8.dp), selected = done) {
+    Column(Modifier.fillMaxWidth()) {
+        Overline("Exercise ${index + 1} of $total" + if (done) " · Done" else "", color = c.accentText)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(ex.name, style = GymFitType.title, color = c.ink, modifier = Modifier.weight(1f),
+                minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            IconAction(Icons.Filled.SwapHoriz, "Swap ${ex.name}", onClick = { h.swap(entry) })
+            IconAction(Icons.Filled.MoreHoriz, "More options for ${ex.name}", onClick = { h.more(entry) }, tint = c.inkMuted)
+        }
+        var playing by remember(entry.id) { mutableStateOf(true) }
         // Swiping on the media switches between the video and the animation; swiping anywhere
         // else on the card moves to the next exercise.
         ExerciseMedia(
             ex,
-            Modifier.fillMaxWidth().then(if (maxClip > 0) Modifier.heightIn(max = maxClip.dp) else Modifier).aspectRatio(16f / 9f),
+            Modifier.fillMaxWidth().then(if (maxClip > 0) Modifier.heightIn(max = maxClip.dp) else Modifier),
+            playing = playing,
             indicatorAlignment = Alignment.BottomEnd,
         ) {
-            Badge(if (done) "Exercise ${index + 1} of $total · Done" else "Exercise ${index + 1} of $total", Modifier.align(Alignment.TopStart).padding(10.dp),
-                color = if (done) c.accentText else c.ink)
+            IconAction(if (playing) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+                if (playing) "Pause demonstration" else "Play demonstration",
+                onClick = { playing = !playing }, modifier = Modifier.align(Alignment.TopStart).padding(8.dp)
+                    .background(Color.Black.copy(alpha = .7f), CircleShape), tint = Color.White)
             Badge(ex.equipment.label, Modifier.align(Alignment.TopEnd).padding(10.dp), color = c.inkMuted)
             Row(
                 Modifier
@@ -541,32 +553,12 @@ private fun ExerciseCard(entry: PlanExercise, ex: Exercise, index: Int, total: I
                     .padding(start = 10.dp, end = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = c.ink, modifier = Modifier.size(16.dp))
-                Spacer(Modifier.width(6.dp))
-                Text("How to do it", style = GymFitType.meta.copy(fontWeight = GymFitType.bodyStrong.fontWeight), color = c.ink)
+                Text("Exercise guide", style = GymFitType.meta.copy(fontWeight = GymFitType.bodyStrong.fontWeight), color = c.ink)
             }
         }
-        Row(Modifier.padding(start = 10.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(ex.name, style = GymFitType.title, color = c.ink, modifier = Modifier.weight(1f), minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            IconAction(Icons.Filled.SwapHoriz, "Swap ${ex.name}", onClick = { h.swap(entry) })
-            IconAction(Icons.Filled.MoreHoriz, "More options for ${ex.name}", onClick = { h.more(entry) }, tint = c.inkMuted)
-        }
-        MuscleLine(ex, Modifier.padding(horizontal = 10.dp))
         StatRow(entry.sets, entry.reps, entry.restSec, Modifier.padding(start = 10.dp, end = 10.dp, top = 10.dp), onClick = { h.edit(entry) })
-        // Your note for this exercise, or else its first tip; always two lines tall.
-        Text(
-            entry.note.ifBlank { ex.tips.firstOrNull()?.let { "Tip: $it" }.orEmpty() },
-            style = GymFitType.meta, color = if (entry.note.isNotBlank()) c.ink else c.inkMuted,
-            minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(start = 10.dp, end = 10.dp, top = 8.dp),
-        )
-        if (done) {
-            SecondaryButton("Done · tap to undo", onClick = { h.toggle(entry) }, icon = Icons.Filled.CheckCircle, textColor = c.accentText,
-                height = 48.dp, radius = 14.dp, modifier = Modifier.fillMaxWidth().padding(start = 2.dp, end = 2.dp, top = 10.dp, bottom = 2.dp))
-        } else {
-            PrimaryButton("Mark done", onClick = { h.toggle(entry) }, icon = Icons.Filled.Check, height = 48.dp,
-                modifier = Modifier.fillMaxWidth().padding(start = 2.dp, end = 2.dp, top = 10.dp, bottom = 2.dp))
-        }
+        if (entry.note.isNotBlank()) Text(entry.note, style = GymFitType.meta, color = c.ink,
+            maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(8.dp))
     }
 }
 
@@ -575,37 +567,29 @@ private fun TimelineRow(
     entry: PlanExercise,
     ex: Exercise,
     number: Int,
-    last: Boolean,
     shown: Boolean,
     done: Boolean,
     h: RowHandlers,
     modifier: Modifier = Modifier,
 ) {
     val c = GymFit.colors
-    val rail = c.surfaceRaised
     Row(
         modifier
             .fillMaxWidth()
-            .heightIn(min = 80.dp)
+            .heightIn(min = 66.dp)
             .background(if (shown) c.surface else Color.Transparent)
             .clickable(role = Role.Button) { h.open(entry) }
             .drawBehind {
                 if (shown) drawRect(c.accent, size = Size(3.dp.toPx(), size.height))
-                if (!last) {
-                    val x = 24.dp.toPx() + 14.dp.toPx()
-                    drawLine(rail, Offset(x, size.height / 2 + 16.dp.toPx()), Offset(x, size.height + size.height / 2 - 16.dp.toPx()), strokeWidth = 2.dp.toPx())
-                }
             }
-            .padding(start = 24.dp, end = 4.dp),
+            .padding(start = 8.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // Tapping the number shows that exercise in the card above.
         Box(
-            Modifier.size(28.dp).clip(CircleShape).clickable(role = Role.Button, onClickLabel = "Show in card") { h.select(number - 1) },
+            Modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button, onClickLabel = "Show in card") { h.select(number - 1) },
             contentAlignment = Alignment.Center,
         ) { NodeBadge(if (done) "✓" else number.toString(), accent = shown || done, size = 24.dp) }
-        Spacer(Modifier.width(10.dp))
-        ExerciseThumb(ex)
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f).padding(vertical = 10.dp)) {
             Text(ex.name, style = GymFitType.bodyStrong, color = if (done) c.inkMuted else c.ink)
@@ -739,3 +723,7 @@ private fun AddDayDialog(plan: Plan, onDismiss: () -> Unit, onAdd: (String, List
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel", color = c.ink) } },
     )
 }
+
+/** Completed and empty days open at the start for review. */
+internal fun PlanDay.resumeIndex(done: Set<String>): Int =
+    exercises.indexOfFirst { it.id !in done }.coerceAtLeast(0)

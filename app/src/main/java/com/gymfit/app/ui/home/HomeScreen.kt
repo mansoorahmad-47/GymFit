@@ -9,24 +9,23 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.LocalFireDepartment
@@ -58,13 +57,18 @@ import com.gymfit.app.data.plans.Plan
 import com.gymfit.app.data.plans.PlanDay
 import com.gymfit.app.data.plans.PlansState
 import com.gymfit.app.ui.AppNavigator
+import com.gymfit.app.ui.components.BrandRow
 import com.gymfit.app.ui.components.EmptyState
 import com.gymfit.app.ui.components.GfCard
+import com.gymfit.app.ui.components.Hairline
+import com.gymfit.app.ui.components.IconAction
 import com.gymfit.app.ui.components.Overline
 import com.gymfit.app.ui.components.PrimaryButton
+import com.gymfit.app.ui.components.ProgressSegments
 import com.gymfit.app.ui.components.SecondaryButton
+import com.gymfit.app.ui.components.TextAction
+import com.gymfit.app.ui.components.TrainingCover
 import com.gymfit.app.ui.navigation.CoachRoute
-import com.gymfit.app.ui.navigation.LibraryRoute
 import com.gymfit.app.ui.theme.GymFit
 import com.gymfit.app.ui.theme.GymFitType
 import com.gymfit.app.update.UpdateStatus
@@ -72,7 +76,8 @@ import java.time.LocalDate
 
 /** "Chest · Shoulders · Triceps" for a day's focus muscles. */
 fun focusSummary(focus: List<String>): String {
-    val names = focus.mapNotNull { Muscle.fromId(it) }.map { m ->
+    val muscles = focus.mapNotNull(Muscle::fromId)
+    val names = muscles.map { m ->
         when (m) {
             Muscle.FRONT_DELTS, Muscle.SIDE_DELTS, Muscle.REAR_DELTS -> "Shoulders"
             Muscle.LATS, Muscle.UPPER_BACK, Muscle.LOWER_BACK, Muscle.TRAPS -> "Back"
@@ -81,11 +86,10 @@ fun focusSummary(focus: List<String>): String {
             else -> m.label
         }
     }.distinct()
-    return when {
-        names.isEmpty() -> "Any muscles"
-        names.size > 5 -> "Whole body"
-        else -> names.joinToString(" · ")
-    }
+    if (names.isEmpty()) return "Any muscles"
+    if (names.size <= 4) return names.joinToString(" · ")
+    val groups = muscles.map { it.group }.distinct()
+    return if (groups.size > 4) "Whole body" else groups.joinToString(" · ") { it.label }
 }
 
 @Composable
@@ -99,7 +103,7 @@ fun HomeScreen(nav: AppNavigator) {
     val today = remember { LocalDate.now() }
 
     LazyColumn(Modifier.fillMaxSize().background(c.bg), contentPadding = PaddingValues(bottom = 24.dp)) {
-        item { Spacer(Modifier.statusBarsPadding().padding(top = 12.dp)) }
+        item { BrandRow { IconAction(Icons.Outlined.CalendarMonth, "Workout calendar", onClick = nav::calendar) } }
         val u = update
         val updateVersion = (u as? UpdateStatus.Available)?.release?.version ?: (u as? UpdateStatus.ReadyToInstall)?.release?.version
         if (updateVersion != null) {
@@ -120,20 +124,33 @@ fun HomeScreen(nav: AppNavigator) {
 
         item { StreakCard(log.workoutDates, today, onClick = nav::calendar) }
 
-        if (plan != null) {
-            item { PlanHeader(plan) }
-            val lastOpened = state.lastOpenedDays[plan.id] ?: plan.days.firstOrNull()?.id
-            val rows = plan.days.withIndex().chunked(2)
-            items(rows.size) { r ->
-                // Both tiles in a row take the height of the taller one, and every tile reserves the same lines.
-                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).padding(start = 16.dp, end = 16.dp, top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    rows[r].forEach { (i, day) ->
-                        val doneToday = day.exercises.isNotEmpty() &&
-                            log.dayLog(today, plan.id, day.id)?.done?.containsAll(day.exercises.map { it.id }) == true
-                        DayTile(day, i, last = day.id == lastOpened, doneToday = doneToday, Modifier.weight(1f).fillMaxHeight()) { nav.plan(plan.id, day.id) }
-                    }
-                    if (rows[r].size == 1) Spacer(Modifier.weight(1f))
+        if (plan != null && plan.days.isNotEmpty()) {
+            val day = plan.days.find { it.id == state.lastOpenedDays[plan.id] } ?: plan.days.first()
+            val done = log.dayLog(today, plan.id, day.id)?.done.orEmpty()
+            item {
+                WorkoutHero(plan, day, day.exercises.count { it.id in done }) {
+                    if (day.exercises.isEmpty()) nav.picker(plan.id, day.id) else nav.plan(plan.id, day.id)
                 }
+                Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp, top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("Your split", style = GymFitType.title, color = c.ink, modifier = Modifier.weight(1f))
+                    TextAction("View plan ↗", onClick = { nav.plan(plan.id) }, color = c.ink)
+                }
+            }
+            items(plan.days.size, key = { plan.days[it].id }) { index ->
+                val d = plan.days[index]
+                val marks = log.dayLog(today, plan.id, d.id)?.done.orEmpty()
+                Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { nav.plan(plan.id, d.id) }
+                    .heightIn(min = 56.dp).padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text((index + 1).toString().padStart(2, '0'), style = GymFitType.meta,
+                        color = if (d.id == day.id) c.accentText else c.inkMuted, modifier = Modifier.width(36.dp))
+                    Text(d.name, style = GymFitType.bodyStrong, color = c.ink, modifier = Modifier.weight(1f))
+                    if (d.exercises.isNotEmpty() && d.exercises.all { it.id in marks })
+                        Icon(Icons.Filled.Check, "Completed", tint = c.accentText)
+                    else Text(if (d.exercises.size == 1) "1 exercise" else "${d.exercises.size} exercises",
+                        style = GymFitType.meta, color = c.inkMuted)
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = c.ink)
+                }
+                Hairline(Modifier.padding(horizontal = 20.dp))
             }
         } else {
             item {
@@ -153,7 +170,7 @@ fun HomeScreen(nav: AppNavigator) {
         item {
             // Every card reserves the same number of lines, so all three are the same height.
             LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                item { ExploreCard(Icons.Outlined.Accessibility, c.musclePrimary, "Muscle map", "Tap a muscle, see what trains it") { nav.tab(LibraryRoute) } }
+                item { ExploreCard(Icons.Outlined.Accessibility, c.musclePrimary, "Muscle map", "Tap a muscle, see what trains it") { nav.muscleExplorer() } }
                 item { ExploreCard(Icons.Outlined.AutoAwesome, c.accentText, "AI coach", "Let ChatGPT, Claude or Gemini build a plan") { nav.tab(CoachRoute) } }
                 item { ExploreCard(Icons.Outlined.GridView, c.ink, "Methods", "${WorkoutMethods.all.size} ways to split your week") { nav.methods() } }
             }
@@ -162,47 +179,25 @@ fun HomeScreen(nav: AppNavigator) {
 }
 
 @Composable
-private fun PlanHeader(plan: Plan) {
-    val c = GymFit.colors
-    Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 20.dp, bottom = 8.dp)) {
-        Overline("Your plan")
-        Text(plan.name, style = GymFitType.heading.copy(fontSize = GymFitType.heading.fontSize * 1.14f), color = c.ink, modifier = Modifier.padding(top = 6.dp))
-        Text(
-            "${plan.days.size} days · ${plan.days.sumOf { it.exercises.size }} exercises",
-            style = GymFitType.meta, color = c.inkMuted, modifier = Modifier.padding(top = 4.dp),
-        )
-    }
-}
-
-@Composable
-private fun DayTile(day: PlanDay, index: Int, last: Boolean, doneToday: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    val c = GymFit.colors
-    val shape = RoundedCornerShape(16.dp)
-    Column(
-        modifier
-            .clip(shape)
-            .background(c.surface)
-            .border(if (last) 2.dp else 1.dp, if (last) c.accent else c.hairline, shape)
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        Overline(
-            when {
-                doneToday -> "Done today ✓"
-                last -> "Last opened"
-                else -> "Day ${index + 1}"
-            },
-            color = if (doneToday || last) c.accentText else c.inkSubtle,
-        )
-        Text(day.name, style = GymFitType.title.copy(fontSize = GymFitType.titleSm.fontSize * 1.1f), color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(focusSummary(day.focus), style = GymFitType.caption, color = c.inkMuted, minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        Spacer(Modifier.weight(1f))
-        Text(
-            if (day.exercises.isEmpty()) "No exercises yet" else "${day.exercises.size} exercises",
-            style = GymFitType.caption, color = if (day.exercises.isEmpty()) c.accentText else c.ink,
-            modifier = Modifier.padding(top = 4.dp), maxLines = 1,
-        )
+private fun WorkoutHero(plan: Plan, day: PlanDay, done: Int, open: () -> Unit) {
+    val total = day.exercises.size
+    TrainingCover(Modifier.padding(horizontal = 16.dp).fillMaxWidth(), press = true) {
+        Column(Modifier.fillMaxWidth().padding(12.dp)) {
+            Column(Modifier.padding(start = 6.dp, top = 20.dp, bottom = 22.dp)) {
+                Overline(plan.name, color = Color.White)
+                Text(day.name, style = GymFitType.display, color = Color.White, modifier = Modifier.padding(vertical = 6.dp))
+                Text(focusSummary(day.focus), style = GymFitType.body, color = Color.White)
+                ProgressSegments(total, done, Modifier.widthIn(max = 154.dp).padding(top = 18.dp), Color.White.copy(.35f))
+                Text(if (total > 0) "$done of $total done" else "No exercises yet", style = GymFitType.meta,
+                    color = Color.White, modifier = Modifier.padding(top = 6.dp))
+            }
+            PrimaryButton(when {
+                total == 0 -> "Add exercises"
+                done == total -> "Review workout"
+                done > 0 -> "Continue workout"
+                else -> "Open workout"
+            }, open, Modifier.fillMaxWidth(), icon = Icons.AutoMirrored.Filled.ArrowForward)
+        }
     }
 }
 
@@ -222,33 +217,27 @@ private fun StreakCard(workouts: Set<LocalDate>, today: LocalDate, onClick: () -
     val c = GymFit.colors
     val info = Streaks.info(workouts, today)
     val monday = Streaks.weekStart(today)
-    GfCard(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp), onClick = onClick, padding = PaddingValues(14.dp), radius = 16.dp) {
+    Column(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick)
+        .padding(horizontal = 20.dp, vertical = 16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Filled.LocalFireDepartment, contentDescription = null, tint = if (info.current > 0) c.accent else c.inkSubtle, modifier = Modifier.size(28.dp))
-            Spacer(Modifier.width(10.dp))
-            Column(Modifier.weight(1f)) {
-                Text(if (info.current > 0) "${info.current}-day streak" else "Start a streak", style = GymFitType.bodyStrong, color = c.ink)
-                Text("This week ${info.thisWeek} of ${Streaks.WEEKLY_TARGET} · Sunday off", style = GymFitType.caption, color = c.inkMuted)
-            }
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "Open calendar", tint = c.inkSubtle)
+            Text("Today", style = GymFitType.display, color = c.ink, modifier = Modifier.weight(1f))
+            Icon(Icons.Filled.LocalFireDepartment, null, tint = c.accentText)
+            Text(if (info.current == 1) "1 day" else "${info.current} days", style = GymFitType.bodyStrong,
+                color = c.ink, modifier = Modifier.padding(start = 6.dp))
         }
-        Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-            listOf("M", "T", "W", "T", "F", "S", "S").forEachIndexed { i, label ->
+        Row(Modifier.fillMaxWidth().padding(top = 16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+            listOf("M","T","W","T","F","S","S").forEachIndexed { i, label ->
                 val date = monday.plusDays(i.toLong())
-                val done = date in workouts
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Box(
-                        Modifier.size(28.dp).clip(CircleShape)
-                            .then(
-                                when {
-                                    done -> Modifier.background(c.accent)
-                                    date == today -> Modifier.border(1.5.dp, c.ink, CircleShape)
-                                    else -> Modifier.background(c.surfaceRaised)
-                                },
-                            ),
-                        contentAlignment = Alignment.Center,
-                    ) { if (done) Icon(Icons.Filled.Check, contentDescription = null, tint = c.onAccent, modifier = Modifier.size(16.dp)) }
-                    Text(label, style = GymFitType.caption, color = if (i == 6) c.inkSubtle else c.inkMuted, modifier = Modifier.padding(top = 2.dp))
+                    Text(label, style = GymFitType.meta, color = c.inkMuted)
+                    Box(Modifier.padding(top = 4.dp).size(34.dp).clip(CircleShape).then(when {
+                        date == today -> Modifier.background(c.accent)
+                        date in workouts -> Modifier.border(1.5.dp, c.accent, CircleShape)
+                        else -> Modifier
+                    }), contentAlignment = Alignment.Center) {
+                        Text(date.dayOfMonth.toString(), style = GymFitType.bodyStrong,
+                            color = if (date == today) c.onAccent else c.ink)
+                    }
                 }
             }
         }

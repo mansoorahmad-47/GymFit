@@ -50,18 +50,18 @@ data class GymFitColors(
 )
 
 val DarkTokens = GymFitColors(
-    bg = Color(0xFF111316),
-    surface = Color(0xFF1B1E22),
-    surfaceRaised = Color(0xFF2A2E34),
-    surfaceBar = Color(0xFF15171A),
-    hairline = Color(0xFF24282D),
+    bg = Color(0xFF101113),
+    surface = Color(0xFF1C1D20),
+    surfaceRaised = Color(0xFF28292C),
+    surfaceBar = Color(0xFF101113),
+    hairline = Color(0xFF303134),
     borderControl = Color(0xFF6B717A),
     ink = Color(0xFFF4F4F1),
     inkMuted = Color(0xFFA6ACB3),
-    inkSubtle = Color(0xFF959BA2),
+    inkSubtle = Color(0xFFAEAFB3),
     accent = Color(0xFFFF6B35),
-    onAccent = Color(0xFF111316),
-    accentText = Color(0xFFFF8A5C),
+    onAccent = Color(0xFF101113),
+    accentText = Color(0xFFFF7948),
     musclePrimary = Color(0xFFFF5A4A),
     muscleSecondary = Color(0xFFFFC56B),
     danger = Color(0xFFFF8A80),
@@ -71,17 +71,17 @@ val DarkTokens = GymFitColors(
 )
 
 val LightTokens = GymFitColors(
-    bg = Color(0xFFF6F6F3),
+    bg = Color(0xFFFAF8F5),
     surface = Color(0xFFFFFFFF),
-    surfaceRaised = Color(0xFFECEDEF),
+    surfaceRaised = Color(0xFFF0EEEB),
     surfaceBar = Color(0xFFFFFFFF),
     hairline = Color(0xFFE3E5E8),
     borderControl = Color(0xFF7E848C),
-    ink = Color(0xFF111316),
+    ink = Color(0xFF101113),
     inkMuted = Color(0xFF4F555C),
     inkSubtle = Color(0xFF5F656D),
     accent = Color(0xFFFF6B35),
-    onAccent = Color(0xFF111316),
+    onAccent = Color(0xFF101113),
     accentText = Color(0xFFB03D0C),
     musclePrimary = Color(0xFFA81E14),
     muscleSecondary = Color(0xFFB87600),
@@ -105,13 +105,13 @@ val Inter = FontFamily(
 
 /** The design system's named text styles. */
 object GymFitType {
-    val display = TextStyle(fontFamily = SpaceGrotesk, fontWeight = FontWeight.Bold, fontSize = 40.sp, lineHeight = 40.sp, letterSpacing = (-0.01).em)
-    val title = TextStyle(fontFamily = SpaceGrotesk, fontWeight = FontWeight.Bold, fontSize = 22.sp, lineHeight = 28.sp, letterSpacing = (-0.01).em)
+    val display = TextStyle(fontFamily = SpaceGrotesk, fontWeight = FontWeight.Bold, fontSize = 40.sp, lineHeight = 40.sp, letterSpacing = (-0.025).em)
+    val title = TextStyle(fontFamily = SpaceGrotesk, fontWeight = FontWeight.Bold, fontSize = 22.sp, lineHeight = 28.sp, letterSpacing = (-0.025).em)
     val titleSm = TextStyle(fontFamily = SpaceGrotesk, fontWeight = FontWeight.Bold, fontSize = 18.sp, lineHeight = 24.sp)
-    val heading = TextStyle(fontFamily = SpaceGrotesk, fontWeight = FontWeight.Bold, fontSize = 28.sp, lineHeight = 32.sp, letterSpacing = (-0.01).em)
+    val heading = TextStyle(fontFamily = SpaceGrotesk, fontWeight = FontWeight.Bold, fontSize = 30.sp, lineHeight = 36.sp, letterSpacing = (-0.025).em)
     val stat = TextStyle(fontFamily = SpaceGrotesk, fontWeight = FontWeight.Bold, fontSize = 22.sp, lineHeight = 26.sp, fontFeatureSettings = "tnum")
     val button = TextStyle(fontFamily = Inter, fontWeight = FontWeight.Bold, fontSize = 16.sp, lineHeight = 20.sp)
-    val bodyStrong = TextStyle(fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, lineHeight = 20.sp)
+    val bodyStrong = TextStyle(fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 22.sp)
     val body = TextStyle(fontFamily = Inter, fontWeight = FontWeight.Normal, fontSize = 14.sp, lineHeight = 21.sp)
     val meta = TextStyle(fontFamily = Inter, fontWeight = FontWeight.Normal, fontSize = 13.sp, lineHeight = 18.sp)
     val caption = TextStyle(fontFamily = Inter, fontWeight = FontWeight.Normal, fontSize = 12.sp, lineHeight = 16.sp)

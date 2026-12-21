@@ -10,11 +10,14 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -40,6 +43,7 @@ import com.gymfit.app.ui.components.GfCard
 import com.gymfit.app.ui.components.GfChip
 import com.gymfit.app.ui.components.GfTopBar
 import com.gymfit.app.ui.components.Hairline
+import com.gymfit.app.ui.components.MovementPhoto
 import com.gymfit.app.ui.components.Overline
 import com.gymfit.app.ui.components.PrimaryButton
 import com.gymfit.app.ui.components.Tag
@@ -185,6 +189,9 @@ private fun MethodRow(m: WorkoutMethod, onClick: () -> Unit) {
                 .padding(horizontal = 8.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            val first = m.days.firstOrNull()?.defaults?.firstOrNull()
+            MovementPhoto(LocalAppContainer.current.catalog.get(first?.exerciseId), Modifier.width(72.dp).height(58.dp))
+            Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(m.name, style = GymFitType.titleSm, color = c.ink)
                 Text("${m.tagline} · ${m.daysPerWeek} · ${m.level}", style = GymFitType.meta, color = c.inkMuted, modifier = Modifier.padding(top = 2.dp))

@@ -3,6 +3,7 @@ package com.gymfit.app.ui.library
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -15,6 +16,8 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,31 +38,38 @@ import com.gymfit.app.data.model.Equipment
 import com.gymfit.app.data.model.Muscle
 import com.gymfit.app.data.model.MuscleGroup
 import com.gymfit.app.ui.AppNavigator
+import com.gymfit.app.ui.components.BrandRow
 import com.gymfit.app.ui.components.ExerciseListRow
 import com.gymfit.app.ui.components.GfCard
 import com.gymfit.app.ui.components.GfChip
 import com.gymfit.app.ui.components.Hairline
 import com.gymfit.app.ui.components.Overline
-import com.gymfit.app.ui.components.ScreenTitle
 import com.gymfit.app.ui.components.SearchField
-import com.gymfit.app.ui.components.SegmentedTabs
+import com.gymfit.app.ui.components.TrainingTabs
 import com.gymfit.app.ui.components.equipmentMeta
 import com.gymfit.app.ui.theme.GymFit
 import com.gymfit.app.ui.theme.GymFitType
 
 @Composable
-fun LibraryScreen(nav: AppNavigator) {
+fun LibraryScreen(nav: AppNavigator, openMuscles: Boolean, consumed: () -> Unit) {
     val c = GymFit.colors
-    val total = LocalAppContainer.current.catalog.all.size
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var query by rememberSaveable { mutableStateOf("") }
+    androidx.compose.runtime.LaunchedEffect(openMuscles) {
+        if (openMuscles) {
+            query = ""
+            tab = 1
+            consumed()
+        }
+    }
     val searching = query.isNotBlank()
     Column(Modifier.fillMaxSize().background(c.bg)) {
-        ScreenTitle("Exercises")
+        BrandRow()
+        Text("Exercises", style = GymFitType.display, color = c.ink, modifier = Modifier.padding(start = 20.dp, top = 8.dp))
         SearchField(query, { query = it }, "Search exercises, machines, muscles", Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp))
         // Typing searches every exercise whichever tab is open; clearing the box brings the tab back.
-        if (!searching) SegmentedTabs(listOf("By muscle", "All $total"), tab, { tab = it }, Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp))
-        if (!searching && tab == 0) MuscleExplorer(nav) else AllExercises(nav, query)
+        if (!searching) TrainingTabs(listOf("All exercises", "By muscle"), tab) { tab = it }
+        if (!searching && tab == 1) MuscleExplorer(nav) else AllExercises(nav, query)
     }
 }
 
@@ -108,20 +118,18 @@ private fun MuscleExplorer(nav: AppNavigator) {
 private fun AllExercises(nav: AppNavigator, query: String) {
     val c = GymFit.colors
     val catalog = LocalAppContainer.current.catalog
+    var muscle by rememberSaveable { mutableStateOf<Muscle?>(null) }
     var category by rememberSaveable { mutableStateOf<Category?>(null) }
     var equipment by rememberSaveable { mutableStateOf<Equipment?>(null) }
-    val results = remember(query, category, equipment) {
-        catalog.search(query = query, categories = setOfNotNull(category), equipment = setOfNotNull(equipment))
+    val results = remember(query, category, equipment, muscle) {
+        catalog.search(query = query, categories = setOfNotNull(category), equipment = setOfNotNull(equipment)).filter { muscle == null || muscle in it.allMuscles }
     }
     LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
         item {
-            LazyRow(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                items(Category.entries) { k -> GfChip(k.label, selected = category == k, onClick = { category = if (category == k) null else k }, height = 40.dp) }
-            }
-        }
-        item {
-            LazyRow(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                items(Equipment.entries) { e -> GfChip(e.label, selected = equipment == e, onClick = { equipment = if (equipment == e) null else e }, height = 40.dp) }
+            LazyRow(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                item { LibraryFilter("Muscle", Muscle.entries, muscle, { it.label }) { muscle = it } }
+                item { LibraryFilter("Group", Category.entries, category, { it.label }) { category = it } }
+                item { LibraryFilter("Equipment", Equipment.entries, equipment, { it.label }) { equipment = it } }
             }
         }
         item { Overline(if (results.size == 1) "1 exercise" else "${results.size} exercises", Modifier.padding(start = 24.dp, top = 18.dp, bottom = 4.dp)) }
@@ -141,3 +149,17 @@ private fun AllExercises(nav: AppNavigator, query: String) {
 
 /** Muscle list row meta, reused by [MuscleScreen]. */
 internal fun muscleRowMeta(ex: com.gymfit.app.data.model.Exercise): String = equipmentMeta(ex)
+
+@Composable
+private fun <T> LibraryFilter(title: String, options: List<T>, value: T?, label: (T) -> String, choose: (T?) -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    Box {
+        GfChip(if (value == null) "$title ⌄" else "${label(value)} ×", selected = value != null,
+            onClick = { if (value != null) choose(null) else expanded = true })
+        DropdownMenu(expanded, { expanded = false }, containerColor = GymFit.colors.surfaceRaised) {
+            options.forEach { item ->
+                DropdownMenuItem(text = { Text(label(item)) }, onClick = { expanded = false; choose(item) })
+            }
+        }
+    }
+}
