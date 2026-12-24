@@ -24,7 +24,11 @@ class GymFitApplication : Application() {
         Notifications.createChannels(this)
         container.updater.scheduleBackgroundChecks()
         ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
-            override fun onStart(owner: LifecycleOwner) = container.updater.onAppForeground()
+            override fun onStart(owner: LifecycleOwner) {
+                container.updater.onAppForeground()
+                container.appScope.launch { container.steps.refresh() }
+            }
+
             override fun onStop(owner: LifecycleOwner) = container.updater.onAppBackground()
         })
     }

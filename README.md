@@ -20,9 +20,19 @@ Gemini design a plan for you.
   day twice; the choices only show exercises that aren't on that day yet.
 - **Plan day:** swipe the card to move to the next exercise; swipe on the video itself to
   switch between the realistic video and the animated figure. All cards are the same
-  height. The numbered list highlights the one shown. Tick exercises done; when all are done the day is marked done for today.
+  height. The numbered list highlights the one shown. Tick exercises done, or mark the whole
+  workout done on any day of this week. Ticks last from Monday to Sunday, and "Do it again" starts a
+  second round in the same week.
+- **Next workout on Home:** the card shows the workout you are in the middle of, or the one after
+  your last finished workout. A new week starts at the first day.
 - **Streak calendar:** a month calendar of workout days and a streak that survives Sundays
-  and one rest day a week (train 5 of Monday to Saturday). Days can also be marked by hand.
+  and one rest day a week (train 5 of Monday to Saturday). Tap a date to tick
+  the workout you did that day, or mark another workout.
+- **Food & calories:** photograph, describe or type in your food. Your AI estimates calories, protein,
+  carbs, fat, sugar, fibre and salt, and says what is good and what to watch out for. From your body details, goal, steps
+  and workouts, the app works out a daily calorie target and your calorie deficit. The diary stays on the phone.
+- **Step counter:** counts in the background with Google Play services' on-device
+  [Recording API](https://developer.android.com/health-and-fitness/recording-api); no account needed, and steps stay on the phone.
 - **Animated demonstrations.** A procedurally animated figure shows the full rep at a
   realistic tempo, using the equipment for that exercise (barbell, dumbbells, cables,
   machines, bench…). It can play slower, and the primary muscles are shown in red and

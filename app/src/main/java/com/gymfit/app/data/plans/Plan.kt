@@ -41,6 +41,7 @@ data class Plan(
 data class PlansState(
     val plans: List<Plan> = emptyList(),
     val activePlanId: String? = null,
-    /** plan id -> id of the day the user last opened in it */
-    val lastOpenedDays: Map<String, String> = emptyMap(),
-)
+) {
+    /** The active plan, else the most recently changed one. */
+    val current: Plan? get() = plans.firstOrNull { it.id == activePlanId } ?: plans.maxByOrNull { it.updatedAt }
+}

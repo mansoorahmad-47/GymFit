@@ -2,6 +2,7 @@ package com.gymfit.app.ai
 
 import com.gymfit.app.core.AppJson
 import com.gymfit.app.data.catalog.ExerciseCatalog
+import com.gymfit.app.data.food.Food
 import com.gymfit.app.data.methods.WorkoutMethod
 import com.gymfit.app.data.methods.WorkoutMethods
 import com.gymfit.app.data.model.Equipment
@@ -232,6 +233,19 @@ class AiCoach(
         )
         val text = complete(systemPrompt(), history.takeLast(30) + ask)
         return parsePlan(text, null, "AI plan")
+    }
+
+    /**
+     * Estimates what is in a meal from [photo], a description or both. [about] is what the user is
+     * aiming for today, so the good and bad points fit them.
+     */
+    suspend fun analyseFood(photo: ChatImageData?, description: String, about: String): Food {
+        val ask = buildString {
+            append(if (photo != null) "What is in this food?" else "What is in this meal?")
+            if (description.isNotBlank()) append("\nFrom the user: ${description.trim()}")
+            if (about.isNotBlank()) append("\n$about")
+        }
+        return parseFood(complete(FOOD_PROMPT, listOf(ChatMessage(ChatMessage.Role.USER, ask, listOfNotNull(photo))), chat = true))
     }
 
     // ------------------------------------------------------------------ prompts

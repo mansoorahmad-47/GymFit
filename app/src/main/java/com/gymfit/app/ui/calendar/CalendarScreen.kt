@@ -15,6 +15,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -46,6 +49,9 @@ import com.gymfit.app.LocalAppContainer
 import com.gymfit.app.data.log.DayLog
 import com.gymfit.app.data.log.LogState
 import com.gymfit.app.data.log.Streaks
+import com.gymfit.app.data.plans.Plan
+import com.gymfit.app.data.plans.PlanDay
+import com.gymfit.app.data.plans.PlansState
 import com.gymfit.app.ui.AppNavigator
 import com.gymfit.app.ui.components.GfCard
 import com.gymfit.app.ui.components.GfSheet
@@ -53,9 +59,10 @@ import com.gymfit.app.ui.components.GfTopBar
 import com.gymfit.app.ui.components.Hairline
 import com.gymfit.app.ui.components.IconAction
 import com.gymfit.app.ui.components.Overline
-import com.gymfit.app.ui.components.PrimaryButton
 import com.gymfit.app.ui.components.ProgressSegments
 import com.gymfit.app.ui.components.SecondaryButton
+import com.gymfit.app.ui.components.rememberToday
+import com.gymfit.app.ui.components.weekday
 import com.gymfit.app.ui.theme.GymFit
 import com.gymfit.app.ui.theme.GymFitType
 import java.time.DayOfWeek
@@ -76,7 +83,8 @@ fun CalendarScreen(nav: AppNavigator) {
     val container = LocalAppContainer.current
     val c = GymFit.colors
     val log by container.log.state.collectAsStateWithLifecycle(initialValue = LogState())
-    val today = remember { LocalDate.now() }
+    val plans by container.plans.state.collectAsStateWithLifecycle(initialValue = PlansState())
+    val today = rememberToday()
     var month by rememberSaveable { mutableStateOf(YearMonth.from(today).toString()) }
     var picked by remember { mutableStateOf<LocalDate?>(null) }
     val ym = YearMonth.parse(month)
@@ -136,6 +144,9 @@ fun CalendarScreen(nav: AppNavigator) {
             date = date,
             logs = log.on(date),
             isWorkout = date in workouts,
+            plan = plans.current,
+            doneElsewhere = { day -> plans.current?.let { log.week(it.id, day, date).finishedOn }?.takeIf { it != date } },
+            onDay = { plan, day, on -> container.appScope.launch { container.log.setDayDone(plan, day, on, date) } },
             onMark = { on -> container.appScope.launch { container.log.setManualWorkout(date, on) } },
             onDismiss = { picked = null },
         )
@@ -268,42 +279,69 @@ private fun LegendItem(text: String, fill: Color = Color.Transparent, ring: Colo
 }
 
 @Composable
-private fun DaySheet(date: LocalDate, logs: List<DayLog>, isWorkout: Boolean, onMark: (Boolean) -> Unit, onDismiss: () -> Unit) {
+private fun DaySheet(
+    date: LocalDate, logs: List<DayLog>, isWorkout: Boolean, plan: Plan?,
+    /** The other date in the same week a plan day was finished on. */
+    doneElsewhere: (PlanDay) -> LocalDate?,
+    onDay: (Plan, PlanDay, Boolean) -> Unit, onMark: (Boolean) -> Unit, onDismiss: () -> Unit,
+) {
     val c = GymFit.colors
     val manual = logs.any { it.manual }
-    val planLogs = logs.filterNot { it.manual }
+    val choices = plan?.days.orEmpty().filter { it.exercises.isNotEmpty() }
+    val otherLogs = logs.filterNot { l -> l.manual || (l.planId == plan?.id && choices.any { it.id == l.dayId }) }
     GfSheet(onDismiss) {
         Column(Modifier.padding(horizontal = 20.dp)) {
             Overline(if (date.dayOfWeek == DayOfWeek.SUNDAY) "Rest day" else if (isWorkout) "Workout day" else "No workout")
             Text(date.format(dayFormat()), style = GymFitType.title, color = c.ink, modifier = Modifier.padding(top = 4.dp, bottom = 8.dp))
         }
-        if (planLogs.isEmpty() && !manual) {
-            Text("Nothing logged on this day.", style = GymFitType.body, color = c.inkMuted, modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
-        }
-        planLogs.forEach { l ->
-            Hairline()
-            Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    Modifier.size(28.dp).clip(CircleShape).background(if (l.completed) c.accent else Color.Transparent)
-                        .then(if (l.completed) Modifier else Modifier.border(1.5.dp, c.borderControl, CircleShape)),
-                    contentAlignment = Alignment.Center,
-                ) { if (l.completed) Icon(Icons.Filled.Check, contentDescription = null, tint = c.onAccent, modifier = Modifier.size(16.dp)) }
-                Spacer(Modifier.width(12.dp))
-                Column {
-                    Text(l.dayName.ifBlank { "Workout" }, style = GymFitType.bodyStrong, color = c.ink)
-                    Text("${l.done.size} of ${l.total} exercises done", style = GymFitType.caption, color = c.inkMuted)
-                }
+        Text(
+            if (choices.isNotEmpty()) "Tick the workout you did on this day." else if (logs.isEmpty()) "Nothing logged on this day." else "Logged on this day:",
+            style = GymFitType.body, color = c.inkMuted, modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 8.dp),
+        )
+        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+            choices.forEach { day ->
+                val l = logs.firstOrNull { it.planId == plan?.id && it.dayId == day.id }
+                val done = l?.completed == true
+                val other = doneElsewhere(day)
+                WorkoutRow(
+                    day.name, done,
+                    note = when {
+                        l != null -> "${l.done.size} of ${l.total} exercises done"
+                        other != null -> "Done on ${weekday(other)}"
+                        else -> if (day.exercises.size == 1) "1 exercise" else "${day.exercises.size} exercises"
+                    },
+                    modifier = Modifier.toggleable(done, role = Role.Checkbox) { on -> plan?.let { onDay(it, day, on) } },
+                )
             }
-        }
-        if (manual) {
-            Hairline()
-            Text("Marked as a workout on the calendar", style = GymFitType.body, color = c.ink, modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp))
+            otherLogs.forEach { l -> WorkoutRow(l.dayName.ifBlank { "Workout" }, l.completed, "${l.done.size} of ${l.total} exercises done") }
+            if (manual) {
+                Hairline()
+                Text("Marked as a workout on the calendar", style = GymFitType.body, color = c.ink, modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp))
+            }
         }
         Spacer(Modifier.size(8.dp))
         when {
             manual -> SecondaryButton("Remove workout mark", onClick = { onMark(false); onDismiss() }, modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp))
-            !isWorkout -> PrimaryButton("Mark as a workout day", onClick = { onMark(true); onDismiss() }, icon = Icons.Filled.Check,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp))
+            !isWorkout -> SecondaryButton(if (choices.isEmpty()) "Mark as a workout day" else "I did another workout", onClick = { onMark(true); onDismiss() },
+                icon = Icons.Filled.Check, modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp))
+        }
+    }
+}
+
+@Composable
+private fun WorkoutRow(name: String, done: Boolean, note: String, modifier: Modifier = Modifier) {
+    val c = GymFit.colors
+    Hairline()
+    Row(modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(
+            Modifier.size(28.dp).clip(CircleShape).background(if (done) c.accent else Color.Transparent)
+                .then(if (done) Modifier else Modifier.border(1.5.dp, c.borderControl, CircleShape)),
+            contentAlignment = Alignment.Center,
+        ) { if (done) Icon(Icons.Filled.Check, contentDescription = null, tint = c.onAccent, modifier = Modifier.size(16.dp)) }
+        Spacer(Modifier.width(12.dp))
+        Column {
+            Text(name, style = GymFitType.bodyStrong, color = c.ink)
+            Text(note, style = GymFitType.caption, color = c.inkMuted)
         }
     }
 }

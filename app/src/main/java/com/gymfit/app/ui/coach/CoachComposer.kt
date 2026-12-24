@@ -1,7 +1,6 @@
 package com.gymfit.app.ui.coach
 
 import android.Manifest
-import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -17,7 +16,6 @@ import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -29,7 +27,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.core.content.FileProvider
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.gymfit.app.data.chat.ChatImageStore
@@ -37,9 +34,9 @@ import com.gymfit.app.data.settings.AiEndpoint
 import com.gymfit.app.data.settings.AppSettings
 import com.gymfit.app.data.settings.inputsFor
 import com.gymfit.app.ui.components.*
+import com.gymfit.app.ui.components.rememberCamera
 import com.gymfit.app.ui.theme.GymFit
 import com.gymfit.app.ui.theme.GymFitType
-import java.io.File
 
 @Composable
 internal fun CoachComposer(
@@ -57,15 +54,10 @@ internal fun CoachComposer(
     val audio = caps.audio && room && vm.pendingImages.none { it.isAudio }
     var focused by remember { mutableStateOf(false) }
     var sheet by remember { mutableStateOf(false) }
-    var capture by rememberSaveable { mutableStateOf<Uri?>(null) }
-    val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
-        val uri = capture
-        capture = null
-        if (uri != null) {
-            if (ok) vm.addImages(listOf(uri), camera = true)
-            else context.contentResolver.delete(uri, null, null)
-        }
-    }
+    val openCamera = rememberCamera(
+        onPhoto = { vm.addImages(listOf(it), camera = true) },
+        onError = { vm.reportError("Couldn’t open the camera. Choose a photo instead.") },
+    )
     val photos = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(ChatImageStore.MAX_ATTACHMENTS)) {
         vm.addImages(it)
     }
@@ -92,17 +84,7 @@ internal fun CoachComposer(
         if (caps.photos) {
             AttachmentAction(Icons.Outlined.PhotoCamera, "Camera", "Take a photo") {
                 sheet = false
-                try {
-                    val dir = File(context.cacheDir, "coach_camera").apply { mkdirs() }
-                    val file = File.createTempFile("photo_", ".jpg", dir)
-                    val uri = FileProvider.getUriForFile(context, context.packageName + ".coach.camera", file)
-                    capture = uri
-                    camera.launch(uri)
-                } catch (_: Exception) {
-                    capture?.let { context.contentResolver.delete(it, null, null) }
-                    capture = null
-                    vm.reportError("Couldn’t open the camera. Choose a photo instead.")
-                }
+                openCamera()
             }
             AttachmentAction(Icons.Outlined.PhotoLibrary, "Photos", "Choose from your library") {
                 sheet = false

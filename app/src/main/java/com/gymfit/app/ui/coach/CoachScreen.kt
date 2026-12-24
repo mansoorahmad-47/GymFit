@@ -804,7 +804,7 @@ private fun PromptActions(
 }
 
 @Composable
-private fun StoredChatBitmap(image: StoredChatImage, modifier: Modifier = Modifier, contentScale: ContentScale = ContentScale.Crop) {
+internal fun StoredChatBitmap(image: StoredChatImage, modifier: Modifier = Modifier, contentScale: ContentScale = ContentScale.Crop) {
     val store = LocalAppContainer.current.chats.imageStore
     val c = GymFit.colors
     val bmp by produceState<ImageBitmap?>(initialValue = null, key1 = image.fileName) {

@@ -79,6 +79,7 @@ import com.gymfit.app.ui.calendar.CalendarScreen
 import com.gymfit.app.ui.coach.CoachScreen
 import com.gymfit.app.ui.components.Hairline
 import com.gymfit.app.ui.exercise.ExerciseDetailScreen
+import com.gymfit.app.ui.food.FoodScreen
 import com.gymfit.app.ui.home.HomeScreen
 import com.gymfit.app.ui.library.LibraryScreen
 import com.gymfit.app.ui.library.MuscleScreen
@@ -91,6 +92,7 @@ import com.gymfit.app.ui.navigation.HomeRoute
 import com.gymfit.app.ui.navigation.LibraryRoute
 import com.gymfit.app.ui.navigation.MethodsRoute
 import com.gymfit.app.ui.navigation.MuscleRoute
+import com.gymfit.app.ui.navigation.FoodRoute
 import com.gymfit.app.ui.navigation.PlanEditorRoute
 import com.gymfit.app.ui.navigation.PlansRoute
 import com.gymfit.app.ui.navigation.SettingsRoute
@@ -155,6 +157,7 @@ class AppNavigator(private val nav: NavHostController) {
 
     fun update() = nav.navigate(UpdateRoute) { launchSingleTop = true }
     fun calendar() = nav.navigate(CalendarRoute) { launchSingleTop = true }
+    fun food() = nav.navigate(FoodRoute) { launchSingleTop = true }
 }
 
 private fun NavBackStackEntry.isTab() = tabs.any { t -> destination.hierarchy.any { it.hasRoute(t.route::class) } }
@@ -247,6 +250,7 @@ fun GymFitApp(openUpdateRequest: MutableStateFlow<Boolean>) {
             composable<SettingsRoute> { TabPage(SettingsRoute) { SettingsScreen(navigator) } }
             composable<UpdateRoute> { Page { UpdateScreen(navigator) } }
             composable<CalendarRoute> { Page { CalendarScreen(navigator) } }
+            composable<FoodRoute> { Page { FoodScreen(navigator) } }
             composable<MethodsRoute> { Page { MethodsScreen(navigator, it.toRoute<MethodsRoute>().methodId) } }
             composable<PlanEditorRoute> {
                 val r = it.toRoute<PlanEditorRoute>()

@@ -71,7 +71,7 @@ class CoachViewModel(private val container: AppContainer) : ViewModel() {
 
     /** The plan the coach can see and edit: the active plan, else the most recently changed one. */
     val currentPlan: StateFlow<Plan?> = container.plans.state
-        .map { s -> s.plans.firstOrNull { it.id == s.activePlanId } ?: s.plans.maxByOrNull { it.updatedAt } }
+        .map { it.current }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     var sending by mutableStateOf(false)

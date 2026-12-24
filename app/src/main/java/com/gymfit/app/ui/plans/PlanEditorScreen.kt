@@ -42,6 +42,7 @@ import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.FitnessCenter
@@ -79,6 +80,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.gymfit.app.LocalAppContainer
 import com.gymfit.app.data.log.LogState
 import com.gymfit.app.data.log.Streaks
+import com.gymfit.app.data.log.WeekMarks
 import com.gymfit.app.data.methods.WorkoutMethods
 import com.gymfit.app.data.model.Exercise
 import com.gymfit.app.data.model.Muscle
@@ -108,8 +110,12 @@ import com.gymfit.app.ui.components.SetsRepsDialog
 import com.gymfit.app.ui.components.StatRow
 import com.gymfit.app.ui.components.TextAction
 import com.gymfit.app.ui.components.TextInputDialog
+import com.gymfit.app.ui.components.WeekDayPicker
 import com.gymfit.app.ui.components.gfTextFieldColors
+import com.gymfit.app.ui.components.onDay
 import com.gymfit.app.ui.components.prescription
+import com.gymfit.app.ui.components.rememberToday
+import com.gymfit.app.ui.components.weekday
 import com.gymfit.app.ui.home.focusSummary
 import com.gymfit.app.ui.theme.GymFit
 import com.gymfit.app.ui.theme.GymFitType
@@ -141,31 +147,36 @@ fun PlanEditorScreen(nav: AppNavigator, planId: String, initialDayId: String?) {
     var planMenu by remember { mutableStateOf(false) }
     val savedLog by container.log.state.collectAsStateWithLifecycle(initialValue = null)
     val log = savedLog ?: LogState()
-    val today = remember { LocalDate.now() }
+    val today = rememberToday()
+    var logSheet by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
-    LaunchedEffect(plan) {
+    LaunchedEffect(plan, savedLog != null) {
         val p = plan ?: return@LaunchedEffect
+        val marks = savedLog ?: return@LaunchedEffect
         if (!loaded) {
             loaded = true
-            val target = initialDayId ?: state.lastOpenedDays[p.id]
+            val target = initialDayId ?: marks.nextDay(p, today)?.id
             target?.let { id -> p.days.indexOfFirst { it.id == id }.takeIf { it >= 0 }?.let { selected = it } }
         }
         if (selected > p.days.lastIndex) selected = p.days.lastIndex.coerceAtLeast(0)
     }
     val p = plan
-    val dayId = p?.days?.getOrNull(selected)?.id
-    LaunchedEffect(dayId, loaded) { if (loaded && p != null && dayId != null) container.plans.setLastOpened(p.id, dayId) }
-
     if (p == null) {
         Box(Modifier.fillMaxSize().background(c.bg))
         return
     }
     val day = p.days.getOrNull(selected)
-    val doneIds = day?.let { log.dayLog(today, p.id, it.id)?.done?.toSet() }.orEmpty()
-    val doneDays = p.days.filter { d -> d.exercises.isNotEmpty() && log.dayLog(today, p.id, d.id)?.done?.containsAll(d.exercises.map { it.id }) == true }
-        .map { it.id }.toSet()
-    val dayDone = day != null && day.id in doneDays
+    val doneDays = p.days.filter { log.week(p.id, it, today).finishedOn != null }.map { it.id }.toSet()
+    val marks = day?.let { log.week(p.id, it, today) } ?: WeekMarks()
+    val monday = Streaks.weekStart(today)
+    // The finished date this day is being trained again after; it stops applying once the new round has a tick.
+    var repeatOf by rememberSaveable(day?.id, monday) { mutableStateOf<LocalDate?>(null) }
+    val again = repeatOf != null && repeatOf == marks.finishedOn && !marks.inProgress
+    // Set while correcting a workout finished earlier this week, so it keeps its date.
+    var correcting by rememberSaveable(day?.id, monday) { mutableStateOf<LocalDate?>(null) }
+    val doneIds = if (again) emptySet() else marks.done
+    val dayDone = marks.finished && !again
     val pager = rememberPagerState(pageCount = { day?.exercises?.size ?: 0 })
     LaunchedEffect(day?.id, savedLog != null) {
         if (day != null && savedLog != null && pager.pageCount > 0) {
@@ -176,7 +187,9 @@ fun PlanEditorScreen(nav: AppNavigator, planId: String, initialDayId: String?) {
     fun toggle(entry: PlanExercise) {
         val d = day ?: return
         val i = d.exercises.indexOfFirst { it.id == entry.id }
-        container.appScope.launch { container.log.toggleExercise(p, d, entry.id) }
+        if (dayDone && entry.id in doneIds) correcting = marks.finishedOn
+        val date = correcting ?: today
+        container.appScope.launch { container.log.toggleExercise(p, d, entry.id, date, again) }
         if (entry.id !in doneIds && i == pager.currentPage) {
             val next = (d.exercises.indices.drop(i + 1) + d.exercises.indices.take(i))
                 .firstOrNull { d.exercises[it].id !in doneIds }
@@ -210,8 +223,8 @@ fun PlanEditorScreen(nav: AppNavigator, planId: String, initialDayId: String?) {
                         MenuItem("Rename plan") { planMenu = false; dialog = EditorDialog.RenamePlan }
                         MenuItem("Add a day") { planMenu = false; dialog = EditorDialog.AddDay }
                         if (day != null && day.exercises.isNotEmpty()) {
-                            if (!dayDone) MenuItem("Mark ${day.name} done") { planMenu = false; container.appScope.launch { container.log.setDayDone(p, day, true) } }
-                            if (doneIds.isNotEmpty()) MenuItem("Clear today's done marks") { planMenu = false; container.appScope.launch { container.log.setDayDone(p, day, false) } }
+                            MenuItem(if (dayDone) "Change the day it was done" else "Mark ${day.name} done") { planMenu = false; logSheet = true }
+                            if (doneIds.isNotEmpty()) MenuItem("Clear done marks") { planMenu = false; container.appScope.launch { container.log.clearRound(p, day, today) } }
                         }
                         if (day != null) {
                             MenuItem("Rename \"${day.name}\"") { planMenu = false; dialog = EditorDialog.RenameDay(day) }
@@ -234,7 +247,27 @@ fun PlanEditorScreen(nav: AppNavigator, planId: String, initialDayId: String?) {
                 else -> {
                     val header: @Composable () -> Unit = {
                         DayHeader(p, day, selected, doneDays, onSelect = { selected = it }, onAddDay = { dialog = EditorDialog.AddDay })
-                        if (dayDone) DayDoneBanner(day.name, Streaks.info(log.workoutDates, today).current, onCalendar = nav::calendar)
+                        val finishedOn = marks.finishedOn
+                        if (dayDone && finishedOn != null) DayDoneBanner(
+                            day.name, onDay(finishedOn, today), Streaks.info(log.workoutDates, today).current,
+                            onChangeDay = { logSheet = true },
+                            onAgain = if (finishedOn == today) null else {
+                                {
+                                    repeatOf = finishedOn
+                                    correcting = null
+                                    scope.launch { pager.scrollToPage(0) }
+                                }
+                            },
+                            onCalendar = nav::calendar,
+                        )
+                        else if (day.exercises.isNotEmpty() && savedLog != null) LogWorkoutRow(
+                            when {
+                                finishedOn != null -> "Already done ${onDay(finishedOn, today)}"
+                                doneIds.isNotEmpty() -> "Started this week"
+                                else -> "Not done yet this week"
+                            },
+                            onLog = { logSheet = true },
+                        )
                     }
                     val handlers = RowHandlers(
                         open = { nav.exercise(it.exerciseId) },
@@ -270,6 +303,18 @@ fun PlanEditorScreen(nav: AppNavigator, planId: String, initialDayId: String?) {
     }
 
     // ---- sheets
+    if (logSheet && day != null) {
+        val finishedOn = marks.finishedOn.takeIf { dayDone }
+        WorkoutDaySheet(
+            day.name, finishedOn, today,
+            onPick = { date -> logSheet = false; container.appScope.launch { container.log.finishRound(p, day, date, again) } },
+            onClear = if (finishedOn == null) null else {
+                { logSheet = false; container.appScope.launch { container.log.clearRound(p, day, today) } }
+            },
+            onCalendar = { logSheet = false; nav.calendar() },
+            onDismiss = { logSheet = false },
+        )
+    }
     menuEntry?.let { entry ->
         val ex = container.catalog.get(entry.exerciseId)
         val index = day?.exercises?.indexOfFirst { it.id == entry.id } ?: 0
@@ -332,13 +377,13 @@ private class RowHandlers(
     val swap: (PlanExercise) -> Unit,
     val more: (PlanExercise) -> Unit,
     val edit: (PlanExercise) -> Unit,
-    /** Marks an exercise done (or not done) for today. */
+    /** Marks an exercise done (or not done) for this week. */
     val toggle: (PlanExercise) -> Unit,
     /** Shows exercise [Int] in the swipeable card. */
     val select: (Int) -> Unit,
 )
 
-/** The day being shown, what is done today and which exercise the card shows. */
+/** The day being shown, what is done this week and which exercise the card shows. */
 private class DayView(val day: PlanDay, val doneIds: Set<String>, val pager: PagerState)
 
 @Composable
@@ -478,9 +523,41 @@ private fun ListHeader(done: Int, total: Int, onReorder: () -> Unit) {
     }
 }
 
-/** "Push A done for today", with the streak. */
+/** Under the day tabs while a workout is unfinished: marks all of it done on the day it was trained. */
 @Composable
-private fun DayDoneBanner(dayName: String, streak: Int, onCalendar: () -> Unit) {
+private fun LogWorkoutRow(status: String, onLog: () -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(start = 18.dp, end = 12.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(status, style = GymFitType.meta, color = GymFit.colors.inkMuted, modifier = Modifier.weight(1f))
+        TextAction("Mark workout done", onClick = onLog)
+    }
+}
+
+/** Picks the day of this week a workout was done on, or takes its mark away. */
+@Composable
+private fun WorkoutDaySheet(
+    dayName: String, finishedOn: LocalDate?, today: LocalDate,
+    onPick: (LocalDate) -> Unit, onClear: (() -> Unit)?, onCalendar: () -> Unit, onDismiss: () -> Unit,
+) {
+    val c = GymFit.colors
+    var date by remember { mutableStateOf(finishedOn ?: today) }
+    GfSheet(onDismiss) {
+        Column(Modifier.padding(start = 20.dp, end = 20.dp, bottom = 12.dp)) {
+            Text("When did you do $dayName?", style = GymFitType.title, color = c.ink)
+            Text("It stays ticked until Sunday.", style = GymFitType.meta, color = c.inkMuted, modifier = Modifier.padding(top = 4.dp))
+            WeekDayPicker(date, today, Modifier.padding(vertical = 16.dp)) { date = it }
+            PrimaryButton(
+                if (finishedOn == null) "Mark done ${onDay(date, today)}" else "Move to ${if (date == today) "today" else weekday(date)}",
+                onClick = { onPick(date) }, enabled = date != finishedOn, modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        if (onClear != null) SheetRow(Icons.Outlined.Delete, "Not done: remove the mark", danger = true, onClick = onClear)
+        SheetRow(Icons.Outlined.CalendarMonth, "Another week: open the calendar", onClick = onCalendar)
+    }
+}
+
+/** "Push A done on Monday", with the streak. */
+@Composable
+private fun DayDoneBanner(dayName: String, doneOn: String, streak: Int, onChangeDay: () -> Unit, onAgain: (() -> Unit)?, onCalendar: () -> Unit) {
     val c = GymFit.colors
     GfCard(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp), selected = true, padding = PaddingValues(horizontal = 14.dp, vertical = 12.dp), radius = 16.dp) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -489,9 +566,13 @@ private fun DayDoneBanner(dayName: String, streak: Int, onCalendar: () -> Unit) 
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text("$dayName done for today", style = GymFitType.bodyStrong, color = c.ink)
+                Text("$dayName done $doneOn", style = GymFitType.bodyStrong, color = c.ink)
                 Text(if (streak > 0) "$streak-day streak" else "Nice work", style = GymFitType.meta, color = c.inkMuted)
             }
+        }
+        FlowRow(Modifier.padding(start = 42.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TextAction("Change day", onClick = onChangeDay)
+            if (onAgain != null) TextAction("Do it again", onClick = onAgain)
             TextAction("Calendar", onClick = onCalendar)
         }
     }

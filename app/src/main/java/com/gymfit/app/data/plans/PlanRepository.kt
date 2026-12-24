@@ -81,11 +81,6 @@ class PlanRepository(context: Context, private val catalog: ExerciseCatalog) {
         }
     }
 
-    /** Remembers the day last looked at, so Home can offer it first. */
-    suspend fun setLastOpened(planId: String, dayId: String) {
-        store.updateData { s -> if (s.lastOpenedDays[planId] == dayId) s else s.copy(lastOpenedDays = s.lastOpenedDays + (planId to dayId)) }
-    }
-
     suspend fun setActive(planId: String) {
         store.updateData { it.copy(activePlanId = planId) }
     }

@@ -38,7 +38,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -49,6 +48,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.gymfit.app.LocalAppContainer
+import com.gymfit.app.data.food.EnergyDay
+import com.gymfit.app.data.food.Nutrients
+import com.gymfit.app.data.food.StepHistory
+import com.gymfit.app.data.food.StepStatus
+import com.gymfit.app.data.food.energy
 import com.gymfit.app.data.log.LogState
 import com.gymfit.app.data.log.Streaks
 import com.gymfit.app.data.methods.WorkoutMethods
@@ -68,11 +72,15 @@ import com.gymfit.app.ui.components.ProgressSegments
 import com.gymfit.app.ui.components.SecondaryButton
 import com.gymfit.app.ui.components.TextAction
 import com.gymfit.app.ui.components.TrainingCover
+import com.gymfit.app.ui.components.rememberToday
+import com.gymfit.app.ui.components.weekday
 import com.gymfit.app.ui.navigation.CoachRoute
 import com.gymfit.app.ui.theme.GymFit
 import com.gymfit.app.ui.theme.GymFitType
 import com.gymfit.app.update.UpdateStatus
 import java.time.LocalDate
+import kotlin.math.abs
+import kotlin.math.roundToInt
 
 /** "Chest · Shoulders · Triceps" for a day's focus muscles. */
 fun focusSummary(focus: List<String>): String {
@@ -97,10 +105,15 @@ fun HomeScreen(nav: AppNavigator) {
     val container = LocalAppContainer.current
     val state by container.plans.state.collectAsStateWithLifecycle(initialValue = PlansState())
     val update by container.updater.status.collectAsStateWithLifecycle()
-    val plan = state.plans.firstOrNull { it.id == state.activePlanId } ?: state.plans.maxByOrNull { it.updatedAt }
+    val plan = state.current
     val c = GymFit.colors
-    val log by container.log.state.collectAsStateWithLifecycle(initialValue = LogState())
-    val today = remember { LocalDate.now() }
+    val savedLog by container.log.state.collectAsStateWithLifecycle(initialValue = null)
+    val log = savedLog ?: LogState()
+    val today = rememberToday()
+    val food by container.food.state.collectAsStateWithLifecycle(initialValue = null)
+    val steps by container.steps.history.collectAsStateWithLifecycle(initialValue = StepHistory())
+    val stepStatus by container.steps.status.collectAsStateWithLifecycle()
+    val stepsToday = steps.on(today).takeIf { it > 0 || stepStatus == StepStatus.COUNTING }
 
     LazyColumn(Modifier.fillMaxSize().background(c.bg), contentPadding = PaddingValues(bottom = 24.dp)) {
         item { BrandRow { IconAction(Icons.Outlined.CalendarMonth, "Workout calendar", onClick = nav::calendar) } }
@@ -124,13 +137,17 @@ fun HomeScreen(nav: AppNavigator) {
 
         item { StreakCard(log.workoutDates, today, onClick = nav::calendar) }
 
-        if (plan != null && plan.days.isNotEmpty()) {
-            val day = plan.days.find { it.id == state.lastOpenedDays[plan.id] } ?: plan.days.first()
-            val done = log.dayLog(today, plan.id, day.id)?.done.orEmpty()
-            item {
-                WorkoutHero(plan, day, day.exercises.count { it.id in done }) {
+        val day = plan?.let { log.nextDay(it, today) }
+        if (plan != null && day != null) {
+            // Until the log is read, the next day is not known yet.
+            if (savedLog != null) item {
+                val marks = log.week(plan.id, day, today)
+                WorkoutHero(plan, day, day.exercises.count { it.id in marks.done }, weekDone = marks.finished) {
                     if (day.exercises.isEmpty()) nav.picker(plan.id, day.id) else nav.plan(plan.id, day.id)
                 }
+            }
+            item { food?.let { FoodSummary(it.energy(today, steps, log, state.plans), it.eaten(today), stepsToday, nav::food) } }
+            item {
                 Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp, top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("Your split", style = GymFitType.title, color = c.ink, modifier = Modifier.weight(1f))
                     TextAction("View plan ↗", onClick = { nav.plan(plan.id) }, color = c.ink)
@@ -138,21 +155,23 @@ fun HomeScreen(nav: AppNavigator) {
             }
             items(plan.days.size, key = { plan.days[it].id }) { index ->
                 val d = plan.days[index]
-                val marks = log.dayLog(today, plan.id, d.id)?.done.orEmpty()
+                val finishedOn = log.week(plan.id, d, today).finishedOn
                 Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { nav.plan(plan.id, d.id) }
                     .heightIn(min = 56.dp).padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text((index + 1).toString().padStart(2, '0'), style = GymFitType.meta,
                         color = if (d.id == day.id) c.accentText else c.inkMuted, modifier = Modifier.width(36.dp))
                     Text(d.name, style = GymFitType.bodyStrong, color = c.ink, modifier = Modifier.weight(1f))
-                    if (d.exercises.isNotEmpty() && d.exercises.all { it.id in marks })
-                        Icon(Icons.Filled.Check, "Completed", tint = c.accentText)
-                    else Text(if (d.exercises.size == 1) "1 exercise" else "${d.exercises.size} exercises",
+                    if (finishedOn != null) {
+                        Text(weekday(finishedOn, short = true), style = GymFitType.meta, color = c.accentText)
+                        Icon(Icons.Filled.Check, "Completed", tint = c.accentText, modifier = Modifier.padding(start = 6.dp))
+                    } else Text(if (d.exercises.size == 1) "1 exercise" else "${d.exercises.size} exercises",
                         style = GymFitType.meta, color = c.inkMuted)
                     Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = c.ink)
                 }
                 Hairline(Modifier.padding(horizontal = 20.dp))
             }
         } else {
+            item { food?.let { FoodSummary(it.energy(today, steps, log, state.plans), it.eaten(today), stepsToday, nav::food) } }
             item {
                 EmptyState(
                     Icons.Outlined.CalendarMonth,
@@ -179,7 +198,7 @@ fun HomeScreen(nav: AppNavigator) {
 }
 
 @Composable
-private fun WorkoutHero(plan: Plan, day: PlanDay, done: Int, open: () -> Unit) {
+private fun WorkoutHero(plan: Plan, day: PlanDay, done: Int, weekDone: Boolean, open: () -> Unit) {
     val total = day.exercises.size
     TrainingCover(Modifier.padding(horizontal = 16.dp).fillMaxWidth(), press = true) {
         Column(Modifier.fillMaxWidth().padding(12.dp)) {
@@ -188,7 +207,11 @@ private fun WorkoutHero(plan: Plan, day: PlanDay, done: Int, open: () -> Unit) {
                 Text(day.name, style = GymFitType.display, color = Color.White, modifier = Modifier.padding(vertical = 6.dp))
                 Text(focusSummary(day.focus), style = GymFitType.body, color = Color.White)
                 ProgressSegments(total, done, Modifier.widthIn(max = 154.dp).padding(top = 18.dp), Color.White.copy(.35f))
-                Text(if (total > 0) "$done of $total done" else "No exercises yet", style = GymFitType.meta,
+                Text(when {
+                    weekDone -> "Every workout done this week"
+                    total > 0 -> "$done of $total done"
+                    else -> "No exercises yet"
+                }, style = GymFitType.meta,
                     color = Color.White, modifier = Modifier.padding(top = 6.dp))
             }
             PrimaryButton(when {
@@ -197,6 +220,32 @@ private fun WorkoutHero(plan: Plan, day: PlanDay, done: Int, open: () -> Unit) {
                 done > 0 -> "Continue workout"
                 else -> "Open workout"
             }, open, Modifier.fillMaxWidth(), icon = Icons.AutoMirrored.Filled.ArrowForward)
+        }
+    }
+}
+
+/** Today's calories and steps; opens the food diary. */
+@Composable
+private fun FoodSummary(energy: EnergyDay?, eaten: Nutrients, steps: Int?, onClick: () -> Unit) {
+    val c = GymFit.colors
+    GfCard(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp), onClick = onClick, padding = PaddingValues(16.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Food & calories", style = GymFitType.titleSm, color = c.ink, modifier = Modifier.weight(1f))
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = c.ink)
+        }
+        if (energy == null && eaten.kcal == 0.0 && steps == null) {
+            Text("Scan your food to see its calories and what is good or bad in it. Set a target to track your deficit and steps.",
+                style = GymFitType.meta, color = c.inkMuted, modifier = Modifier.padding(top = 4.dp))
+        } else Row(Modifier.fillMaxWidth().padding(top = 10.dp)) {
+            @Composable fun stat(value: Int, label: String) = Column(Modifier.weight(1f)) {
+                Text("%,d".format(value), style = GymFitType.stat, color = c.ink)
+                Text(label, style = GymFitType.meta, color = c.inkMuted)
+            }
+            if (energy != null) {
+                stat(abs(energy.left), if (energy.left < 0) "kcal over" else "kcal left")
+                stat(abs(energy.deficit), if (energy.deficit < 0) "surplus" else "deficit")
+            } else stat(eaten.kcal.roundToInt(), "kcal eaten")
+            if (steps != null) stat(steps, "steps")
         }
     }
 }
