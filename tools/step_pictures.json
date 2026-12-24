@@ -22,12 +22,20 @@
     ]
   },
   "seated_dumbbell_shoulder_press": {
-    "panels": [
-      1,
+    "grid": [
       2,
+      2
+    ],
+    "panels": [
+      4,
+      1,
       3,
-      6,
-      5
+      1,
+      3
+    ],
+    "crop": [
+      0.116,
+      0.866
     ]
   },
   "pike_push_up": {
@@ -683,11 +691,15 @@
       2
     ],
     "panels": [
+      4,
       1,
-      2,
       3,
       3,
-      4
+      2
+    ],
+    "crop": [
+      0.042,
+      0.792
     ]
   },
   "single_arm_lat_pulldown": {
@@ -714,11 +726,15 @@
       2
     ],
     "panels": [
+      4,
       1,
-      1,
-      2,
       3,
-      4
+      3,
+      2
+    ],
+    "crop": [
+      0,
+      0.827
     ]
   },
   "decline_chest_press_machine": {
@@ -1269,6 +1285,121 @@
     "crop": [
       0.095,
       0.845
+    ]
+  },
+  "barbell_curl": {
+    "grid": [
+      2,
+      2
+    ],
+    "panels": [
+      4,
+      1,
+      3,
+      3,
+      2
+    ],
+    "crop": [
+      0.122,
+      0.872
+    ]
+  },
+  "wide_grip_cable_row": {
+    "grid": [
+      2,
+      2
+    ],
+    "panels": [
+      4,
+      1,
+      3,
+      3,
+      2
+    ],
+    "crop": [
+      0.131,
+      0.881
+    ]
+  },
+  "incline_dumbbell_press": {
+    "grid": [
+      2,
+      2
+    ],
+    "panels": [
+      4,
+      3,
+      1,
+      2,
+      3
+    ],
+    "crop": [
+      0.144,
+      0.894
+    ]
+  },
+  "cable_lateral_raise": {
+    "grid": [
+      2,
+      2
+    ],
+    "panels": [
+      4,
+      1,
+      3,
+      3,
+      2
+    ],
+    "crop": [
+      0.086,
+      0.836
+    ]
+  },
+  "incline_dumbbell_fly": {
+    "panels": [
+      1,
+      2,
+      3,
+      4,
+      4
+    ]
+  },
+  "knee_push_up": {
+    "panels": [
+      1,
+      2,
+      2,
+      4,
+      5
+    ]
+  },
+  "high_cable_curl": {
+    "panels": [
+      1,
+      2,
+      3,
+      3,
+      5
+    ]
+  },
+  "hip_adduction_machine": {
+    "panels": [
+      1,
+      2,
+      3,
+      4,
+      2
+    ]
+  },
+  "mountain_climber": {
+    "panels": [
+      1,
+      2,
+      2,
+      4
+    ],
+    "flip": [
+      3
     ]
   }
 }
