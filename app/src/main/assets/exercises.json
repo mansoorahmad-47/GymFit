@@ -3769,7 +3769,8 @@
         "preacher_curl",
         "cross_body_hammer_curl",
         "zottman_curl",
-        "ez_bar_reverse_curl"
+        "ez_bar_reverse_curl",
+        "incline_dumbbell_hammer_curl"
       ]
     },
     {
@@ -3859,7 +3860,51 @@
         "preacher_curl",
         "barbell_curl",
         "hammer_curl",
-        "bayesian_cable_curl"
+        "bayesian_cable_curl",
+        "incline_dumbbell_hammer_curl"
+      ]
+    },
+    {
+      "id": "incline_dumbbell_hammer_curl",
+      "name": "Incline Dumbbell Hammer Curl",
+      "equipment": "dumbbell",
+      "category": "pull",
+      "mechanic": "isolation",
+      "level": "intermediate",
+      "primary": [
+        "biceps",
+        "forearms"
+      ],
+      "secondary": [],
+      "pattern": "elbow_flexion",
+      "animation": "incline_curl",
+      "sets": 3,
+      "reps": "10-12",
+      "rest": 75,
+      "description": "A hammer curl lying back on an incline bench. Your arms hang behind your body, so the biceps and brachialis work through a long stretch.",
+      "instructions": [
+        "Set a bench to about 60 degrees, lie back and let the dumbbells hang straight down with your palms facing each other.",
+        "Keep your head and shoulders against the bench and your upper arms still.",
+        "Curl both dumbbells up to your shoulders with your thumbs pointing up.",
+        "Squeeze at the top for a second.",
+        "Lower the dumbbells slowly until your arms are straight again."
+      ],
+      "tips": [
+        "Go a little lighter than with standing hammer curls.",
+        "Keep your wrists straight the whole time.",
+        "Take 3 seconds to lower."
+      ],
+      "mistakes": [
+        "Letting the elbows swing forward",
+        "Turning the palms up during the curl",
+        "Stopping before the arms are straight at the bottom"
+      ],
+      "substitutes": [
+        "hammer_curl",
+        "incline_dumbbell_curl",
+        "cable_hammer_curl",
+        "cross_body_hammer_curl",
+        "dumbbell_curl"
       ]
     },
     {
@@ -4037,7 +4082,8 @@
         "barbell_curl",
         "dumbbell_curl",
         "ez_bar_curl",
-        "cross_body_hammer_curl"
+        "cross_body_hammer_curl",
+        "incline_dumbbell_hammer_curl"
       ]
     },
     {
@@ -4945,7 +4991,8 @@
         "lying_leg_curl",
         "long_lever_glute_bridge",
         "bodyweight_hip_thrust",
-        "frog_pump"
+        "frog_pump",
+        "single_leg_hip_thrust"
       ]
     },
     {
@@ -5833,7 +5880,53 @@
         "dumbbell_lunge",
         "bodyweight_bulgarian_split_squat",
         "step_up",
-        "stationary_split_squat"
+        "stationary_split_squat",
+        "reverse_lunge_knee_drive"
+      ]
+    },
+    {
+      "id": "reverse_lunge_knee_drive",
+      "name": "Reverse Lunge to Knee Drive",
+      "equipment": "bodyweight",
+      "category": "legs",
+      "mechanic": "compound",
+      "level": "intermediate",
+      "primary": [
+        "quads",
+        "glutes"
+      ],
+      "secondary": [
+        "hamstrings"
+      ],
+      "pattern": "lunge",
+      "animation": "lunge",
+      "sets": 3,
+      "reps": "10-12",
+      "rest": 60,
+      "description": "A reverse lunge that finishes with the back knee driven up in front. It trains the front leg, balance and hip power without equipment.",
+      "instructions": [
+        "Stand tall with your feet together and your hands in front of your chest.",
+        "Take a long step back with one foot and lower until both knees are bent about 90 degrees.",
+        "Push through your front heel to stand up and bring the back foot forward off the floor.",
+        "Drive that knee up in front to hip height and stand tall on the other leg for a second.",
+        "Step the same foot straight back into the next lunge. Finish all reps, then switch legs."
+      ],
+      "tips": [
+        "Count one rep per leg.",
+        "Keep the front foot flat on the same spot the whole set.",
+        "Look at one point in front of you for balance."
+      ],
+      "mistakes": [
+        "Pushing off the back foot instead of the front heel",
+        "Leaning back when the knee comes up",
+        "Letting the front knee cave inward"
+      ],
+      "substitutes": [
+        "reverse_lunge",
+        "step_up",
+        "bodyweight_bulgarian_split_squat",
+        "stationary_split_squat",
+        "forward_lunge"
       ]
     },
     {
@@ -5964,7 +6057,52 @@
         "glute_bridge",
         "barbell_hip_thrust",
         "step_up",
-        "bodyweight_hip_thrust"
+        "bodyweight_hip_thrust",
+        "single_leg_hip_thrust"
+      ]
+    },
+    {
+      "id": "single_leg_hip_thrust",
+      "name": "Single-Leg Hip Thrust",
+      "equipment": "bodyweight",
+      "category": "legs",
+      "mechanic": "isolation",
+      "level": "intermediate",
+      "primary": [
+        "glutes"
+      ],
+      "secondary": [
+        "hamstrings"
+      ],
+      "pattern": "hip_thrust",
+      "animation": "hip_thrust",
+      "sets": 3,
+      "reps": "10-12",
+      "rest": 60,
+      "description": "A single-leg glute bridge with your shoulders raised on a bench, couch or sturdy chair. The raised shoulders give the working glute a bigger range.",
+      "instructions": [
+        "Sit on the floor with your upper back against the edge of a bench or couch, knees bent and feet flat.",
+        "Rest your arms on the bench and lift one foot off the floor, keeping the other foot flat.",
+        "Push through the heel on the floor and lift your hips until your body is straight from shoulders to knee.",
+        "Squeeze your glute at the top for a second and keep your hips level.",
+        "Lower your hips slowly toward the floor. Finish all reps, then switch legs."
+      ],
+      "tips": [
+        "Put the bench or chair against a wall so it cannot slide.",
+        "Set your foot so the shin is vertical at the top.",
+        "Keep your chin tucked and look forward."
+      ],
+      "mistakes": [
+        "Hips dropping on the free-leg side",
+        "Arching the lower back at the top",
+        "Pushing through the toes"
+      ],
+      "substitutes": [
+        "single_leg_glute_bridge",
+        "bodyweight_hip_thrust",
+        "glute_bridge",
+        "barbell_hip_thrust",
+        "step_up"
       ]
     },
     {
@@ -6487,7 +6625,8 @@
       "substitutes": [
         "reverse_lunge",
         "bodyweight_bulgarian_split_squat",
-        "dumbbell_lunge"
+        "dumbbell_lunge",
+        "reverse_lunge_knee_drive"
       ]
     },
     {
@@ -6982,6 +7121,50 @@
       "substitutes": [
         "hanging_leg_raise",
         "reverse_crunch",
+        "flutter_kicks",
+        "lying_leg_raise_hip_lift"
+      ]
+    },
+    {
+      "id": "lying_leg_raise_hip_lift",
+      "name": "Lying Leg Raise with Hip Lift",
+      "equipment": "bodyweight",
+      "category": "core",
+      "mechanic": "isolation",
+      "level": "intermediate",
+      "primary": [
+        "abs"
+      ],
+      "secondary": [
+        "obliques"
+      ],
+      "pattern": "leg_raise",
+      "animation": "lying_leg_raise",
+      "sets": 3,
+      "reps": "10-15",
+      "rest": 45,
+      "description": "A lying leg raise with a small hip lift at the top. The lift curls your pelvis and works the lower abs harder.",
+      "instructions": [
+        "Lie on your back with your legs straight, arms by your sides and heels just above the floor.",
+        "Raise your legs, keeping them straight, until your feet point at the ceiling.",
+        "Press your hands into the floor and lift your hips a few centimeters, pushing your feet straight up.",
+        "Lower your hips gently back to the floor with your legs still up.",
+        "Lower your legs slowly until your heels are just above the floor again."
+      ],
+      "tips": [
+        "Keep your lower back pressed into the floor as the legs go down.",
+        "Bend your knees slightly if your back lifts.",
+        "Lift your hips with your abs, not by swinging."
+      ],
+      "mistakes": [
+        "Swinging the legs over your head to lift the hips",
+        "Lower back arching off the floor",
+        "Dropping the legs quickly"
+      ],
+      "substitutes": [
+        "lying_leg_raise",
+        "reverse_crunch",
+        "hanging_leg_raise",
         "flutter_kicks"
       ]
     },
@@ -7024,7 +7207,8 @@
         "lying_leg_raise",
         "hanging_leg_raise",
         "crunch",
-        "lying_knee_tuck"
+        "lying_knee_tuck",
+        "lying_leg_raise_hip_lift"
       ]
     },
     {
@@ -10004,7 +10188,8 @@
         "single_leg_glute_bridge",
         "frog_pump",
         "long_lever_glute_bridge",
-        "donkey_kick"
+        "donkey_kick",
+        "single_leg_hip_thrust"
       ]
     },
     {

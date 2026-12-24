@@ -22,7 +22,9 @@ tools/step_pictures.json fixes individual exercises after checking them by eye:
   {"<exercise id>": {"panels": [1, 2, 3, 5, 6], "flip": [3], "grid": [2, 3], "phases": "SSFFM", "frames": [0.3, 1.8]}}
 "panels" picks the grid panel for each step (default 1, 2, 3, …); "flip" mirrors those steps'
 pictures (by step number) when the generator drew one facing the other way; "grid" gives the
-columns and rows of a grid that was not drawn 3 across and 2 down; for videos, "phases"
+columns and rows of a grid that was not drawn 3 across and 2 down; "crop" gives the left and right
+edge (0 to 1) of the part of a wide panel to keep, which is then heightened to 4:3 if it is wider
+than that (without it the middle of a wide panel is kept); for videos, "phases"
 sets each step's position (S start, F far end, M halfway back) and "frames" sets each step's frame
 in seconds. --panels overrides "panels" for a single grid.
 """
@@ -87,7 +89,7 @@ def to_4x3(ffmpeg: str, grid: Path, box: tuple[int, int, int, int], dest: Path, 
     ow, oh = size
     # RGB first: cropping a 4:2:0 picture (a JPEG grid) rounds odd sizes down, which breaks the edge crops below
     crop = f"format=rgb24,crop={w}:{h}:{x}:{y}" + (",hflip" if flip else "")
-    if pad_wide and w * oh > h * ow:
+    if pad_wide and w * oh // ow - h >= 16:  # a pixel or two over 4:3 is cropped off: too thin to blur
         # too wide to crop without cutting the body off (a video frame of someone lying down): heighten it with the
         # frame's own top and bottom rows, blurred, and fade the frame into them
         pad = (w * oh // ow - h + 1) // 2
@@ -127,7 +129,8 @@ def remove_extra(exercise: str, count: int) -> None:
 
 
 def cut(ffmpeg: str, grid: Path, exercise: str, panels: list[int], cols: int, rows: int,
-        size: tuple[int, int], quality: int, flip: frozenset[int] = frozenset()) -> list[Path]:
+        size: tuple[int, int], quality: int, flip: frozenset[int] = frozenset(),
+        keep: list[float] | None = None) -> list[Path]:
     w, h, px = gray(ffmpeg, grid)
     col_profile = [sum(px[y * w + x] for y in range(0, h, 2)) / (h / 2) for x in range(w)]
     row_profile = [sum(px[y * w + x] for x in range(0, w, 2)) / (w / 2) for y in range(h)]
@@ -137,8 +140,12 @@ def cut(ffmpeg: str, grid: Path, exercise: str, panels: list[int], cols: int, ro
     for step, panel in enumerate(panels, start=1):
         r, c = divmod(panel - 1, cols)
         (x0, x1), (y0, y1) = xs[c], ys[r]
+        if keep:
+            width = x1 - x0 + 1
+            x0, x1 = x0 + round(width * keep[0]), x0 + round(width * keep[1]) - 1
         dest = OUT / f"step_{exercise}_{step}.webp"
-        to_4x3(ffmpeg, grid, (x0, y0, x1 - x0 + 1, y1 - y0 + 1), dest, size, quality, flip=step in flip)
+        to_4x3(ffmpeg, grid, (x0, y0, x1 - x0 + 1, y1 - y0 + 1), dest, size, quality, flip=step in flip,
+               pad_wide=keep is not None)
         written.append(dest)
     remove_extra(exercise, len(panels))
     return written
@@ -314,7 +321,8 @@ def main() -> None:
         if len(panels) != steps[exercise]:
             print(f"note {exercise}: {len(panels)} pictures for {steps[exercise]} steps")
         cols, rows = fix.get("grid", [a.cols, a.rows])
-        files = cut(a.ffmpeg, grid, exercise, panels, cols, rows, size, a.quality, frozenset(fix.get("flip", [])))
+        files = cut(a.ffmpeg, grid, exercise, panels, cols, rows, size, a.quality, frozenset(fix.get("flip", [])),
+                    fix.get("crop"))
         made += files
         print(f"{exercise}: {len(files)} pictures, {sum(f.stat().st_size for f in files) // 1024} KB")
     if a.videos:
