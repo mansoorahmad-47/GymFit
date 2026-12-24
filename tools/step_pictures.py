@@ -123,7 +123,8 @@ def to_4x3(ffmpeg: str, grid: Path, box: tuple[int, int, int, int], dest: Path, 
 
 def remove_extra(exercise: str, count: int) -> None:
     for old in OUT.glob(f"step_{exercise}_*.webp"):
-        n = old.stem.rsplit("_", 1)[1]
+        # only this exercise's own files: "lying_leg_raise" also matches step_lying_leg_raise_hip_lift_5
+        n = old.stem.removeprefix(f"step_{exercise}_")
         if n.isdigit() and int(n) > count:
             old.unlink()
 

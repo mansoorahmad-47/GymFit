@@ -56,6 +56,16 @@ class AssetsTest {
     }
 
     @Test
+    fun everyExerciseHasItsVideoAndStepPictures() {
+        val videos = File("src/main/res/raw").list()!!.toSet()
+        val pictures = File("src/main/res/drawable-nodpi").list()!!.filter { it.startsWith("step_") }.toSet()
+        val wanted = exercises.flatMap { e -> e.instructions.indices.map { "step_${e.id}_${it + 1}.webp" } }.toSet()
+        assertEquals("Missing step pictures", emptySet<String>(), wanted - pictures)
+        assertEquals("Step pictures without a step", emptySet<String>(), pictures - wanted)
+        assertEquals("Missing videos", emptyList<String>(), exercises.map { "clip_${it.id}.mp4" } - videos)
+    }
+
+    @Test
     fun allAnimationsParse() {
         val declared = AppJson.parseToJsonElement(asset("animations.json")).jsonObject["animations"]!!.jsonObject.keys
         assertEquals("Animations that failed to parse", declared - animations.keys, emptySet<String>())
