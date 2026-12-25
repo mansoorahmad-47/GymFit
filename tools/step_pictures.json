@@ -184,12 +184,20 @@
     ]
   },
   "standing_calf_raise": {
-    "frames": [
-      0.5,
-      0.7,
-      0.45,
-      2.15,
-      1.35
+    "grid": [
+      2,
+      2
+    ],
+    "panels": [
+      1,
+      1,
+      2,
+      3,
+      1
+    ],
+    "crop": [
+      0,
+      0.75
     ]
   },
   "seated_calf_raise": {
@@ -268,11 +276,19 @@
     ]
   },
   "bodyweight_calf_raise": {
+    "grid": [
+      2,
+      2
+    ],
     "panels": [
       1,
       2,
-      6,
-      6
+      3,
+      1
+    ],
+    "crop": [
+      0.25,
+      1.0
     ]
   },
   "leg_press_calf_raise": {
@@ -392,16 +408,20 @@
     ]
   },
   "dumbbell_wrist_curl": {
-    "panels": [
-      4,
-      4,
-      1,
-      2,
-      4
-    ],
     "grid": [
       2,
       2
+    ],
+    "panels": [
+      1,
+      1,
+      2,
+      3,
+      1
+    ],
+    "crop": [
+      0.048,
+      0.852
     ]
   },
   "reverse_wrist_curl": {
@@ -889,12 +909,20 @@
     ]
   },
   "standing_leg_curl": {
-    "frames": [
-      0.25,
-      0.5,
-      1.35,
-      2.15,
-      0.95
+    "grid": [
+      2,
+      2
+    ],
+    "panels": [
+      1,
+      1,
+      2,
+      2,
+      1
+    ],
+    "crop": [
+      0.142,
+      0.892
     ]
   },
   "reverse_snow_angel": {
@@ -933,12 +961,20 @@
     ]
   },
   "single_arm_lat_pulldown": {
-    "frames": [
-      0.3,
-      0.95,
-      1.65,
-      2.3,
-      3.6
+    "grid": [
+      2,
+      2
+    ],
+    "panels": [
+      1,
+      1,
+      2,
+      2,
+      1
+    ],
+    "crop": [
+      0.188,
+      0.938
     ]
   },
   "glute_kickback_machine": {
@@ -1115,30 +1151,54 @@
     ]
   },
   "cable_external_rotation": {
-    "frames": [
-      1.65,
-      1.75,
-      2.15,
-      2.55,
-      1.95
+    "grid": [
+      2,
+      2
+    ],
+    "panels": [
+      1,
+      1,
+      2,
+      2,
+      1
+    ],
+    "crop": [
+      0,
+      0.752
     ]
   },
   "scapular_pulldown": {
-    "frames": [
-      0.25,
-      0.55,
-      1.15,
-      1.5,
-      0.85
+    "grid": [
+      2,
+      2
+    ],
+    "panels": [
+      1,
+      1,
+      2,
+      2,
+      1
+    ],
+    "crop": [
+      0.125,
+      0.875
     ]
   },
   "scapular_pull_up": {
-    "frames": [
-      0.0,
-      0.25,
-      1.25,
-      2.5,
-      0.75
+    "grid": [
+      2,
+      2
+    ],
+    "panels": [
+      1,
+      1,
+      2,
+      2,
+      1
+    ],
+    "crop": [
+      0.125,
+      0.875
     ]
   },
   "drag_curl": {
@@ -1167,16 +1227,13 @@
     "panels": [
       1,
       1,
-      3,
+      2,
       3,
       2
     ],
     "crop": [
-      0.155,
-      0.905
-    ],
-    "flip": [
-      4
+      0.057,
+      0.943
     ]
   },
   "side_plank_rotation": {
@@ -1232,12 +1289,20 @@
     ]
   },
   "bayesian_cable_curl": {
-    "frames": [
-      0.0,
-      0.75,
-      1.5,
-      2.5,
-      1.25
+    "grid": [
+      2,
+      2
+    ],
+    "panels": [
+      1,
+      2,
+      4,
+      4,
+      3
+    ],
+    "crop": [
+      0,
+      1
     ]
   },
   "zottman_curl": {
@@ -1249,8 +1314,12 @@
       1,
       2,
       3,
-      4,
+      3,
       1
+    ],
+    "crop": [
+      0.125,
+      0.875
     ]
   },
   "lat_pulldown": {
@@ -2622,6 +2691,91 @@
     "crop": [
       0.144,
       0.894
+    ]
+  },
+  "bent_knee_calf_raise": {
+    "grid": [
+      2,
+      2
+    ],
+    "panels": [
+      1,
+      2,
+      3,
+      4,
+      4
+    ],
+    "crop": [
+      0.25,
+      1.0
+    ]
+  },
+  "arnold_press": {
+    "grid": [
+      2,
+      2
+    ],
+    "panels": [
+      1,
+      2,
+      3,
+      2,
+      3
+    ],
+    "crop": [
+      0.12,
+      0.87
+    ]
+  },
+  "incline_dumbbell_curl": {
+    "grid": [
+      2,
+      2
+    ],
+    "panels": [
+      1,
+      1,
+      3,
+      3,
+      2
+    ],
+    "crop": [
+      0.16,
+      0.91
+    ]
+  },
+  "single_leg_calf_raise": {
+    "grid": [
+      2,
+      2
+    ],
+    "panels": [
+      1,
+      1,
+      2,
+      3,
+      2
+    ],
+    "crop": [
+      0.12,
+      0.87
+    ]
+  },
+  "dumbbell_front_raise": {
+    "grid": [
+      2,
+      2
+    ],
+    "panels": [
+      1,
+      1,
+      2,
+      2,
+      1
+    ],
+    "crop": [
+      0.1,
+      0.85
     ]
   }
 }
