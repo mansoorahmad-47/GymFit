@@ -106,6 +106,10 @@ def to_4x3(ffmpeg: str, grid: Path, box: tuple[int, int, int, int], dest: Path, 
         nw = h * ow // oh
         vf = f"{crop},crop={nw}:{h}:{(w - nw) // 2}:0,scale={ow}:{oh}:flags=lanczos"
         args = ["-vf", vf]
+    elif h * ow // oh - w < 16:
+        # a pixel or two under 4:3: too thin to widen with a blur, so crop the height instead
+        nh = w * oh // ow
+        args = ["-vf", f"{crop},crop={w}:{nh}:0:{(h - nh) // 2},scale={ow}:{oh}:flags=lanczos"]
     else:
         # too tall (square panels): widen with the panel's own edges, blurred, and fade the panel into them
         pad = (h * ow // oh - w + 1) // 2
