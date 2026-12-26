@@ -219,11 +219,57 @@
         "Lowering the bar toward the neck or belly"
       ],
       "substitutes": [
+        "decline_dumbbell_press",
         "barbell_bench_press",
         "chest_dip",
         "dumbbell_bench_press",
         "machine_chest_press",
         "push_up"
+      ]
+    },
+    {
+      "id": "decline_dumbbell_press",
+      "name": "Decline Dumbbell Chest Press",
+      "equipment": "dumbbell",
+      "category": "push",
+      "mechanic": "compound",
+      "level": "intermediate",
+      "primary": [
+        "chest"
+      ],
+      "secondary": [
+        "triceps",
+        "front_delts"
+      ],
+      "pattern": "decline_press",
+      "animation": "decline_press",
+      "sets": 3,
+      "reps": "8-12",
+      "rest": 120,
+      "description": "Press two dumbbells on a decline bench to train the chest with an emphasis on the lower pecs. Each arm controls its own weight.",
+      "instructions": [
+        "Secure your legs under the rollers of a slight decline bench. Lie back with your head supported and have a spotter hand you the dumbbells.",
+        "Hold the dumbbells above your chest with your palms toward your feet. Keep your wrists straight and your shoulder blades against the bench.",
+        "Breathe in and slowly bend your elbows, keeping them angled slightly in toward your sides.",
+        "Stop with the weights beside your lower chest, or sooner if you reach the end of your comfortable range. Keep your forearms upright.",
+        "Breathe out and press both weights up and slightly together. Finish with your arms extended and the dumbbells just apart."
+      ],
+      "tips": [
+        "Start light and use a modest decline.",
+        "Keep your hips and upper back on the pad throughout the rep.",
+        "Have a spotter take the weights before you sit up."
+      ],
+      "mistakes": [
+        "Flaring your elbows straight out to the sides",
+        "Letting the dumbbells drift toward your face",
+        "Swinging the weights in a wide arc like a fly"
+      ],
+      "substitutes": [
+        "decline_bench_press",
+        "decline_chest_press_machine",
+        "dumbbell_bench_press",
+        "chest_dip",
+        "machine_chest_press"
       ]
     },
     {
@@ -717,6 +763,7 @@
         "Dropping the weight on the way back"
       ],
       "substitutes": [
+        "decline_dumbbell_press",
         "decline_bench_press",
         "assisted_dip_machine",
         "flat_chest_press_machine",

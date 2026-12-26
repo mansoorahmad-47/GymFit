@@ -12,7 +12,7 @@ Gemini design a plan for you.
 - **Plan editor:** separate days (Push A, Pull A, Legs A, Push B, …). You can add, remove,
   reorder or swap exercises, edit sets, reps, rest and notes, and add or rename days.
   You can also start from the recommended picks for a method.
-- **248 exercises** with step-by-step instructions, tips, common mistakes and typical sets
+- **249 exercises** with step-by-step instructions, tips, common mistakes and typical sets
   and reps: 39 machines (flat, incline and decline chest press machines, pendulum and belt
   squats, kickback and hip thrust machines and more), cables, free weights, and 67
   bodyweight exercises so you can train anywhere with no equipment.
