@@ -41,6 +41,8 @@ data class Plan(
 data class PlansState(
     val plans: List<Plan> = emptyList(),
     val activePlanId: String? = null,
+    /** The file was damaged and started again empty; the copy in Google Drive can fill it. */
+    val lost: Boolean = false,
 ) {
     /** The active plan, else the most recently changed one. */
     val current: Plan? get() = plans.firstOrNull { it.id == activePlanId } ?: plans.maxByOrNull { it.updatedAt }

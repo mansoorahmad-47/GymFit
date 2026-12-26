@@ -66,6 +66,8 @@ data class ChatState(
     val conversations: List<Conversation> = emptyList(),
     /** Open conversation; null means a new, empty chat. */
     val currentId: String? = null,
+    /** The file was damaged and started again empty; the copy in Google Drive can fill it. */
+    val lost: Boolean = false,
 ) {
     val current: Conversation? get() = conversations.firstOrNull { it.id == currentId }
 
@@ -100,7 +102,7 @@ object ChatSerializer : Serializer<ChatState> {
 private val Context.chatStore: DataStore<ChatState> by dataStore(
     fileName = "chats.json",
     serializer = ChatSerializer,
-    corruptionHandler = ReplaceFileCorruptionHandler { ChatState() },
+    corruptionHandler = ReplaceFileCorruptionHandler { ChatState(lost = true) },
 )
 
 /** Keeps AI coach conversations on the phone so they survive leaving the screen or restarting the app. */
@@ -119,7 +121,8 @@ class ChatRepository(context: Context) {
             val open = s.current
             if (open == null) {
                 val c = Conversation(title = titleFrom(message), createdAt = now, updatedAt = now, messages = listOf(message))
-                s.copy(conversations = (listOf(c) + s.conversations).take(MAX_CONVERSATIONS), currentId = c.id)
+                // Two phones together can have more chats than one; a new chat then replaces only the oldest.
+                s.copy(conversations = (listOf(c) + s.conversations).take(maxOf(MAX_CONVERSATIONS, s.conversations.size)), currentId = c.id)
             } else {
                 val c = open.copy(
                     title = open.title.ifBlank { titleFrom(message) },
@@ -161,6 +164,17 @@ class ChatRepository(context: Context) {
         }
     }
 
+    /** For chats that come back from the user's Google Drive. */
+    suspend fun restore(change: (List<Conversation>) -> List<Conversation>) {
+        var unused = emptyList<String>()
+        store.updateData { s ->
+            val chats = change(s.conversations)
+            unused = s.conversations.files() - chats.files().toSet()
+            s.copy(conversations = chats, lost = false)
+        }
+        if (unused.isNotEmpty()) withContext(Dispatchers.IO) { imageStore.deleteFiles(unused) }
+    }
+
     suspend fun newChat() = store.updateData { it.copy(currentId = null) }
 
     suspend fun open(id: String) = store.updateData { s -> if (s.conversations.any { it.id == id }) s.copy(currentId = id) else s }
@@ -180,6 +194,8 @@ class ChatRepository(context: Context) {
         }
     }
 
+    private fun List<Conversation>.files() = flatMap { c -> c.messages.flatMap { m -> m.images.map { it.fileName } } }
+
     private fun titleFrom(m: StoredMessage): String = when {
         !m.fromUser -> ""
         m.content.isNotBlank() -> m.content.trim().lineSequence().first().take(60)
@@ -189,7 +205,7 @@ class ChatRepository(context: Context) {
         else -> ""
     }
 
-    private companion object {
+    internal companion object {
         const val MAX_CONVERSATIONS = 50
         const val MAX_MESSAGES = 200
     }

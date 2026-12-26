@@ -12,6 +12,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -102,6 +104,13 @@ private const val STEP_GOAL = 10_000
 /** "1,250" */
 internal fun grouped(n: Int): String = "%,d".format(Locale.getDefault(), n)
 
+/** "today", "yesterday" or "on Friday" */
+internal fun dayInText(date: LocalDate, today: LocalDate): String = when (date) {
+    today -> "today"
+    today.minusDays(1) -> "yesterday"
+    else -> "on ${longDate(date)}"
+}
+
 /** "0.4" */
 private fun fatKg(kcal: Int): String = "%.1f".format(Locale.getDefault(), kcal / Energy.KCAL_PER_KG.toDouble())
 
@@ -187,7 +196,7 @@ fun FoodScreen(nav: AppNavigator) {
                 }
             }
             if (entries.isNotEmpty()) item { NutrientsCard(eaten, food.profile) }
-            item { StepsCard(steps.on(date), stepStatus, energy, isToday = date == today) }
+            item { StepsCard(steps, date, today, stepStatus, energy) }
             item { Text("Eaten", style = GymFitType.title, color = c.ink, modifier = Modifier.padding(start = 4.dp, top = 8.dp)) }
             if (entries.isEmpty()) item {
                 Text("Nothing added yet. Scan your food to see its calories and what is good or bad in it.",
@@ -321,12 +330,18 @@ private fun NutrientsCard(n: Nutrients, profile: BodyProfile?) {
 }
 
 @Composable
-private fun StepsCard(steps: Int, status: StepStatus, energy: EnergyDay?, isToday: Boolean) {
+private fun StepsCard(history: StepHistory, date: LocalDate, today: LocalDate, status: StepStatus, energy: EnergyDay?) {
+    val steps = history.on(date)
+    val isToday = date == today
+    val stopped = isToday && history.stopped && status == StepStatus.COUNTING
     val container = LocalAppContainer.current
     val context = LocalContext.current
     val uri = LocalUriHandler.current
     val c = GymFit.colors
     var denied by rememberSaveable { mutableStateOf(false) }
+    var editing by remember(date) { mutableStateOf(false) }
+    var resetting by remember(date) { mutableStateOf(false) }
+    fun change(steps: Int?) { container.appScope.launch { container.steps.change(date, steps) } }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         denied = !granted
         container.appScope.launch { container.steps.refresh() }
@@ -335,16 +350,17 @@ private fun StepsCard(steps: Int, status: StepStatus, energy: EnergyDay?, isToda
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.AutoMirrored.Filled.DirectionsWalk, contentDescription = null, tint = c.accentText, modifier = Modifier.size(28.dp))
             Spacer(Modifier.width(12.dp))
-            Stat("steps", grouped(steps), Modifier.weight(1f))
+            Stat(if (stopped) "steps, stopped" else "steps", grouped(steps), Modifier.weight(1f))
             if (energy != null && energy.steps > 0) Text("+${grouped(energy.steps)} kcal", style = GymFitType.bodyStrong, color = c.accentText)
         }
         if (status == StepStatus.COUNTING || !isToday || steps > 0) Bar(steps.toFloat() / STEP_GOAL, Modifier.padding(top = 12.dp))
         val note = when {
+            stopped -> "Counting is stopped. Steps you walk now are left out until you press Start."
             status == StepStatus.COUNTING || !isToday -> "Goal ${grouped(STEP_GOAL)}. The first 3,000 are part of a normal day, so only steps after that add calories."
             status == StepStatus.NEEDS_PERMISSION -> if (denied) "Allow “Physical activity” for GymFit in Android settings to count your steps."
-                else "Count your steps, also while GymFit is closed. They stay on this phone."
+                else "Count your steps, also while GymFit is closed."
             status == StepStatus.NEEDS_PLAY_UPDATE -> "Update Google Play services to count your steps."
-            status == StepStatus.UNAVAILABLE -> "This phone can’t count steps for GymFit. It needs Google Play services and a step sensor."
+            status == StepStatus.UNAVAILABLE -> "This phone can’t count steps for GymFit. It needs Google Play services and a step sensor. You can type your steps in with Edit."
             else -> "Checking the step counter…"
         }
         Text(note, style = GymFitType.meta, color = c.inkMuted, modifier = Modifier.padding(top = 8.dp))
@@ -358,7 +374,31 @@ private fun StepsCard(steps: Int, status: StepStatus, energy: EnergyDay?, isToda
             SecondaryButton("Update", onClick = { uri.openUri("https://play.google.com/store/apps/details?id=com.google.android.gms") },
                 modifier = Modifier.fillMaxWidth().padding(top = 12.dp))
         }
+        FlowRow(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            // Keeps each text whole: with large letters the buttons take a second line.
+            val button = Modifier.weight(1f).width(IntrinsicSize.Max)
+            if (isToday && status == StepStatus.COUNTING) {
+                SecondaryButton(if (stopped) "Start" else "Stop", tonal = stopped,
+                    onClick = { container.appScope.launch { container.steps.setStopped(!stopped) } }, modifier = button)
+            }
+            SecondaryButton("Reset", onClick = { resetting = true }, enabled = steps > 0, modifier = button)
+            SecondaryButton("Edit", onClick = { editing = true }, modifier = button)
+        }
     }
+    if (editing) StepsDialog(history, date, today, counting = status == StepStatus.COUNTING && !history.stopped, onSave = ::change, onDismiss = { editing = false })
+    if (resetting) ConfirmDialog(
+        when (date) {
+            today -> "Reset today’s steps to 0?"
+            today.minusDays(1) -> "Reset yesterday’s steps to 0?"
+            else -> "Reset the steps ${dayInText(date, today)} to 0?"
+        },
+        listOfNotNull(
+            if (isToday && status == StepStatus.COUNTING && !stopped) "Counting goes on from 0." else "The calories from these steps are taken off too.",
+            if (history.counted(date) > 0) "You can get the phone’s count back under Edit." else null,
+        ).joinToString(" "),
+        "Reset", onConfirm = { change(0) }, onDismiss = { resetting = false },
+    )
 }
 
 @Composable

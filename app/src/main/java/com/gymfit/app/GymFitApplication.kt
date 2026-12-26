@@ -27,9 +27,13 @@ class GymFitApplication : Application() {
             override fun onStart(owner: LifecycleOwner) {
                 container.updater.onAppForeground()
                 container.appScope.launch { container.steps.refresh() }
+                container.appScope.launch { container.drive.onAppForeground() }
             }
 
-            override fun onStop(owner: LifecycleOwner) = container.updater.onAppBackground()
+            override fun onStop(owner: LifecycleOwner) {
+                container.updater.onAppBackground()
+                container.appScope.launch { container.drive.onAppBackground() }
+            }
         })
     }
 }

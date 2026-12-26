@@ -30,9 +30,13 @@ Gemini design a plan for you.
   the workout you did that day, or mark another workout.
 - **Food & calories:** photograph, describe or type in your food. Your AI estimates calories, protein,
   carbs, fat, sugar, fibre and salt, and says what is good and what to watch out for. From your body details, goal, steps
-  and workouts, the app works out a daily calorie target and your calorie deficit. The diary stays on the phone.
+  and workouts, the app works out a daily calorie target and your calorie deficit. The diary stays on the phone, or in your own Google Drive if you sign in.
 - **Step counter:** counts in the background with Google Play services' on-device
-  [Recording API](https://developer.android.com/health-and-fitness/recording-api); no account needed, and steps stay on the phone.
+  [Recording API](https://developer.android.com/health-and-fitness/recording-api); no account needed.
+  Stop and start it, reset it, or type in a number yourself, also for past days.
+- **Google login (optional):** sign in under **Settings → Your account** to keep plans, workouts, food diary, body
+  details, steps and coach chats in the hidden app folder of your own Google Drive. It saves when you leave the app, and a
+  new phone gets everything back after signing in. There is no GymFit server. AI keys, photos and voice notes stay on the phone.
 - **Animated demonstrations.** A procedurally animated figure shows the full rep at a
   realistic tempo, using the equipment for that exercise (barbell, dumbbells, cables,
   machines, bench…). It can play slower, and the primary muscles are shown in red and
@@ -56,7 +60,24 @@ Gemini design a plan for you.
 - **Step pictures.** On an exercise's page, **Steps** swaps the video for one picture per
   instruction step; swipe or use Previous / Next to walk through them.
 - A dark-first design system (light theme too), and offline-first storage (nothing leaves
-  the phone except AI requests you make).
+  the phone except AI requests you make and, if you sign in, the copy in your own Google Drive).
+
+## Google login setup (once)
+
+`data/account` saves one file, `gymfit.json`, to Drive's `appDataFolder` with the `drive.appdata` permission, which reaches
+only that folder. Phone and Drive are merged against the last version they had in common (a three-way merge), so deletions
+and changes from two phones both count. No key or client ID is in the code: Google knows the app by package name and signing key.
+
+1. In [Google Cloud Console](https://console.cloud.google.com/), open a project that has the **Google Drive API** enabled
+   and an OAuth consent screen (External, scope `.../auth/drive.appdata`, published to production). GymFit shares the project
+   of Namaz Timings, so the sign-in screen shows that project's app name.
+2. Under **Clients**, create an OAuth client of type **Android** with the package name `com.gymfit.app` and the SHA-1 of the
+   release signing key: `apksigner verify --print-certs GymFit-<version>.apk`. For debug builds add a second one with
+   `com.gymfit.app.debug` and the SHA-1 of the debug key. If Google manages the Play signing key, add one more for
+   `com.gymfit.app` with the SHA-1 of the app signing key shown in Play Console under App signing.
+
+Apps in one project also share the hidden folder and the access a user gives, so GymFit never revokes access at Google:
+that would sign out the other app too.
 
 ## Project layout
 
@@ -188,7 +209,8 @@ Users can also check manually, skip a version, or turn off automatic download in
 - Play App Signing: you can let Google manage the app signing key, or upload your own
   (`gymfit-release.jks`). If you upload your own, sideloaded GitHub APKs and Play installs
   share the same signature.
-- You'll need a privacy policy and the Data safety form. Describe the optional AI connections,
+- You'll need a privacy policy and the Data safety form. Describe the optional copy in the
+  user's own Google Drive (plans, workouts, food diary, body details, steps, coach chats) and the optional AI connections,
   including OpenRouter authentication, quota checks and the data sent for coaching (see below).
 - Keep `targetSdk` current (Play raises the minimum every year; it's 36 now).
 

@@ -50,7 +50,11 @@ data class WeekMarks(
 }
 
 @Serializable
-data class LogState(val days: List<DayLog> = emptyList()) {
+data class LogState(
+    val days: List<DayLog> = emptyList(),
+    /** The file was damaged and started again empty; the copy in Google Drive can fill it. */
+    val lost: Boolean = false,
+) {
 
     fun on(date: LocalDate): List<DayLog> = date.toString().let { d -> days.filter { it.date == d } }
 
@@ -174,7 +178,7 @@ object LogSerializer : Serializer<LogState> {
 private val Context.logStore: DataStore<LogState> by dataStore(
     fileName = "workout-log.json",
     serializer = LogSerializer,
-    corruptionHandler = ReplaceFileCorruptionHandler { LogState() },
+    corruptionHandler = ReplaceFileCorruptionHandler { LogState(lost = true) },
 )
 
 /** The user's training record: exercises ticked off, days finished, for the streak and calendar. */
@@ -183,6 +187,11 @@ class WorkoutLogRepository(context: Context) {
     private val store = context.applicationContext.logStore
 
     val state: Flow<LogState> = store.data
+
+    /** For data that comes back from the user's Google Drive. */
+    suspend fun restore(change: (LogState) -> LogState) {
+        store.updateData { change(it) }
+    }
 
     /** See [LogState.withToggled]. */
     suspend fun toggleExercise(plan: Plan, day: PlanDay, entryId: String, date: LocalDate, again: Boolean) {

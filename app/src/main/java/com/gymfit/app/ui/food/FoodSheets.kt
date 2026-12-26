@@ -32,6 +32,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,9 +40,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import com.gymfit.app.data.food.BodyProfile
 import com.gymfit.app.data.food.CalorieGoal
@@ -49,12 +54,14 @@ import com.gymfit.app.data.food.Food
 import com.gymfit.app.data.food.FoodEntry
 import com.gymfit.app.data.food.FoodVerdict
 import com.gymfit.app.data.food.Nutrients
+import com.gymfit.app.data.food.StepHistory
 import com.gymfit.app.ui.coach.StoredChatBitmap
 import com.gymfit.app.ui.components.GfChip
 import com.gymfit.app.ui.components.GfSheet
 import com.gymfit.app.ui.components.Hairline
 import com.gymfit.app.ui.components.Overline
 import com.gymfit.app.ui.components.PrimaryButton
+import com.gymfit.app.ui.components.SecondaryButton
 import com.gymfit.app.ui.components.TextAction
 import com.gymfit.app.ui.components.gfTextFieldColors
 import com.gymfit.app.ui.plans.SheetRow
@@ -98,7 +105,7 @@ internal fun AddFoodSheet(
 @Composable
 private fun AiNote(aiName: String?) {
     if (aiName != null) Text(
-        "Photos and descriptions go to $aiName, with your goal and today’s totals. Your diary stays on this phone.",
+        "Photos and descriptions go to $aiName, with your goal and today’s totals, but not your diary.",
         style = GymFitType.caption, color = GymFit.colors.inkMuted, modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp),
     )
 }
@@ -298,6 +305,33 @@ internal fun ProfileDialog(profile: BodyProfile?, today: LocalDate, onSave: (Bod
             else -> "Eat what you burn."
         }
         Text(note, style = GymFitType.meta, color = c.inkMuted)
+    }
+}
+
+/** Types in the steps of [date], or goes back to what the phone counted. [onSave] gets null for that. */
+@Composable
+internal fun StepsDialog(history: StepHistory, date: LocalDate, today: LocalDate, counting: Boolean, onSave: (Int?) -> Unit, onDismiss: () -> Unit) {
+    val c = GymFit.colors
+    val shown = remember { history.on(date) }
+    val counted = history.counted(date)
+    // Opens with the old number selected, so typing replaces it.
+    var text by remember { mutableStateOf((if (shown == 0) "" else shown.toString()).let { TextFieldValue(it, TextRange(0, it.length)) }) }
+    val steps = text.text.toIntOrNull()
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focus.requestFocus() }
+    FormDialog("Steps ${dayInText(date, today)}", "Save", ok = steps != null, onConfirm = { if (steps != null && steps != shown) onSave(steps) }, onDismiss) {
+        OutlinedTextField(
+            text, { t -> if (t.text.length <= 6 && t.text.all(Char::isDigit)) text = t }, label = { Text("Steps") }, singleLine = true,
+            modifier = Modifier.fillMaxWidth().focusRequester(focus), colors = gfTextFieldColors(), shape = RoundedCornerShape(12.dp),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        )
+        if (date == today && counting) {
+            Text("Steps you walk after this are added on top.", style = GymFitType.meta, color = c.inkMuted)
+        }
+        if (counted > 0 && counted != history.on(date)) {
+            Text("Your phone counted ${grouped(counted)}.", style = GymFitType.meta, color = c.inkMuted)
+            SecondaryButton("Use the phone’s count", onClick = { onSave(null); onDismiss() }, modifier = Modifier.fillMaxWidth())
+        }
     }
 }
 

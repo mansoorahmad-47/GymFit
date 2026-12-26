@@ -98,6 +98,62 @@ class FoodTest {
     }
 
     @Test
+    fun typedStepsStayAndNewOnesComeOnTop() {
+        val yesterday = today.minusDays(1)
+        val history = StepHistory(mapOf(today.toString() to 900, yesterday.toString() to 8000)).changed(today, 5000).changed(yesterday, 6500)
+        assertEquals(5000, history.on(today))
+        val later = history.merge(mapOf(today to 1100, yesterday to 8000))
+        assertEquals(5200, later.on(today))
+        assertEquals(6500, later.on(yesterday))
+        // A day the phone did not count, and a number changed twice.
+        assertEquals(3000, later.changed(today.minusDays(40), 3000).on(today.minusDays(40)))
+        assertEquals(70, later.changed(today, 60).changed(today, 70).on(today))
+        assertEquals(1100, later.unchanged(today).on(today))
+        assertEquals(6500, later.unchanged(today).on(yesterday))
+    }
+
+    @Test
+    fun resetStartsAgainFromZero() {
+        val history = StepHistory(mapOf(today.toString() to 900)).changed(today, 0)
+        assertEquals(0, history.on(today))
+        assertEquals(50, history.merge(mapOf(today to 950)).on(today))
+        assertEquals(900, history.counted(today))
+    }
+
+    @Test
+    fun stepsWhileStoppedAreLeftOut() {
+        val yesterday = today.minusDays(1)
+        val stopped = StepHistory(mapOf(yesterday.toString() to 4000)).copy(stopped = true)
+            // Still stopped after midnight.
+            .merge(mapOf(yesterday to 4600, today to 700))
+        assertEquals(4000, stopped.on(yesterday))
+        assertEquals(0, stopped.on(today))
+        // Reading the same steps again takes nothing off.
+        assertEquals(stopped, stopped.merge(mapOf(yesterday to 4600, today to 700)))
+        val started = stopped.copy(stopped = false).merge(mapOf(yesterday to 4600, today to 1000))
+        assertEquals(4000, started.on(yesterday))
+        assertEquals(300, started.on(today))
+        // Typed while stopped: the number stays as it is.
+        assertEquals(2000, stopped.changed(today, 2000).merge(mapOf(today to 900)).on(today))
+    }
+
+    @Test
+    fun stepsTypedWhileThePhoneCannotCountAreNotAddedTwice() {
+        val typed = StepHistory().changed(today, 6000).copy(unread = setOf(today.toString()))
+        val read = typed.merge(mapOf(today to 5800))
+        assertEquals(6000, read.on(today))
+        assertEquals(6100, read.merge(mapOf(today to 5900)).on(today))
+    }
+
+    @Test
+    fun stepsSavedByOlderVersionsStillOpen() {
+        val history = AppJson.decodeFromString(StepHistory.serializer(), """{"days":{"2026-12-24":900}}""")
+        assertEquals(StepHistory(mapOf(today.toString() to 900)), history)
+        val changed = history.changed(today, 20).copy(stopped = true)
+        assertEquals(changed, AppJson.decodeFromString(StepHistory.serializer(), AppJson.encodeToString(StepHistory.serializer(), changed)))
+    }
+
+    @Test
     fun diaryAddsUpAndRemembersFoods() {
         val roti = Food("Roti", Nutrients(kcal = 120.0, protein = 4.0))
         val state = FoodState(entries = listOf(

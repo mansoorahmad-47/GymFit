@@ -8,6 +8,7 @@ import com.gymfit.app.ai.OpenRouterApi
 import com.gymfit.app.ai.OpenRouterConnection
 import com.gymfit.app.anim.AnimationRepository
 import com.gymfit.app.bodymap.BodyMapRepository
+import com.gymfit.app.data.account.DriveAccount
 import com.gymfit.app.data.catalog.ExerciseCatalog
 import com.gymfit.app.data.chat.ChatRepository
 import com.gymfit.app.data.food.FoodRepository
@@ -43,6 +44,7 @@ class AppContainer(context: Context) {
     val log = WorkoutLogRepository(context)
     val food = FoodRepository(context)
     val steps = StepCounter(context)
+    val drive = DriveAccount(context, http, plans, log, food, steps, chats)
     val openRouter = OpenRouterConnection(OpenRouterApi(http), settings, appScope)
     val aiClient = AiClient(http, openRouter::refreshQuota)
     val coach = AiCoach(aiClient, settings, catalog)

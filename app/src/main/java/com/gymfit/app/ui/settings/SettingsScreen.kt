@@ -114,6 +114,8 @@ fun SettingsScreen(nav: AppNavigator) {
         BrandRow()
         Text("Settings", style = GymFitType.display, color = c.ink, modifier = Modifier.padding(start = 20.dp, top = 6.dp))
         LazyColumn(Modifier.imePadding(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 32.dp)) {
+            item { SectionLabel("Your account") }
+            item { GoogleAccountCard() }
             item { SectionLabel("AI coach") }
             item {
                 GfCard(Modifier.fillMaxWidth(), padding = PaddingValues(0.dp)) {

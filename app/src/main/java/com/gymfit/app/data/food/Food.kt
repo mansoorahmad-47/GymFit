@@ -63,7 +63,12 @@ data class FoodEntry(val date: String, val food: Food, val portion: Double = 1.0
 }
 
 @Serializable
-data class FoodState(val profile: BodyProfile? = null, val entries: List<FoodEntry> = emptyList()) {
+data class FoodState(
+    val profile: BodyProfile? = null,
+    val entries: List<FoodEntry> = emptyList(),
+    /** The file was damaged and started again empty; the copy in Google Drive can fill it. */
+    val lost: Boolean = false,
+) {
 
     fun on(date: LocalDate): List<FoodEntry> = date.toString().let { d -> entries.filter { it.date == d } }
 
@@ -90,15 +95,20 @@ object FoodSerializer : Serializer<FoodState> {
 private val Context.foodStore: DataStore<FoodState> by dataStore(
     fileName = "food.json",
     serializer = FoodSerializer,
-    corruptionHandler = ReplaceFileCorruptionHandler { FoodState() },
+    corruptionHandler = ReplaceFileCorruptionHandler { FoodState(lost = true) },
 )
 
-/** The food diary and the body details used for the calorie target. Stays on the phone. */
+/** The food diary and the body details used for the calorie target. */
 class FoodRepository(context: Context) {
 
     private val store = context.applicationContext.foodStore
 
     val state: Flow<FoodState> = store.data
+
+    /** For data that comes back from the user's Google Drive. */
+    suspend fun restore(change: (FoodState) -> FoodState) {
+        store.updateData { change(it) }
+    }
 
     suspend fun setProfile(profile: BodyProfile) {
         store.updateData { it.copy(profile = profile) }

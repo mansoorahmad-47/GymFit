@@ -33,7 +33,7 @@ object PlansSerializer : Serializer<PlansState> {
 private val Context.plansStore: DataStore<PlansState> by dataStore(
     fileName = "plans.json",
     serializer = PlansSerializer,
-    corruptionHandler = ReplaceFileCorruptionHandler { PlansState() },
+    corruptionHandler = ReplaceFileCorruptionHandler { PlansState(lost = true) },
 )
 
 /** A day never lists the same exercise twice: later repeats are dropped (the screens prevent them too). */
@@ -79,6 +79,11 @@ class PlanRepository(context: Context, private val catalog: ExerciseCatalog) {
                 activePlanId = if (s.activePlanId == planId) remaining.maxByOrNull { it.updatedAt }?.id else s.activePlanId,
             )
         }
+    }
+
+    /** For data that comes back from the user's Google Drive. */
+    suspend fun restore(change: (PlansState) -> PlansState) {
+        store.updateData { change(it) }
     }
 
     suspend fun setActive(planId: String) {

@@ -75,6 +75,7 @@ import com.gymfit.app.ui.components.TrainingCover
 import com.gymfit.app.ui.components.rememberToday
 import com.gymfit.app.ui.components.weekday
 import com.gymfit.app.ui.navigation.CoachRoute
+import com.gymfit.app.ui.navigation.SettingsRoute
 import com.gymfit.app.ui.theme.GymFit
 import com.gymfit.app.ui.theme.GymFitType
 import com.gymfit.app.update.UpdateStatus
@@ -113,6 +114,7 @@ fun HomeScreen(nav: AppNavigator) {
     val food by container.food.state.collectAsStateWithLifecycle(initialValue = null)
     val steps by container.steps.history.collectAsStateWithLifecycle(initialValue = StepHistory())
     val stepStatus by container.steps.status.collectAsStateWithLifecycle()
+    val drive by container.drive.state.collectAsStateWithLifecycle(initialValue = null)
     val stepsToday = steps.on(today).takeIf { it > 0 || stepStatus == StepStatus.COUNTING }
 
     LazyColumn(Modifier.fillMaxSize().background(c.bg), contentPadding = PaddingValues(bottom = 24.dp)) {
@@ -146,7 +148,7 @@ fun HomeScreen(nav: AppNavigator) {
                     if (day.exercises.isEmpty()) nav.picker(plan.id, day.id) else nav.plan(plan.id, day.id)
                 }
             }
-            item { food?.let { FoodSummary(it.energy(today, steps, log, state.plans), it.eaten(today), stepsToday, nav::food) } }
+            item { food?.let { FoodSummary(it.energy(today, steps, log, state.plans), it.eaten(today), stepsToday, steps.stopped, nav::food) } }
             item {
                 Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp, top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("Your split", style = GymFitType.title, color = c.ink, modifier = Modifier.weight(1f))
@@ -171,7 +173,7 @@ fun HomeScreen(nav: AppNavigator) {
                 Hairline(Modifier.padding(horizontal = 20.dp))
             }
         } else {
-            item { food?.let { FoodSummary(it.energy(today, steps, log, state.plans), it.eaten(today), stepsToday, nav::food) } }
+            item { food?.let { FoodSummary(it.energy(today, steps, log, state.plans), it.eaten(today), stepsToday, steps.stopped, nav::food) } }
             item {
                 EmptyState(
                     Icons.Outlined.CalendarMonth,
@@ -181,6 +183,7 @@ fun HomeScreen(nav: AppNavigator) {
                 ) {
                     PrimaryButton("Create a plan", onClick = { nav.methods() }, modifier = Modifier.fillMaxWidth())
                     SecondaryButton("Let the AI coach build one", onClick = { nav.tab(CoachRoute) }, modifier = Modifier.fillMaxWidth(), height = 52.dp, radius = 16.dp)
+                    if (drive?.on == false) TextAction("Used GymFit before? Get your data back", onClick = { nav.tab(SettingsRoute) })
                 }
             }
         }
@@ -226,7 +229,7 @@ private fun WorkoutHero(plan: Plan, day: PlanDay, done: Int, weekDone: Boolean, 
 
 /** Today's calories and steps; opens the food diary. */
 @Composable
-private fun FoodSummary(energy: EnergyDay?, eaten: Nutrients, steps: Int?, onClick: () -> Unit) {
+private fun FoodSummary(energy: EnergyDay?, eaten: Nutrients, steps: Int?, stopped: Boolean, onClick: () -> Unit) {
     val c = GymFit.colors
     GfCard(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp), onClick = onClick, padding = PaddingValues(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -245,7 +248,7 @@ private fun FoodSummary(energy: EnergyDay?, eaten: Nutrients, steps: Int?, onCli
                 stat(abs(energy.left), if (energy.left < 0) "kcal over" else "kcal left")
                 stat(abs(energy.deficit), if (energy.deficit < 0) "surplus" else "deficit")
             } else stat(eaten.kcal.roundToInt(), "kcal eaten")
-            if (steps != null) stat(steps, "steps")
+            if (steps != null) stat(steps, if (stopped) "steps, stopped" else "steps")
         }
     }
 }
