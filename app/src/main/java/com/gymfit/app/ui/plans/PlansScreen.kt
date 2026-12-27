@@ -159,7 +159,7 @@ private fun PlanCard(plan: Plan, active: Boolean, onDay: (String) -> Unit, onOpe
     } else {
         Row(Modifier.fillMaxWidth().clickable(onClick = onOpen).padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             val first = plan.days.firstNotNullOfOrNull { it.exercises.firstOrNull() }
-            MovementPhoto(first?.let { catalog.get(it.exerciseId) }, Modifier.width(84.dp).height(60.dp))
+            MovementPhoto(first?.let { catalog.get(it.exerciseId) }, Modifier.width(84.dp).height(63.dp))
             Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                 Text(plan.name, style = GymFitType.bodyStrong, color = c.ink)
                 Text("${plan.days.size} days" + if (plan.source == "ai") " · AI Coach" else "",

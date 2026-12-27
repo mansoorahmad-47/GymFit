@@ -22,6 +22,8 @@ data class Exercise(
     val tips: List<String>,
     val mistakes: List<String>,
     val substituteIds: List<String>,
+    /** One-based action shot from Steps. Null uses a dedicated still from the demo video. */
+    val thumbnailStep: Int? = null,
 ) {
     val allMuscles: List<Muscle> get() = primary + secondary
 }
@@ -52,6 +54,7 @@ data class ExerciseDto(
     val tips: List<String> = emptyList(),
     val mistakes: List<String> = emptyList(),
     val substitutes: List<String> = emptyList(),
+    val thumbnailStep: Int? = null,
 ) {
     fun toModel() = Exercise(
         id = id,
@@ -72,5 +75,6 @@ data class ExerciseDto(
         tips = tips,
         mistakes = mistakes,
         substituteIds = substitutes,
+        thumbnailStep = thumbnailStep,
     )
 }

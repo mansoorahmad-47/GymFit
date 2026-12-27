@@ -66,6 +66,19 @@ class AssetsTest {
     }
 
     @Test
+    fun everyExerciseHasAnActionThumbnail() {
+        val stills = File("src/main/res/drawable-nodpi").list()!!.filter { it.startsWith("thumb_") }.toSet()
+        val dedicated = mutableSetOf<String>()
+        for (dto in exercises) {
+            val exercise = dto.toModel()
+            val step = exercise.thumbnailStep
+            if (step == null) dedicated.add("thumb_${exercise.id}.webp")
+            else assertTrue("${exercise.id} needs a valid movement step", step in 2..exercise.instructions.size)
+        }
+        assertEquals("Dedicated video frames should match the catalog", dedicated, stills)
+    }
+
+    @Test
     fun allAnimationsParse() {
         val declared = AppJson.parseToJsonElement(asset("animations.json")).jsonObject["animations"]!!.jsonObject.keys
         assertEquals("Animations that failed to parse", declared - animations.keys, emptySet<String>())

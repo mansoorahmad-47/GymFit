@@ -343,6 +343,14 @@ python tools/clip_process.py raw/ --ffmpeg path/to/ffmpeg.exe --sheets sheets/
 seamlessly at normal speed, shrinks it to 480p without sound (about 100–250 KB), and writes
 it to `res/raw`. `--sheets` writes a contact sheet per clip to check the form by eye.
 
+### Exercise thumbnails
+
+Choose a color photo that shows the movement and its equipment clearly at small sizes.
+Set `thumbnailStep` in `exercises.json` to the one-based number of the action step.
+When the clearest pose falls between steps, omit the field and save that video frame as
+`res/drawable-nodpi/thumb_<exercise id>.webp` in 4:3. Keep the instruction sequence intact.
+The library, plan editor, picker and coach share the same selection.
+
 ### Step pictures
 
 The **Steps** view shows `res/drawable-nodpi/step_<exercise id>_<step number>.webp` for each

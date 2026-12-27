@@ -48,6 +48,7 @@
     },
     {
       "id": "dumbbell_bench_press",
+      "thumbnailStep": 2,
       "name": "Dumbbell Bench Press",
       "equipment": "dumbbell",
       "category": "push",
@@ -138,6 +139,7 @@
     },
     {
       "id": "incline_dumbbell_press",
+      "thumbnailStep": 4,
       "name": "Incline Dumbbell Press",
       "equipment": "dumbbell",
       "category": "push",
@@ -229,6 +231,7 @@
     },
     {
       "id": "decline_dumbbell_press",
+      "thumbnailStep": 3,
       "name": "Decline Dumbbell Chest Press",
       "equipment": "dumbbell",
       "category": "push",
@@ -364,6 +367,7 @@
     },
     {
       "id": "machine_chest_press",
+      "thumbnailStep": 3,
       "name": "Vertical Chest Press Machine",
       "equipment": "machine",
       "category": "push",
@@ -409,6 +413,7 @@
     },
     {
       "id": "dumbbell_fly",
+      "thumbnailStep": 3,
       "name": "Dumbbell Fly",
       "equipment": "dumbbell",
       "category": "push",
@@ -501,6 +506,7 @@
     },
     {
       "id": "pec_deck",
+      "thumbnailStep": 2,
       "name": "Pec Deck Machine",
       "equipment": "machine",
       "category": "push",
@@ -546,6 +552,7 @@
     },
     {
       "id": "push_up",
+      "thumbnailStep": 3,
       "name": "Push-Up",
       "equipment": "bodyweight",
       "category": "push",
@@ -592,6 +599,7 @@
     },
     {
       "id": "chest_dip",
+      "thumbnailStep": 3,
       "name": "Chest Dip",
       "equipment": "bodyweight",
       "category": "push",
@@ -637,6 +645,7 @@
     },
     {
       "id": "flat_chest_press_machine",
+      "thumbnailStep": 3,
       "name": "Flat Chest Press Machine",
       "equipment": "machine",
       "category": "push",
@@ -682,6 +691,7 @@
     },
     {
       "id": "incline_chest_press_machine",
+      "thumbnailStep": 3,
       "name": "Incline Chest Press Machine",
       "equipment": "machine",
       "category": "push",
@@ -727,6 +737,7 @@
     },
     {
       "id": "decline_chest_press_machine",
+      "thumbnailStep": 3,
       "name": "Decline Chest Press Machine",
       "equipment": "machine",
       "category": "push",
@@ -773,6 +784,7 @@
     },
     {
       "id": "assisted_dip_machine",
+      "thumbnailStep": 4,
       "name": "Assisted Dip Machine",
       "equipment": "machine",
       "category": "push",
@@ -863,6 +875,7 @@
     },
     {
       "id": "wide_push_up",
+      "thumbnailStep": 3,
       "name": "Wide Push-Up",
       "equipment": "bodyweight",
       "category": "push",
@@ -908,6 +921,7 @@
     },
     {
       "id": "decline_push_up",
+      "thumbnailStep": 3,
       "name": "Decline Push-Up",
       "equipment": "bodyweight",
       "category": "push",
@@ -953,6 +967,7 @@
     },
     {
       "id": "incline_push_up",
+      "thumbnailStep": 3,
       "name": "Incline Push-Up",
       "equipment": "bodyweight",
       "category": "push",
@@ -998,6 +1013,7 @@
     },
     {
       "id": "knee_push_up",
+      "thumbnailStep": 4,
       "name": "Knee Push-Up",
       "equipment": "bodyweight",
       "category": "push",
@@ -1043,6 +1059,7 @@
     },
     {
       "id": "archer_push_up",
+      "thumbnailStep": 3,
       "name": "Archer Push-Up",
       "equipment": "bodyweight",
       "category": "push",
@@ -1088,6 +1105,7 @@
     },
     {
       "id": "barbell_overhead_press",
+      "thumbnailStep": 3,
       "name": "Barbell Overhead Press",
       "equipment": "barbell",
       "category": "push",
@@ -1134,6 +1152,7 @@
     },
     {
       "id": "seated_dumbbell_shoulder_press",
+      "thumbnailStep": 3,
       "name": "Seated Dumbbell Shoulder Press",
       "equipment": "dumbbell",
       "category": "push",
@@ -1180,6 +1199,7 @@
     },
     {
       "id": "machine_shoulder_press",
+      "thumbnailStep": 3,
       "name": "Machine Shoulder Press",
       "equipment": "machine",
       "category": "push",
@@ -1271,6 +1291,7 @@
     },
     {
       "id": "dumbbell_lateral_raise",
+      "thumbnailStep": 3,
       "name": "Dumbbell Lateral Raise",
       "equipment": "dumbbell",
       "category": "push",
@@ -1318,6 +1339,7 @@
     },
     {
       "id": "cable_lateral_raise",
+      "thumbnailStep": 3,
       "name": "Cable Lateral Raise",
       "equipment": "cable",
       "category": "push",
@@ -1365,6 +1387,7 @@
     },
     {
       "id": "machine_lateral_raise",
+      "thumbnailStep": 3,
       "name": "Machine Lateral Raise",
       "equipment": "machine",
       "category": "push",
@@ -1409,6 +1432,7 @@
     },
     {
       "id": "dumbbell_front_raise",
+      "thumbnailStep": 3,
       "name": "Dumbbell Front Raise",
       "equipment": "dumbbell",
       "category": "push",
@@ -1455,6 +1479,7 @@
     },
     {
       "id": "smith_machine_shoulder_press",
+      "thumbnailStep": 4,
       "name": "Smith Machine Shoulder Press",
       "equipment": "smith",
       "category": "push",
@@ -1500,6 +1525,7 @@
     },
     {
       "id": "cable_front_raise",
+      "thumbnailStep": 3,
       "name": "Cable Front Raise",
       "equipment": "cable",
       "category": "push",
@@ -1545,6 +1571,7 @@
     },
     {
       "id": "pike_push_up",
+      "thumbnailStep": 4,
       "name": "Pike Push-Up",
       "equipment": "bodyweight",
       "category": "push",
@@ -1590,6 +1617,7 @@
     },
     {
       "id": "upright_row",
+      "thumbnailStep": 4,
       "name": "Barbell Upright Row",
       "equipment": "barbell",
       "category": "push",
@@ -1726,6 +1754,7 @@
     },
     {
       "id": "overhead_cable_tricep_extension",
+      "thumbnailStep": 3,
       "name": "Overhead Cable Tricep Extension",
       "equipment": "cable",
       "category": "push",
@@ -1770,6 +1799,7 @@
     },
     {
       "id": "dumbbell_overhead_tricep_extension",
+      "thumbnailStep": 3,
       "name": "Dumbbell Overhead Tricep Extension",
       "equipment": "dumbbell",
       "category": "push",
@@ -1813,6 +1843,7 @@
     },
     {
       "id": "skull_crusher",
+      "thumbnailStep": 3,
       "name": "EZ-Bar Skull Crusher",
       "equipment": "ez_bar",
       "category": "push",
@@ -1856,6 +1887,7 @@
     },
     {
       "id": "close_grip_bench_press",
+      "thumbnailStep": 3,
       "name": "Close-Grip Bench Press",
       "equipment": "barbell",
       "category": "push",
@@ -1902,6 +1934,7 @@
     },
     {
       "id": "tricep_dip",
+      "thumbnailStep": 3,
       "name": "Tricep Dip",
       "equipment": "bodyweight",
       "category": "push",
@@ -1947,6 +1980,7 @@
     },
     {
       "id": "dumbbell_kickback",
+      "thumbnailStep": 3,
       "name": "Dumbbell Tricep Kickback",
       "equipment": "dumbbell",
       "category": "push",
@@ -1992,6 +2026,7 @@
     },
     {
       "id": "seated_dip_machine",
+      "thumbnailStep": 3,
       "name": "Seated Dip Machine",
       "equipment": "machine",
       "category": "push",
@@ -2037,6 +2072,7 @@
     },
     {
       "id": "triceps_extension_machine",
+      "thumbnailStep": 3,
       "name": "Triceps Extension Machine",
       "equipment": "machine",
       "category": "push",
@@ -2079,6 +2115,7 @@
     },
     {
       "id": "diamond_push_up",
+      "thumbnailStep": 3,
       "name": "Diamond Push-Up",
       "equipment": "bodyweight",
       "category": "push",
@@ -2125,6 +2162,7 @@
     },
     {
       "id": "bench_dip",
+      "thumbnailStep": 4,
       "name": "Bench Dip",
       "equipment": "bodyweight",
       "category": "push",
@@ -2219,6 +2257,7 @@
     },
     {
       "id": "pull_up",
+      "thumbnailStep": 3,
       "name": "Pull-Up",
       "equipment": "bodyweight",
       "category": "pull",
@@ -2266,6 +2305,7 @@
     },
     {
       "id": "chin_up",
+      "thumbnailStep": 3,
       "name": "Chin-Up",
       "equipment": "bodyweight",
       "category": "pull",
@@ -2312,6 +2352,7 @@
     },
     {
       "id": "assisted_pull_up",
+      "thumbnailStep": 3,
       "name": "Assisted Pull-Up Machine",
       "equipment": "machine",
       "category": "pull",
@@ -2357,6 +2398,7 @@
     },
     {
       "id": "lat_pulldown",
+      "thumbnailStep": 3,
       "name": "Wide-Grip Lat Pulldown",
       "equipment": "cable",
       "category": "pull",
@@ -2406,6 +2448,7 @@
     },
     {
       "id": "close_grip_lat_pulldown",
+      "thumbnailStep": 4,
       "name": "Close-Grip Lat Pulldown",
       "equipment": "cable",
       "category": "pull",
@@ -2453,6 +2496,7 @@
     },
     {
       "id": "barbell_row",
+      "thumbnailStep": 3,
       "name": "Barbell Bent-Over Row",
       "equipment": "barbell",
       "category": "pull",
@@ -2500,6 +2544,7 @@
     },
     {
       "id": "t_bar_row",
+      "thumbnailStep": 3,
       "name": "T-Bar Row",
       "equipment": "barbell",
       "category": "pull",
@@ -2547,6 +2592,7 @@
     },
     {
       "id": "one_arm_dumbbell_row",
+      "thumbnailStep": 4,
       "name": "One-Arm Dumbbell Row",
       "equipment": "dumbbell",
       "category": "pull",
@@ -2594,6 +2640,7 @@
     },
     {
       "id": "seated_cable_row",
+      "thumbnailStep": 3,
       "name": "Seated Cable Row",
       "equipment": "cable",
       "category": "pull",
@@ -2643,6 +2690,7 @@
     },
     {
       "id": "machine_row",
+      "thumbnailStep": 3,
       "name": "Machine Row",
       "equipment": "machine",
       "category": "pull",
@@ -2689,6 +2737,7 @@
     },
     {
       "id": "chest_supported_dumbbell_row",
+      "thumbnailStep": 3,
       "name": "Chest-Supported Dumbbell Row",
       "equipment": "dumbbell",
       "category": "pull",
@@ -2735,6 +2784,7 @@
     },
     {
       "id": "inverted_row",
+      "thumbnailStep": 3,
       "name": "Inverted Row",
       "equipment": "bodyweight",
       "category": "pull",
@@ -2781,6 +2831,7 @@
     },
     {
       "id": "low_row_machine",
+      "thumbnailStep": 3,
       "name": "Low Row Machine",
       "equipment": "machine",
       "category": "pull",
@@ -2827,6 +2878,7 @@
     },
     {
       "id": "chest_supported_t_bar_row",
+      "thumbnailStep": 3,
       "name": "Chest-Supported T-Bar Row",
       "equipment": "machine",
       "category": "pull",
@@ -2873,6 +2925,7 @@
     },
     {
       "id": "reverse_snow_angel",
+      "thumbnailStep": 3,
       "name": "Reverse Snow Angel",
       "equipment": "bodyweight",
       "category": "pull",
@@ -2918,6 +2971,7 @@
     },
     {
       "id": "prone_y_t_w",
+      "thumbnailStep": 3,
       "name": "Prone Y-T-W Raise",
       "equipment": "bodyweight",
       "category": "pull",
@@ -3009,6 +3063,7 @@
     },
     {
       "id": "machine_lat_pulldown",
+      "thumbnailStep": 3,
       "name": "Machine Lat Pulldown",
       "equipment": "machine",
       "category": "pull",
@@ -3054,6 +3109,7 @@
     },
     {
       "id": "high_row_machine",
+      "thumbnailStep": 4,
       "name": "High Row Machine",
       "equipment": "machine",
       "category": "pull",
@@ -3099,6 +3155,7 @@
     },
     {
       "id": "pullover_machine",
+      "thumbnailStep": 3,
       "name": "Pullover Machine",
       "equipment": "machine",
       "category": "pull",
@@ -3145,6 +3202,7 @@
     },
     {
       "id": "single_arm_cable_row",
+      "thumbnailStep": 3,
       "name": "Single-Arm Cable Row",
       "equipment": "cable",
       "category": "pull",
@@ -3191,6 +3249,7 @@
     },
     {
       "id": "face_pull",
+      "thumbnailStep": 4,
       "name": "Cable Face Pull",
       "equipment": "cable",
       "category": "pull",
@@ -3239,6 +3298,7 @@
     },
     {
       "id": "reverse_pec_deck",
+      "thumbnailStep": 3,
       "name": "Reverse Pec Deck",
       "equipment": "machine",
       "category": "pull",
@@ -3284,6 +3344,7 @@
     },
     {
       "id": "bent_over_reverse_fly",
+      "thumbnailStep": 3,
       "name": "Bent-Over Dumbbell Reverse Fly",
       "equipment": "dumbbell",
       "category": "pull",
@@ -3329,6 +3390,7 @@
     },
     {
       "id": "cable_rear_delt_fly",
+      "thumbnailStep": 3,
       "name": "Cable Rear Delt Fly",
       "equipment": "cable",
       "category": "pull",
@@ -3373,6 +3435,7 @@
     },
     {
       "id": "dumbbell_shrug",
+      "thumbnailStep": 3,
       "name": "Dumbbell Shrug",
       "equipment": "dumbbell",
       "category": "pull",
@@ -3419,6 +3482,7 @@
     },
     {
       "id": "barbell_shrug",
+      "thumbnailStep": 3,
       "name": "Barbell Shrug",
       "equipment": "barbell",
       "category": "pull",
@@ -3464,6 +3528,7 @@
     },
     {
       "id": "smith_machine_shrug",
+      "thumbnailStep": 4,
       "name": "Smith Machine Shrug",
       "equipment": "smith",
       "category": "pull",
@@ -3504,6 +3569,7 @@
     },
     {
       "id": "back_extension",
+      "thumbnailStep": 3,
       "name": "Back Extension (Hyperextension)",
       "equipment": "bodyweight",
       "category": "pull",
@@ -3550,6 +3616,7 @@
     },
     {
       "id": "back_extension_machine",
+      "thumbnailStep": 3,
       "name": "Back Extension Machine",
       "equipment": "machine",
       "category": "pull",
@@ -3595,6 +3662,7 @@
     },
     {
       "id": "superman",
+      "thumbnailStep": 4,
       "name": "Superman",
       "equipment": "bodyweight",
       "category": "pull",
@@ -3642,6 +3710,7 @@
     },
     {
       "id": "bird_dog",
+      "thumbnailStep": 3,
       "name": "Bird Dog",
       "equipment": "bodyweight",
       "category": "core",
@@ -3687,6 +3756,7 @@
     },
     {
       "id": "barbell_curl",
+      "thumbnailStep": 3,
       "name": "Barbell Curl",
       "equipment": "barbell",
       "category": "pull",
@@ -3731,6 +3801,7 @@
     },
     {
       "id": "dumbbell_curl",
+      "thumbnailStep": 3,
       "name": "Dumbbell Bicep Curl",
       "equipment": "dumbbell",
       "category": "pull",
@@ -3775,6 +3846,7 @@
     },
     {
       "id": "hammer_curl",
+      "thumbnailStep": 3,
       "name": "Hammer Curl",
       "equipment": "dumbbell",
       "category": "pull",
@@ -3822,6 +3894,7 @@
     },
     {
       "id": "preacher_curl",
+      "thumbnailStep": 3,
       "name": "EZ-Bar Preacher Curl",
       "equipment": "ez_bar",
       "category": "pull",
@@ -3867,6 +3940,7 @@
     },
     {
       "id": "incline_dumbbell_curl",
+      "thumbnailStep": 3,
       "name": "Incline Dumbbell Curl",
       "equipment": "dumbbell",
       "category": "pull",
@@ -3913,6 +3987,7 @@
     },
     {
       "id": "incline_dumbbell_hammer_curl",
+      "thumbnailStep": 3,
       "name": "Incline Dumbbell Hammer Curl",
       "equipment": "dumbbell",
       "category": "pull",
@@ -4002,6 +4077,7 @@
     },
     {
       "id": "machine_preacher_curl",
+      "thumbnailStep": 3,
       "name": "Machine Preacher Curl",
       "equipment": "machine",
       "category": "pull",
@@ -4046,6 +4122,7 @@
     },
     {
       "id": "machine_bicep_curl",
+      "thumbnailStep": 3,
       "name": "Biceps Curl Machine",
       "equipment": "machine",
       "category": "pull",
@@ -4135,6 +4212,7 @@
     },
     {
       "id": "ez_bar_curl",
+      "thumbnailStep": 3,
       "name": "EZ-Bar Curl",
       "equipment": "ez_bar",
       "category": "pull",
@@ -4180,6 +4258,7 @@
     },
     {
       "id": "barbell_back_squat",
+      "thumbnailStep": 3,
       "name": "Barbell Back Squat",
       "equipment": "barbell",
       "category": "legs",
@@ -4228,6 +4307,7 @@
     },
     {
       "id": "front_squat",
+      "thumbnailStep": 3,
       "name": "Barbell Front Squat",
       "equipment": "barbell",
       "category": "legs",
@@ -4274,6 +4354,7 @@
     },
     {
       "id": "goblet_squat",
+      "thumbnailStep": 3,
       "name": "Goblet Squat",
       "equipment": "dumbbell",
       "category": "legs",
@@ -4320,6 +4401,7 @@
     },
     {
       "id": "smith_machine_squat",
+      "thumbnailStep": 3,
       "name": "Smith Machine Squat",
       "equipment": "smith",
       "category": "legs",
@@ -4366,6 +4448,7 @@
     },
     {
       "id": "leg_press",
+      "thumbnailStep": 3,
       "name": "Leg Press",
       "equipment": "machine",
       "category": "legs",
@@ -4412,6 +4495,7 @@
     },
     {
       "id": "hack_squat",
+      "thumbnailStep": 3,
       "name": "Hack Squat Machine",
       "equipment": "machine",
       "category": "legs",
@@ -4457,6 +4541,7 @@
     },
     {
       "id": "bulgarian_split_squat",
+      "thumbnailStep": 3,
       "name": "Bulgarian Split Squat",
       "equipment": "dumbbell",
       "category": "legs",
@@ -4503,6 +4588,7 @@
     },
     {
       "id": "dumbbell_lunge",
+      "thumbnailStep": 3,
       "name": "Dumbbell Walking Lunge",
       "equipment": "dumbbell",
       "category": "legs",
@@ -4549,6 +4635,7 @@
     },
     {
       "id": "romanian_deadlift",
+      "thumbnailStep": 4,
       "name": "Romanian Deadlift",
       "equipment": "barbell",
       "category": "legs",
@@ -4595,6 +4682,7 @@
     },
     {
       "id": "dumbbell_romanian_deadlift",
+      "thumbnailStep": 3,
       "name": "Dumbbell Romanian Deadlift",
       "equipment": "dumbbell",
       "category": "legs",
@@ -4640,6 +4728,7 @@
     },
     {
       "id": "leg_extension",
+      "thumbnailStep": 3,
       "name": "Leg Extension",
       "equipment": "machine",
       "category": "legs",
@@ -4682,6 +4771,7 @@
     },
     {
       "id": "lying_leg_curl",
+      "thumbnailStep": 3,
       "name": "Lying Leg Curl",
       "equipment": "machine",
       "category": "legs",
@@ -4726,6 +4816,7 @@
     },
     {
       "id": "seated_leg_curl",
+      "thumbnailStep": 3,
       "name": "Seated Leg Curl",
       "equipment": "machine",
       "category": "legs",
@@ -4770,6 +4861,7 @@
     },
     {
       "id": "standing_leg_curl",
+      "thumbnailStep": 3,
       "name": "Standing Leg Curl",
       "equipment": "machine",
       "category": "legs",
@@ -4814,6 +4906,7 @@
     },
     {
       "id": "single_leg_rdl_bodyweight",
+      "thumbnailStep": 3,
       "name": "Single-Leg Romanian Deadlift",
       "equipment": "bodyweight",
       "category": "legs",
@@ -4860,6 +4953,7 @@
     },
     {
       "id": "nordic_hamstring_curl",
+      "thumbnailStep": 3,
       "name": "Nordic Hamstring Curl",
       "equipment": "bodyweight",
       "category": "legs",
@@ -4906,6 +5000,7 @@
     },
     {
       "id": "butt_kicks",
+      "thumbnailStep": 3,
       "name": "Butt Kicks",
       "equipment": "bodyweight",
       "category": "legs",
@@ -4951,6 +5046,7 @@
     },
     {
       "id": "barbell_hip_thrust",
+      "thumbnailStep": 3,
       "name": "Barbell Hip Thrust",
       "equipment": "barbell",
       "category": "legs",
@@ -4996,6 +5092,7 @@
     },
     {
       "id": "glute_bridge",
+      "thumbnailStep": 3,
       "name": "Glute Bridge",
       "equipment": "bodyweight",
       "category": "legs",
@@ -5044,6 +5141,7 @@
     },
     {
       "id": "standing_calf_raise",
+      "thumbnailStep": 2,
       "name": "Standing Calf Raise",
       "equipment": "machine",
       "category": "legs",
@@ -5086,6 +5184,7 @@
     },
     {
       "id": "seated_calf_raise",
+      "thumbnailStep": 3,
       "name": "Seated Calf Raise",
       "equipment": "machine",
       "category": "legs",
@@ -5128,6 +5227,7 @@
     },
     {
       "id": "hip_abduction_machine",
+      "thumbnailStep": 3,
       "name": "Hip Abduction Machine",
       "equipment": "machine",
       "category": "legs",
@@ -5172,6 +5272,7 @@
     },
     {
       "id": "fire_hydrant",
+      "thumbnailStep": 3,
       "name": "Fire Hydrant",
       "equipment": "bodyweight",
       "category": "legs",
@@ -5216,6 +5317,7 @@
     },
     {
       "id": "clamshell",
+      "thumbnailStep": 3,
       "name": "Clamshell",
       "equipment": "bodyweight",
       "category": "legs",
@@ -5260,6 +5362,7 @@
     },
     {
       "id": "side_lying_leg_raise",
+      "thumbnailStep": 3,
       "name": "Side-Lying Leg Raise",
       "equipment": "bodyweight",
       "category": "legs",
@@ -5305,6 +5408,7 @@
     },
     {
       "id": "hip_adduction_machine",
+      "thumbnailStep": 2,
       "name": "Hip Adduction Machine",
       "equipment": "machine",
       "category": "legs",
@@ -5347,6 +5451,7 @@
     },
     {
       "id": "cossack_squat",
+      "thumbnailStep": 3,
       "name": "Cossack Squat",
       "equipment": "bodyweight",
       "category": "legs",
@@ -5392,6 +5497,7 @@
     },
     {
       "id": "plank",
+      "thumbnailStep": 3,
       "name": "Plank",
       "equipment": "bodyweight",
       "category": "core",
@@ -5440,6 +5546,7 @@
     },
     {
       "id": "crunch",
+      "thumbnailStep": 3,
       "name": "Crunch",
       "equipment": "bodyweight",
       "category": "core",
@@ -5486,6 +5593,7 @@
     },
     {
       "id": "hanging_leg_raise",
+      "thumbnailStep": 3,
       "name": "Hanging Leg Raise",
       "equipment": "bodyweight",
       "category": "core",
@@ -5531,6 +5639,7 @@
     },
     {
       "id": "cable_crunch",
+      "thumbnailStep": 3,
       "name": "Kneeling Cable Crunch",
       "equipment": "cable",
       "category": "core",
@@ -5575,6 +5684,7 @@
     },
     {
       "id": "russian_twist",
+      "thumbnailStep": 4,
       "name": "Russian Twist",
       "equipment": "bodyweight",
       "category": "core",
@@ -5619,6 +5729,7 @@
     },
     {
       "id": "torso_rotation_machine",
+      "thumbnailStep": 4,
       "name": "Torso Rotation Machine",
       "equipment": "machine",
       "category": "core",
@@ -5661,6 +5772,7 @@
     },
     {
       "id": "side_plank",
+      "thumbnailStep": 3,
       "name": "Side Plank",
       "equipment": "bodyweight",
       "category": "core",
@@ -5709,6 +5821,7 @@
     },
     {
       "id": "heel_taps",
+      "thumbnailStep": 3,
       "name": "Heel Taps",
       "equipment": "bodyweight",
       "category": "core",
@@ -5754,6 +5867,7 @@
     },
     {
       "id": "ab_wheel_rollout",
+      "thumbnailStep": 4,
       "name": "Ab Wheel Rollout",
       "equipment": "ab_wheel",
       "category": "core",
@@ -5799,6 +5913,7 @@
     },
     {
       "id": "bodyweight_squat",
+      "thumbnailStep": 3,
       "name": "Bodyweight Squat",
       "equipment": "bodyweight",
       "category": "legs",
@@ -5845,6 +5960,7 @@
     },
     {
       "id": "jump_squat",
+      "thumbnailStep": 3,
       "name": "Jump Squat",
       "equipment": "bodyweight",
       "category": "legs",
@@ -5888,6 +6004,7 @@
     },
     {
       "id": "reverse_lunge",
+      "thumbnailStep": 3,
       "name": "Reverse Lunge",
       "equipment": "bodyweight",
       "category": "legs",
@@ -5933,6 +6050,7 @@
     },
     {
       "id": "reverse_lunge_knee_drive",
+      "thumbnailStep": 4,
       "name": "Reverse Lunge to Knee Drive",
       "equipment": "bodyweight",
       "category": "legs",
@@ -5978,6 +6096,7 @@
     },
     {
       "id": "bodyweight_bulgarian_split_squat",
+      "thumbnailStep": 2,
       "name": "Bulgarian Split Squat (Bodyweight)",
       "equipment": "bodyweight",
       "category": "legs",
@@ -6023,6 +6142,7 @@
     },
     {
       "id": "wall_sit",
+      "thumbnailStep": 3,
       "name": "Wall Sit",
       "equipment": "bodyweight",
       "category": "legs",
@@ -6067,6 +6187,7 @@
     },
     {
       "id": "single_leg_glute_bridge",
+      "thumbnailStep": 3,
       "name": "Single-Leg Glute Bridge",
       "equipment": "bodyweight",
       "category": "legs",
@@ -6110,6 +6231,7 @@
     },
     {
       "id": "single_leg_hip_thrust",
+      "thumbnailStep": 3,
       "name": "Single-Leg Hip Thrust",
       "equipment": "bodyweight",
       "category": "legs",
@@ -6154,6 +6276,7 @@
     },
     {
       "id": "glute_kickback_machine",
+      "thumbnailStep": 4,
       "name": "Glute Kickback Machine",
       "equipment": "machine",
       "category": "legs",
@@ -6198,6 +6321,7 @@
     },
     {
       "id": "cable_glute_kickback",
+      "thumbnailStep": 4,
       "name": "Cable Glute Kickback",
       "equipment": "cable",
       "category": "legs",
@@ -6242,6 +6366,7 @@
     },
     {
       "id": "hip_thrust_machine",
+      "thumbnailStep": 4,
       "name": "Hip Thrust Machine",
       "equipment": "machine",
       "category": "legs",
@@ -6286,6 +6411,7 @@
     },
     {
       "id": "cable_pull_through",
+      "thumbnailStep": 3,
       "name": "Cable Pull-Through",
       "equipment": "cable",
       "category": "legs",
@@ -6331,6 +6457,7 @@
     },
     {
       "id": "curtsy_lunge",
+      "thumbnailStep": 3,
       "name": "Curtsy Lunge",
       "equipment": "bodyweight",
       "category": "legs",
@@ -6377,6 +6504,7 @@
     },
     {
       "id": "donkey_kick",
+      "thumbnailStep": 3,
       "name": "Donkey Kick",
       "equipment": "bodyweight",
       "category": "legs",
@@ -6421,6 +6549,7 @@
     },
     {
       "id": "bodyweight_calf_raise",
+      "thumbnailStep": 3,
       "name": "Calf Raise on a Step",
       "equipment": "bodyweight",
       "category": "legs",
@@ -6461,6 +6590,7 @@
     },
     {
       "id": "leg_press_calf_raise",
+      "thumbnailStep": 3,
       "name": "Leg Press Calf Raise",
       "equipment": "machine",
       "category": "legs",
@@ -6503,6 +6633,7 @@
     },
     {
       "id": "smith_machine_calf_raise",
+      "thumbnailStep": 3,
       "name": "Smith Machine Calf Raise",
       "equipment": "smith",
       "category": "legs",
@@ -6545,6 +6676,7 @@
     },
     {
       "id": "single_leg_calf_raise",
+      "thumbnailStep": 3,
       "name": "Single-Leg Calf Raise",
       "equipment": "bodyweight",
       "category": "legs",
@@ -6588,6 +6720,7 @@
     },
     {
       "id": "jumping_jack",
+      "thumbnailStep": 3,
       "name": "Jumping Jack",
       "equipment": "bodyweight",
       "category": "legs",
@@ -6634,6 +6767,7 @@
     },
     {
       "id": "step_up",
+      "thumbnailStep": 2,
       "name": "Step-Up",
       "equipment": "bodyweight",
       "category": "legs",
@@ -6678,6 +6812,7 @@
     },
     {
       "id": "pendulum_squat",
+      "thumbnailStep": 4,
       "name": "Pendulum Squat",
       "equipment": "machine",
       "category": "legs",
@@ -6722,6 +6857,7 @@
     },
     {
       "id": "belt_squat",
+      "thumbnailStep": 4,
       "name": "Belt Squat",
       "equipment": "machine",
       "category": "legs",
@@ -6767,6 +6903,7 @@
     },
     {
       "id": "smith_machine_split_squat",
+      "thumbnailStep": 4,
       "name": "Smith Machine Split Squat",
       "equipment": "smith",
       "category": "legs",
@@ -6812,6 +6949,7 @@
     },
     {
       "id": "forward_lunge",
+      "thumbnailStep": 3,
       "name": "Forward Lunge",
       "equipment": "bodyweight",
       "category": "legs",
@@ -6857,6 +6995,7 @@
     },
     {
       "id": "walking_lunge",
+      "thumbnailStep": 3,
       "name": "Walking Lunge",
       "equipment": "bodyweight",
       "category": "legs",
@@ -6903,6 +7042,7 @@
     },
     {
       "id": "lateral_lunge",
+      "thumbnailStep": 3,
       "name": "Lateral Lunge",
       "equipment": "bodyweight",
       "category": "legs",
@@ -6948,6 +7088,7 @@
     },
     {
       "id": "sumo_squat",
+      "thumbnailStep": 4,
       "name": "Bodyweight Sumo Squat",
       "equipment": "bodyweight",
       "category": "legs",
@@ -6994,6 +7135,7 @@
     },
     {
       "id": "pistol_squat",
+      "thumbnailStep": 4,
       "name": "Pistol Squat",
       "equipment": "bodyweight",
       "category": "legs",
@@ -7087,6 +7229,7 @@
     },
     {
       "id": "high_knees",
+      "thumbnailStep": 3,
       "name": "High Knees",
       "equipment": "bodyweight",
       "category": "legs",
@@ -7132,6 +7275,7 @@
     },
     {
       "id": "lying_leg_raise",
+      "thumbnailStep": 3,
       "name": "Lying Leg Raise",
       "equipment": "bodyweight",
       "category": "core",
@@ -7174,6 +7318,7 @@
     },
     {
       "id": "lying_leg_raise_hip_lift",
+      "thumbnailStep": 3,
       "name": "Lying Leg Raise with Hip Lift",
       "equipment": "bodyweight",
       "category": "core",
@@ -7217,6 +7362,7 @@
     },
     {
       "id": "reverse_crunch",
+      "thumbnailStep": 3,
       "name": "Reverse Crunch",
       "equipment": "bodyweight",
       "category": "core",
@@ -7260,6 +7406,7 @@
     },
     {
       "id": "bicycle_crunch",
+      "thumbnailStep": 3,
       "name": "Bicycle Crunch",
       "equipment": "bodyweight",
       "category": "core",
@@ -7302,6 +7449,7 @@
     },
     {
       "id": "mountain_climber",
+      "thumbnailStep": 2,
       "name": "Mountain Climber",
       "equipment": "bodyweight",
       "category": "core",
@@ -7346,6 +7494,7 @@
     },
     {
       "id": "dead_bug",
+      "thumbnailStep": 3,
       "name": "Dead Bug",
       "equipment": "bodyweight",
       "category": "core",
@@ -7387,6 +7536,7 @@
     },
     {
       "id": "flutter_kicks",
+      "thumbnailStep": 3,
       "name": "Flutter Kicks",
       "equipment": "bodyweight",
       "category": "core",
@@ -7428,6 +7578,7 @@
     },
     {
       "id": "hollow_body_hold",
+      "thumbnailStep": 3,
       "name": "Hollow Body Hold",
       "equipment": "bodyweight",
       "category": "core",
@@ -7470,6 +7621,7 @@
     },
     {
       "id": "sit_up",
+      "thumbnailStep": 3,
       "name": "Sit-Up",
       "equipment": "bodyweight",
       "category": "core",
@@ -7511,6 +7663,7 @@
     },
     {
       "id": "ab_crunch_machine",
+      "thumbnailStep": 4,
       "name": "Ab Crunch Machine",
       "equipment": "machine",
       "category": "core",
@@ -7555,6 +7708,7 @@
     },
     {
       "id": "captains_chair_knee_raise",
+      "thumbnailStep": 4,
       "name": "Captain's Chair Knee Raise",
       "equipment": "machine",
       "category": "core",
@@ -7597,6 +7751,7 @@
     },
     {
       "id": "bear_crawl",
+      "thumbnailStep": 3,
       "name": "Bear Crawl",
       "equipment": "bodyweight",
       "category": "core",
@@ -7689,6 +7844,7 @@
     },
     {
       "id": "v_up",
+      "thumbnailStep": 4,
       "name": "V-Up",
       "equipment": "bodyweight",
       "category": "core",
@@ -7733,6 +7889,7 @@
     },
     {
       "id": "toe_touch_crunch",
+      "thumbnailStep": 3,
       "name": "Toe-Touch Crunch",
       "equipment": "bodyweight",
       "category": "core",
@@ -7775,6 +7932,7 @@
     },
     {
       "id": "plank_shoulder_taps",
+      "thumbnailStep": 3,
       "name": "Plank Shoulder Taps",
       "equipment": "bodyweight",
       "category": "core",
@@ -7821,6 +7979,7 @@
     },
     {
       "id": "plank_jack",
+      "thumbnailStep": 3,
       "name": "Plank Jack",
       "equipment": "bodyweight",
       "category": "core",
@@ -7866,6 +8025,7 @@
     },
     {
       "id": "scissor_kicks",
+      "thumbnailStep": 4,
       "name": "Scissor Kicks",
       "equipment": "bodyweight",
       "category": "core",
@@ -7952,6 +8112,7 @@
     },
     {
       "id": "incline_dumbbell_fly",
+      "thumbnailStep": 3,
       "name": "Incline Dumbbell Fly",
       "equipment": "dumbbell",
       "category": "push",
@@ -7995,6 +8156,7 @@
     },
     {
       "id": "decline_dumbbell_fly",
+      "thumbnailStep": 3,
       "name": "Decline Dumbbell Fly",
       "equipment": "dumbbell",
       "category": "push",
@@ -8039,6 +8201,7 @@
     },
     {
       "id": "dumbbell_pullover",
+      "thumbnailStep": 3,
       "name": "Dumbbell Pullover",
       "equipment": "dumbbell",
       "category": "push",
@@ -8084,6 +8247,7 @@
     },
     {
       "id": "standing_dumbbell_shoulder_press",
+      "thumbnailStep": 3,
       "name": "Standing Dumbbell Shoulder Press",
       "equipment": "dumbbell",
       "category": "push",
@@ -8129,6 +8293,7 @@
     },
     {
       "id": "seated_lateral_raise",
+      "thumbnailStep": 4,
       "name": "Seated Dumbbell Lateral Raise",
       "equipment": "dumbbell",
       "category": "push",
@@ -8172,6 +8337,7 @@
     },
     {
       "id": "leaning_lateral_raise",
+      "thumbnailStep": 3,
       "name": "Leaning Single-Arm Lateral Raise",
       "equipment": "dumbbell",
       "category": "push",
@@ -8215,6 +8381,7 @@
     },
     {
       "id": "plate_front_raise",
+      "thumbnailStep": 3,
       "name": "Plate Front Raise",
       "equipment": "plate",
       "category": "push",
@@ -8259,6 +8426,7 @@
     },
     {
       "id": "reverse_grip_pushdown",
+      "thumbnailStep": 3,
       "name": "Reverse-Grip Cable Pushdown",
       "equipment": "cable",
       "category": "push",
@@ -8302,6 +8470,7 @@
     },
     {
       "id": "single_arm_cable_pushdown",
+      "thumbnailStep": 3,
       "name": "Single-Arm Cable Pushdown",
       "equipment": "cable",
       "category": "push",
@@ -8344,6 +8513,7 @@
     },
     {
       "id": "single_arm_overhead_extension",
+      "thumbnailStep": 3,
       "name": "Single-Arm Overhead Dumbbell Extension",
       "equipment": "dumbbell",
       "category": "push",
@@ -8385,6 +8555,7 @@
     },
     {
       "id": "dumbbell_skull_crusher",
+      "thumbnailStep": 3,
       "name": "Dumbbell Skull Crusher",
       "equipment": "dumbbell",
       "category": "push",
@@ -8427,6 +8598,7 @@
     },
     {
       "id": "cable_tricep_kickback",
+      "thumbnailStep": 4,
       "name": "Cable Tricep Kickback",
       "equipment": "cable",
       "category": "push",
@@ -8470,6 +8642,7 @@
     },
     {
       "id": "close_grip_machine_press",
+      "thumbnailStep": 3,
       "name": "Close-Grip Machine Chest Press",
       "equipment": "machine",
       "category": "push",
@@ -8515,6 +8688,7 @@
     },
     {
       "id": "close_grip_push_up",
+      "thumbnailStep": 3,
       "name": "Close-Grip Push-Up",
       "equipment": "bodyweight",
       "category": "push",
@@ -8561,6 +8735,7 @@
     },
     {
       "id": "underhand_lat_pulldown",
+      "thumbnailStep": 3,
       "name": "Underhand Lat Pulldown",
       "equipment": "cable",
       "category": "pull",
@@ -8606,6 +8781,7 @@
     },
     {
       "id": "neutral_grip_lat_pulldown",
+      "thumbnailStep": 3,
       "name": "Neutral-Grip Lat Pulldown",
       "equipment": "cable",
       "category": "pull",
@@ -8651,6 +8827,7 @@
     },
     {
       "id": "single_arm_lat_pulldown",
+      "thumbnailStep": 3,
       "name": "Single-Arm Lat Pulldown",
       "equipment": "cable",
       "category": "pull",
@@ -8740,6 +8917,7 @@
     },
     {
       "id": "wide_grip_cable_row",
+      "thumbnailStep": 3,
       "name": "Wide-Grip Cable Row",
       "equipment": "cable",
       "category": "pull",
@@ -8786,6 +8964,7 @@
     },
     {
       "id": "bent_over_dumbbell_row",
+      "thumbnailStep": 3,
       "name": "Bent-Over Dumbbell Row",
       "equipment": "dumbbell",
       "category": "pull",
@@ -8833,6 +9012,7 @@
     },
     {
       "id": "underhand_cable_row",
+      "thumbnailStep": 3,
       "name": "Underhand Cable Row",
       "equipment": "cable",
       "category": "pull",
@@ -8878,6 +9058,7 @@
     },
     {
       "id": "standing_high_cable_row",
+      "thumbnailStep": 3,
       "name": "Standing High Cable Row",
       "equipment": "cable",
       "category": "pull",
@@ -8923,6 +9104,7 @@
     },
     {
       "id": "dumbbell_rear_delt_row",
+      "thumbnailStep": 3,
       "name": "Dumbbell Rear Delt Row",
       "equipment": "dumbbell",
       "category": "pull",
@@ -8968,6 +9150,7 @@
     },
     {
       "id": "straight_bar_face_pull",
+      "thumbnailStep": 3,
       "name": "Straight-Bar Face Pull",
       "equipment": "cable",
       "category": "pull",
@@ -9013,6 +9196,7 @@
     },
     {
       "id": "cable_external_rotation",
+      "thumbnailStep": 3,
       "name": "Cable External Rotation",
       "equipment": "cable",
       "category": "pull",
@@ -9057,6 +9241,7 @@
     },
     {
       "id": "side_lying_external_rotation",
+      "thumbnailStep": 4,
       "name": "Side-Lying Dumbbell External Rotation",
       "equipment": "dumbbell",
       "category": "pull",
@@ -9101,6 +9286,7 @@
     },
     {
       "id": "cable_y_raise",
+      "thumbnailStep": 3,
       "name": "Cable Y-Raise",
       "equipment": "cable",
       "category": "pull",
@@ -9146,6 +9332,7 @@
     },
     {
       "id": "cable_shrug",
+      "thumbnailStep": 4,
       "name": "Straight-Bar Cable Shrug",
       "equipment": "cable",
       "category": "pull",
@@ -9190,6 +9377,7 @@
     },
     {
       "id": "farmers_carry",
+      "thumbnailStep": 3,
       "name": "Farmer's Carry",
       "equipment": "dumbbell",
       "category": "pull",
@@ -9235,6 +9423,7 @@
     },
     {
       "id": "scapular_pulldown",
+      "thumbnailStep": 3,
       "name": "Scapular Pulldown",
       "equipment": "cable",
       "category": "pull",
@@ -9279,6 +9468,7 @@
     },
     {
       "id": "scapular_pull_up",
+      "thumbnailStep": 3,
       "name": "Scapular Pull-Up",
       "equipment": "bodyweight",
       "category": "pull",
@@ -9325,6 +9515,7 @@
     },
     {
       "id": "bayesian_cable_curl",
+      "thumbnailStep": 3,
       "name": "Behind-the-Body Cable Curl",
       "equipment": "cable",
       "category": "pull",
@@ -9369,6 +9560,7 @@
     },
     {
       "id": "concentration_curl",
+      "thumbnailStep": 4,
       "name": "Concentration Curl",
       "equipment": "dumbbell",
       "category": "pull",
@@ -9413,6 +9605,7 @@
     },
     {
       "id": "dumbbell_preacher_curl",
+      "thumbnailStep": 3,
       "name": "Dumbbell Preacher Curl",
       "equipment": "dumbbell",
       "category": "pull",
@@ -9457,6 +9650,7 @@
     },
     {
       "id": "high_cable_curl",
+      "thumbnailStep": 3,
       "name": "High Cable Curl",
       "equipment": "cable",
       "category": "pull",
@@ -9499,6 +9693,7 @@
     },
     {
       "id": "drag_curl",
+      "thumbnailStep": 3,
       "name": "EZ-Bar Drag Curl",
       "equipment": "ez_bar",
       "category": "pull",
@@ -9543,6 +9738,7 @@
     },
     {
       "id": "cross_body_hammer_curl",
+      "thumbnailStep": 3,
       "name": "Cross-Body Hammer Curl",
       "equipment": "dumbbell",
       "category": "pull",
@@ -9586,6 +9782,7 @@
     },
     {
       "id": "zottman_curl",
+      "thumbnailStep": 2,
       "name": "Zottman Curl",
       "equipment": "dumbbell",
       "category": "pull",
@@ -9629,6 +9826,7 @@
     },
     {
       "id": "ez_bar_reverse_curl",
+      "thumbnailStep": 3,
       "name": "EZ-Bar Reverse Curl",
       "equipment": "ez_bar",
       "category": "pull",
@@ -9672,6 +9870,7 @@
     },
     {
       "id": "dumbbell_wrist_curl",
+      "thumbnailStep": 4,
       "name": "Dumbbell Wrist Curl",
       "equipment": "dumbbell",
       "category": "pull",
@@ -9714,6 +9913,7 @@
     },
     {
       "id": "reverse_wrist_curl",
+      "thumbnailStep": 4,
       "name": "Reverse Wrist Curl",
       "equipment": "dumbbell",
       "category": "pull",
@@ -9756,6 +9956,7 @@
     },
     {
       "id": "dumbbell_wrist_rotation",
+      "thumbnailStep": 3,
       "name": "Dumbbell Wrist Rotation",
       "equipment": "dumbbell",
       "category": "pull",
@@ -9798,6 +9999,7 @@
     },
     {
       "id": "tempo_squat",
+      "thumbnailStep": 3,
       "name": "Tempo Squat",
       "equipment": "bodyweight",
       "category": "legs",
@@ -9843,6 +10045,7 @@
     },
     {
       "id": "stationary_split_squat",
+      "thumbnailStep": 3,
       "name": "Stationary Split Squat",
       "equipment": "bodyweight",
       "category": "legs",
@@ -9887,6 +10090,7 @@
     },
     {
       "id": "heel_elevated_squat",
+      "thumbnailStep": 4,
       "name": "Heel-Elevated Squat",
       "equipment": "bodyweight",
       "category": "legs",
@@ -9931,6 +10135,7 @@
     },
     {
       "id": "assisted_pistol_squat",
+      "thumbnailStep": 3,
       "name": "Assisted Pistol Squat",
       "equipment": "bodyweight",
       "category": "legs",
@@ -9976,6 +10181,7 @@
     },
     {
       "id": "reverse_nordic_curl",
+      "thumbnailStep": 4,
       "name": "Reverse Nordic Curl",
       "equipment": "bodyweight",
       "category": "legs",
@@ -10020,6 +10226,7 @@
     },
     {
       "id": "sliding_hamstring_curl",
+      "thumbnailStep": 3,
       "name": "Towel Hamstring Curl",
       "equipment": "bodyweight",
       "category": "legs",
@@ -10064,6 +10271,7 @@
     },
     {
       "id": "hamstring_walkout",
+      "thumbnailStep": 3,
       "name": "Hamstring Walkout",
       "equipment": "bodyweight",
       "category": "legs",
@@ -10108,6 +10316,7 @@
     },
     {
       "id": "bodyweight_good_morning",
+      "thumbnailStep": 3,
       "name": "Bodyweight Good Morning",
       "equipment": "bodyweight",
       "category": "legs",
@@ -10153,6 +10362,7 @@
     },
     {
       "id": "long_lever_glute_bridge",
+      "thumbnailStep": 4,
       "name": "Long-Lever Glute Bridge",
       "equipment": "bodyweight",
       "category": "legs",
@@ -10196,6 +10406,7 @@
     },
     {
       "id": "bodyweight_hip_thrust",
+      "thumbnailStep": 3,
       "name": "Bodyweight Hip Thrust",
       "equipment": "bodyweight",
       "category": "legs",
@@ -10241,6 +10452,7 @@
     },
     {
       "id": "frog_pump",
+      "thumbnailStep": 3,
       "name": "Frog Pump",
       "equipment": "bodyweight",
       "category": "legs",
@@ -10285,6 +10497,7 @@
     },
     {
       "id": "side_lying_adduction",
+      "thumbnailStep": 3,
       "name": "Side-Lying Inner Thigh Raise",
       "equipment": "bodyweight",
       "category": "legs",
@@ -10326,6 +10539,7 @@
     },
     {
       "id": "copenhagen_plank",
+      "thumbnailStep": 3,
       "name": "Copenhagen Plank",
       "equipment": "bodyweight",
       "category": "legs",
@@ -10370,6 +10584,7 @@
     },
     {
       "id": "bent_knee_calf_raise",
+      "thumbnailStep": 4,
       "name": "Bent-Knee Calf Raise",
       "equipment": "bodyweight",
       "category": "legs",
@@ -10410,6 +10625,7 @@
     },
     {
       "id": "tibialis_raise",
+      "thumbnailStep": 3,
       "name": "Wall Tibialis Raise",
       "equipment": "bodyweight",
       "category": "legs",
@@ -10450,6 +10666,7 @@
     },
     {
       "id": "butterfly_crunch",
+      "thumbnailStep": 3,
       "name": "Butterfly Crunch",
       "equipment": "bodyweight",
       "category": "core",
@@ -10492,6 +10709,7 @@
     },
     {
       "id": "long_arm_crunch",
+      "thumbnailStep": 3,
       "name": "Long-Arm Crunch",
       "equipment": "bodyweight",
       "category": "core",
@@ -10534,6 +10752,7 @@
     },
     {
       "id": "hollow_body_crunch",
+      "thumbnailStep": 3,
       "name": "Hollow Body Crunch",
       "equipment": "bodyweight",
       "category": "core",
@@ -10576,6 +10795,7 @@
     },
     {
       "id": "lying_knee_tuck",
+      "thumbnailStep": 3,
       "name": "Lying Knee Tuck",
       "equipment": "bodyweight",
       "category": "core",
@@ -10618,6 +10838,7 @@
     },
     {
       "id": "seated_leg_tuck",
+      "thumbnailStep": 3,
       "name": "Seated Leg Tuck",
       "equipment": "bodyweight",
       "category": "core",
@@ -10660,6 +10881,7 @@
     },
     {
       "id": "cross_body_mountain_climber",
+      "thumbnailStep": 3,
       "name": "Cross-Body Mountain Climber",
       "equipment": "bodyweight",
       "category": "core",
@@ -10705,6 +10927,7 @@
     },
     {
       "id": "side_plank_hip_dip",
+      "thumbnailStep": 3,
       "name": "Side Plank Hip Dip",
       "equipment": "bodyweight",
       "category": "core",
@@ -10749,6 +10972,7 @@
     },
     {
       "id": "side_lying_oblique_crunch",
+      "thumbnailStep": 4,
       "name": "Side-Lying Oblique Crunch",
       "equipment": "bodyweight",
       "category": "core",
@@ -10791,6 +11015,7 @@
     },
     {
       "id": "side_plank_rotation",
+      "thumbnailStep": 3,
       "name": "Side Plank Rotation",
       "equipment": "bodyweight",
       "category": "core",
@@ -10836,6 +11061,7 @@
     },
     {
       "id": "high_plank",
+      "thumbnailStep": 3,
       "name": "High Plank",
       "equipment": "bodyweight",
       "category": "core",
@@ -10881,6 +11107,7 @@
     },
     {
       "id": "bear_plank_hold",
+      "thumbnailStep": 3,
       "name": "Bear Plank Hold",
       "equipment": "bodyweight",
       "category": "core",
@@ -10926,6 +11153,7 @@
     },
     {
       "id": "plank_up_down",
+      "thumbnailStep": 4,
       "name": "Plank Up-Down",
       "equipment": "bodyweight",
       "category": "core",
@@ -10971,6 +11199,7 @@
     },
     {
       "id": "rkc_plank",
+      "thumbnailStep": 3,
       "name": "RKC Plank",
       "equipment": "bodyweight",
       "category": "core",
@@ -11015,6 +11244,7 @@
     },
     {
       "id": "reverse_plank",
+      "thumbnailStep": 3,
       "name": "Reverse Plank",
       "equipment": "bodyweight",
       "category": "core",
@@ -11061,6 +11291,7 @@
     },
     {
       "id": "prone_back_extension",
+      "thumbnailStep": 3,
       "name": "Prone Back Extension",
       "equipment": "bodyweight",
       "category": "core",

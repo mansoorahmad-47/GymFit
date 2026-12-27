@@ -18,8 +18,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
@@ -72,10 +70,9 @@ fun TrainingCover(modifier: Modifier = Modifier, press: Boolean = false, content
 
 @Composable
 fun MovementPhoto(ex: Exercise?, modifier: Modifier) {
-    val picture = ex?.let { LocalAppContainer.current.clips.stepPictureFor(it, 0) }
+    val picture = ex?.let { LocalAppContainer.current.clips.thumbnailFor(it) }
     Image(painterResource(picture ?: R.drawable.training_plates), null,
-        modifier.clip(RoundedCornerShape(10.dp)), contentScale = ContentScale.Crop,
-        colorFilter = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) }))
+        modifier.clip(RoundedCornerShape(10.dp)), contentScale = ContentScale.Crop)
 }
 
 @Composable

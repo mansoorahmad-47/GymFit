@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -409,7 +410,7 @@ private fun ChoiceCard(title: String, note: String, selected: Boolean, method: W
     ) {
         if (method != null) {
             val id = method.days.firstOrNull()?.defaults?.firstOrNull()?.exerciseId
-            MovementPhoto(LocalAppContainer.current.catalog.get(id), Modifier.width(74.dp).height(60.dp))
+            MovementPhoto(LocalAppContainer.current.catalog.get(id), Modifier.width(72.dp).height(54.dp))
             Spacer(Modifier.width(12.dp))
         }
         Column(Modifier.weight(1f)) {
@@ -773,7 +774,7 @@ private fun ExerciseReference(text: String, open: (String) -> Unit) {
     Column(Modifier.padding(top = 10.dp).widthIn(max = 360.dp).fillMaxWidth()
         .clip(RoundedCornerShape(16.dp)).background(c.surface)
         .clickable(role = Role.Button) { open(exercise.id) }) {
-        MovementPhoto(exercise, Modifier.fillMaxWidth().height(144.dp))
+        MovementPhoto(exercise, Modifier.fillMaxWidth().aspectRatio(4f / 3f))
         Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(exercise.name, style = GymFitType.titleSm, color = c.ink)

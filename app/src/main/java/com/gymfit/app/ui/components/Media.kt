@@ -57,7 +57,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.gymfit.app.LocalAppContainer
 import com.gymfit.app.anim.ExerciseAnimation
-import com.gymfit.app.anim.ExerciseThumbnail
 import com.gymfit.app.bodymap.BodySide
 import com.gymfit.app.bodymap.BodyView
 import com.gymfit.app.bodymap.MuscleBodyMap
@@ -81,13 +80,19 @@ class ClipRepository(private val context: Context) {
 
     fun uriFor(resId: Int): Uri = "android.resource://${context.packageName}/$resId".toUri()
 
-    private val stepIds = HashMap<String, Int>()
+    private val pictureIds = HashMap<String, Int>()
 
     /** Picture for instruction step [index] (0-based): res/drawable-nodpi/step_<exercise id>_<index + 1>. */
+    fun stepPictureFor(exercise: Exercise, index: Int): Int? =
+        drawable("step_${exercise.id}_${index + 1}")
+
+    fun thumbnailFor(exercise: Exercise): Int? =
+        exercise.thumbnailStep?.let { stepPictureFor(exercise, it - 1) }
+            ?: drawable("thumb_${exercise.id}")
+
     @SuppressLint("DiscouragedApi")
-    fun stepPictureFor(exercise: Exercise, index: Int): Int? {
-        val name = "step_${exercise.id}_${index + 1}"
-        val id = stepIds.getOrPut(name) { context.resources.getIdentifier(name, "drawable", context.packageName) }
+    private fun drawable(name: String): Int? {
+        val id = pictureIds.getOrPut(name) { context.resources.getIdentifier(name, "drawable", context.packageName) }
         return id.takeIf { it != 0 }
     }
 }
@@ -281,12 +286,10 @@ private class LoopingClip(private val uri: Uri) {
     }
 }
 
-/** Small square thumbnail for lists (still frame of the movement). */
+/** Keep the full pose visible even in compact picker and swap rows. */
 @Composable
 fun ExerciseThumb(exercise: Exercise, modifier: Modifier = Modifier, size: Dp = 48.dp) {
-    Box(modifier.size(size).clip(RoundedCornerShape(10.dp)).background(GymFit.colors.surfaceRaised)) {
-        ExerciseThumbnail(exercise, Modifier.fillMaxSize().padding(2.dp))
-    }
+    MovementPhoto(exercise, modifier.size(width = size * 4 / 3, height = size))
 }
 
 /** Small anatomy figure showing [primary] (and [secondary]) on whichever side shows them. */
@@ -314,7 +317,7 @@ fun ExerciseListRow(exercise: Exercise, meta: String, onClick: () -> Unit, modif
             Modifier.fillMaxWidth().heightIn(min = 82.dp).clickable(role = Role.Button, onClick = onClick).padding(end = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            MovementPhoto(exercise, Modifier.width(96.dp).height(64.dp))
+            MovementPhoto(exercise, Modifier.width(92.dp).height(69.dp))
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
                 Text(exercise.name, style = GymFitType.bodyStrong, color = c.ink)

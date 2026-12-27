@@ -190,7 +190,7 @@ private fun MethodRow(m: WorkoutMethod, onClick: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             val first = m.days.firstOrNull()?.defaults?.firstOrNull()
-            MovementPhoto(LocalAppContainer.current.catalog.get(first?.exerciseId), Modifier.width(72.dp).height(58.dp))
+            MovementPhoto(LocalAppContainer.current.catalog.get(first?.exerciseId), Modifier.width(72.dp).height(54.dp))
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(m.name, style = GymFitType.titleSm, color = c.ink)
