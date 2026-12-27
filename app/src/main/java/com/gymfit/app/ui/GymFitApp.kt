@@ -35,12 +35,12 @@ import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.MonitorHeart
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.FitnessCenter
 import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.MonitorHeart
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -74,12 +74,12 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
-import com.gymfit.app.LocalAppContainer
 import com.gymfit.app.ui.calendar.CalendarScreen
 import com.gymfit.app.ui.coach.CoachScreen
 import com.gymfit.app.ui.components.Hairline
 import com.gymfit.app.ui.exercise.ExerciseDetailScreen
 import com.gymfit.app.ui.food.FoodScreen
+import com.gymfit.app.ui.food.TrackSection
 import com.gymfit.app.ui.home.HomeScreen
 import com.gymfit.app.ui.library.LibraryScreen
 import com.gymfit.app.ui.library.MuscleScreen
@@ -105,7 +105,6 @@ import com.gymfit.app.ui.theme.GymFit
 import com.gymfit.app.ui.theme.GymFitType
 import com.gymfit.app.ui.update.UpdatePrompt
 import com.gymfit.app.ui.update.UpdateScreen
-import com.gymfit.app.update.UpdateStatus
 import kotlinx.coroutines.flow.MutableStateFlow
 
 private data class Tab(val route: Any, val label: String, val icon: ImageVector, val selectedIcon: ImageVector)
@@ -115,7 +114,7 @@ private val tabs = listOf(
     Tab(PlansRoute, "Plans", Icons.Outlined.CalendarMonth, Icons.Filled.CalendarMonth),
     Tab(LibraryRoute, "Exercises", Icons.Outlined.FitnessCenter, Icons.Filled.FitnessCenter),
     Tab(CoachRoute, "AI Coach", Icons.Outlined.AutoAwesome, Icons.Filled.AutoAwesome),
-    Tab(SettingsRoute, "Settings", Icons.Outlined.Settings, Icons.Filled.Settings),
+    Tab(FoodRoute, "Track", Icons.Outlined.MonitorHeart, Icons.Filled.MonitorHeart),
 )
 
 /** Navigation shortcuts shared by all screens. */
@@ -132,6 +131,11 @@ class AppNavigator(private val nav: NavHostController) {
         popUpTo(nav.graph.findStartDestination().id) { saveState = true }
         launchSingleTop = true
         restoreState = true
+    }
+
+    fun buildPlanWithCoach() {
+        tab(CoachRoute)
+        nav.currentBackStackEntry?.savedStateHandle?.set("buildPlan", true)
     }
 
     fun muscleExplorer() {
@@ -157,7 +161,12 @@ class AppNavigator(private val nav: NavHostController) {
 
     fun update() = nav.navigate(UpdateRoute) { launchSingleTop = true }
     fun calendar() = nav.navigate(CalendarRoute) { launchSingleTop = true }
-    fun food() = nav.navigate(FoodRoute) { launchSingleTop = true }
+    fun settings() = nav.navigate(SettingsRoute) { launchSingleTop = true }
+
+    fun track(section: TrackSection) {
+        tab(FoodRoute)
+        nav.currentBackStackEntry?.savedStateHandle?.set("trackSection", section.ordinal)
+    }
 }
 
 private fun NavBackStackEntry.isTab() = tabs.any { t -> destination.hierarchy.any { it.hasRoute(t.route::class) } }
@@ -194,9 +203,6 @@ fun GymFitApp(openUpdateRequest: MutableStateFlow<Boolean>) {
         }
     }
 
-    val updateStatus by LocalAppContainer.current.updater.status.collectAsStateWithLifecycle()
-    val updateReady = updateStatus is UpdateStatus.Available || updateStatus is UpdateStatus.ReadyToInstall
-
     /** A tab's screen with the tab bar under it. The bar belongs to the page, so it slides away with it. */
     @Composable
     fun TabPage(route: Any, content: @Composable () -> Unit) {
@@ -208,7 +214,6 @@ fun GymFitApp(openUpdateRequest: MutableStateFlow<Boolean>) {
             GfNavBar(
                 isSelected = { it.route == route },
                 onSelect = { navigator.tab(it.route) },
-                settingsBadge = updateReady,
                 modifier = Modifier.onSizeChanged { barHeight = it.height },
             )
         }
@@ -246,11 +251,21 @@ fun GymFitApp(openUpdateRequest: MutableStateFlow<Boolean>) {
                     LibraryScreen(navigator, muscles) { entry.savedStateHandle["openMuscles"] = false }
                 }
             }
-            composable<CoachRoute> { TabPage(CoachRoute) { CoachScreen(navigator) } }
-            composable<SettingsRoute> { TabPage(SettingsRoute) { SettingsScreen(navigator) } }
+            composable<CoachRoute> { entry ->
+                val build by entry.savedStateHandle.getStateFlow("buildPlan", false).collectAsStateWithLifecycle()
+                TabPage(CoachRoute) {
+                    CoachScreen(navigator, build) { entry.savedStateHandle["buildPlan"] = false }
+                }
+            }
+            composable<SettingsRoute> { Page { SettingsScreen(navigator) } }
             composable<UpdateRoute> { Page { UpdateScreen(navigator) } }
             composable<CalendarRoute> { Page { CalendarScreen(navigator) } }
-            composable<FoodRoute> { Page { FoodScreen(navigator) } }
+            composable<FoodRoute> { entry ->
+                val section by entry.savedStateHandle.getStateFlow("trackSection", -1).collectAsStateWithLifecycle()
+                TabPage(FoodRoute) {
+                    FoodScreen(navigator, section) { entry.savedStateHandle["trackSection"] = -1 }
+                }
+            }
             composable<MethodsRoute> { Page { MethodsScreen(navigator, it.toRoute<MethodsRoute>().methodId) } }
             composable<PlanEditorRoute> {
                 val r = it.toRoute<PlanEditorRoute>()
@@ -269,14 +284,13 @@ fun GymFitApp(openUpdateRequest: MutableStateFlow<Boolean>) {
 }
 
 @Composable
-private fun GfNavBar(isSelected: (Tab) -> Boolean, onSelect: (Tab) -> Unit, settingsBadge: Boolean, modifier: Modifier = Modifier) {
+private fun GfNavBar(isSelected: (Tab) -> Boolean, onSelect: (Tab) -> Unit, modifier: Modifier = Modifier) {
     val c = GymFit.colors
     Column(modifier.fillMaxWidth().background(c.surfaceBar)) {
         Hairline()
         Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 4.dp, vertical = 8.dp)) {
             for (t in tabs) {
                 val on = isSelected(t)
-                val badge = settingsBadge && t.route == SettingsRoute
                 Column(
                     Modifier
                         .weight(1f)
@@ -285,17 +299,17 @@ private fun GfNavBar(isSelected: (Tab) -> Boolean, onSelect: (Tab) -> Unit, sett
                         .clickable(role = Role.Tab) { onSelect(t) }
                         .semantics(mergeDescendants = true) {
                             selected = on
-                            contentDescription = if (badge) "${t.label}, update ready" else t.label
+                            contentDescription = t.label
                         },
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
                     Box(
-                        Modifier.size(width = 56.dp, height = 30.dp),
+                        Modifier.size(width = 56.dp, height = 30.dp).clip(CircleShape)
+                            .then(if (on) Modifier.background(c.accent.copy(alpha = .14f)) else Modifier),
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(if (on) t.selectedIcon else t.icon, contentDescription = null, tint = if (on) c.accentText else c.ink, modifier = Modifier.size(24.dp))
-                        if (badge) Box(Modifier.align(Alignment.TopEnd).padding(top = 3.dp, end = 13.dp).size(8.dp).background(c.accent, CircleShape))
                     }
                     Text(t.label, style = GymFitType.caption.copy(fontWeight = FontWeight.SemiBold), color = if (on) c.accentText else c.ink, maxLines = 1, modifier = Modifier.padding(top = 4.dp))
                 }

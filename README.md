@@ -28,14 +28,20 @@ Gemini design a plan for you.
 - **Streak calendar:** a month calendar of workout days and a streak that survives Sundays
   and one rest day a week (train 5 of Monday to Saturday). Tap a date to tick
   the workout you did that day, or mark another workout.
+- **Daily tracker** brings cardio, steps and food together in the **Track** tab. Tap any of the three
+  daily totals on Home to open that view. Use the gear in the header to open Settings.
+- **Cardio** lets you log minutes for 13 activities or name your own. Jump rope can calculate pace
+  from your jump count. Active calories use body weight and activity intensity from the
+  [2024 Adult Compendium](https://pacompendium.com/). Enter any steps already counted during
+  a session to exclude them from extra walking calories. Tap a session to edit or delete it.
 - **Food & calories:** photograph, describe or type in your food. Your AI estimates calories, protein,
-  carbs, fat, sugar, fibre and salt, and says what is good and what to watch out for. From your body details, goal, steps
-  and workouts, the app works out a daily calorie target and your calorie deficit. The diary stays on the phone, or in your own Google Drive if you sign in.
+  carbs, fat, sugar, fibre and salt, and says what is good and what to watch out for. From your body details, goal, steps,
+  cardio and workouts, the app works out a daily calorie target and your calorie deficit. The diary stays on the phone, or in your own Google Drive if you sign in.
 - **Step counter:** counts in the background with Google Play services' on-device
   [Recording API](https://developer.android.com/health-and-fitness/recording-api); no account needed.
   Stop and start it, reset it, or type in a number yourself, also for past days.
 - **Google login (optional):** sign in under **Settings → Your account** to keep plans, workouts, food diary, body
-  details, steps and coach chats in the hidden app folder of your own Google Drive. It saves when you leave the app, and a
+  details, steps, step goal, cardio and coach chats in the hidden app folder of your own Google Drive. It saves when you leave the app, and a
   new phone gets everything back after signing in. There is no GymFit server. AI keys, photos and voice notes stay on the phone.
 - **Animated demonstrations.** A procedurally animated figure shows the full rep at a
   realistic tempo, using the equipment for that exercise (barbell, dumbbells, cables,
@@ -210,7 +216,7 @@ Users can also check manually, skip a version, or turn off automatic download in
   (`gymfit-release.jks`). If you upload your own, sideloaded GitHub APKs and Play installs
   share the same signature.
 - You'll need a privacy policy and the Data safety form. Describe the optional copy in the
-  user's own Google Drive (plans, workouts, food diary, body details, steps, coach chats) and the optional AI connections,
+  user's own Google Drive (plans, workouts, food diary, body details, steps, step goal, cardio, coach chats) and the optional AI connections,
   including OpenRouter authentication, quota checks and the data sent for coaching (see below).
 - Keep `targetSdk` current (Play raises the minimum every year; it's 36 now).
 

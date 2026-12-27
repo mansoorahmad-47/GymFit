@@ -1,5 +1,11 @@
 package com.gymfit.app.ui.components
 
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.gymfit.app.update.UpdateStatus
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -30,7 +36,18 @@ import com.gymfit.app.ui.theme.GymFit
 import com.gymfit.app.ui.theme.GymFitType
 
 @Composable
-fun BrandRow(action: @Composable RowScope.() -> Unit = {}) {
+fun SettingsAction(open: () -> Unit) {
+    val update by LocalAppContainer.current.updater.status.collectAsStateWithLifecycle()
+    val ready = update is UpdateStatus.Available || update is UpdateStatus.ReadyToInstall
+    Box {
+        IconAction(Icons.Outlined.Settings, if (ready) "Settings, update ready" else "Settings", onClick = open)
+        if (ready) Box(Modifier.align(Alignment.TopEnd).padding(top = 9.dp, end = 9.dp)
+            .size(8.dp).background(GymFit.colors.accent, CircleShape))
+    }
+}
+
+@Composable
+fun BrandRow(settings: () -> Unit, action: @Composable RowScope.() -> Unit = {}) {
     Row(Modifier.fillMaxWidth().statusBarsPadding().padding(start = 18.dp, end = 10.dp, top = 8.dp)
         .heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
         Image(painterResource(R.drawable.gymfit_logo), null, Modifier.size(50.dp))
@@ -38,6 +55,7 @@ fun BrandRow(action: @Composable RowScope.() -> Unit = {}) {
             fontWeight = FontWeight.Black, fontSize = 26.sp), color = GymFit.colors.ink,
             modifier = Modifier.padding(start = 9.dp).weight(1f))
         action()
+        SettingsAction(settings)
     }
 }
 

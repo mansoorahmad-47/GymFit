@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.MoreHoriz
@@ -50,6 +52,7 @@ import com.gymfit.app.ui.components.MovementPhoto
 import com.gymfit.app.ui.components.MuscleFigure
 import com.gymfit.app.ui.components.Overline
 import com.gymfit.app.ui.components.PrimaryButton
+import com.gymfit.app.ui.components.SecondaryButton
 import com.gymfit.app.ui.components.TextAction
 import com.gymfit.app.ui.components.TrainingCover
 import com.gymfit.app.ui.theme.GymFit
@@ -65,7 +68,7 @@ fun PlansScreen(nav: AppNavigator) {
     var deleting by remember { mutableStateOf<Plan?>(null) }
 
     Column(Modifier.fillMaxSize().background(c.bg)) {
-        BrandRow()
+        BrandRow(nav::settings)
         Row(Modifier.padding(horizontal = 18.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("My plans", style = GymFitType.display, color = c.ink, modifier = Modifier.weight(1f))
             if (plans.isNotEmpty()) IconAction(Icons.Outlined.AddCircleOutline, "New plan", onClick = { nav.methods() })
@@ -74,8 +77,11 @@ fun PlansScreen(nav: AppNavigator) {
             EmptyState(
                 Icons.Outlined.CalendarMonth, "No plans yet",
                 "Create a plan from a method like Push Pull Legs, or let the AI coach build one for you.",
-                Modifier.padding(16.dp),
-            ) { PrimaryButton("Create a plan", onClick = { nav.methods() }, modifier = Modifier.fillMaxWidth()) }
+                Modifier.verticalScroll(rememberScrollState()).padding(16.dp),
+            ) {
+                PrimaryButton("Create a plan", onClick = { nav.methods() }, modifier = Modifier.fillMaxWidth())
+                SecondaryButton("Build with AI Coach", onClick = nav::buildPlanWithCoach, modifier = Modifier.fillMaxWidth())
+            }
             return@Column
         }
         LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {

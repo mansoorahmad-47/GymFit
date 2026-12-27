@@ -38,8 +38,8 @@ data class BodyProfile(
 }
 
 /** One day's calories. [everyday] covers the whole day without walks or workouts. */
-data class EnergyDay(val everyday: Int, val steps: Int, val workout: Int, val eaten: Int, val target: Int) {
-    val burned: Int get() = everyday + steps + workout
+data class EnergyDay(val everyday: Int, val steps: Int, val workout: Int, val eaten: Int, val target: Int, val cardio: Int = 0) {
+    val burned: Int get() = everyday + steps + workout + cardio
     /** How far below the day's burn the food is; negative is a surplus. */
     val deficit: Int get() = burned - eaten
     val left: Int get() = target - eaten
@@ -60,17 +60,20 @@ object Energy {
     fun resting(p: BodyProfile, today: LocalDate): Double =
         10 * p.weightKg + 6.25 * p.heightCm - 5 * p.age(today) + if (p.male) 5 else -161
 
-    fun day(p: BodyProfile, date: LocalDate, eaten: Double, steps: Int, workoutMinutes: Int): EnergyDay {
+    fun day(p: BodyProfile, date: LocalDate, eaten: Double, steps: Int, workoutMinutes: Int, cardio: List<CardioEntry> = emptyList()): EnergyDay {
         val everyday = resting(p, date) * 1.2
         // A step is about 0.414 of the height; walking costs about 0.5 kcal per kg and km on top of resting.
-        val km = (steps - EVERYDAY_STEPS).coerceAtLeast(0) * p.heightCm * 0.414 / 100_000
+        // Preserve the displayed step count but avoid charging for the same activity twice.
+        val extra = cardio.sumOf { it.calories(p) ?: 0 }
+        val overlap = cardio.filter { it.calories(p) != null }.sumOf { it.includedSteps }
+        val km = (steps - overlap - EVERYDAY_STEPS).coerceAtLeast(0) * p.heightCm * 0.414 / 100_000
         val walking = km * p.weightKg * 0.5
         // Lifting with rests between sets costs about 3 kcal per kg and hour on top of resting.
         val lifting = workoutMinutes / 60.0 * p.weightKg * 3
         // Eating less than this for long is not advised without a doctor.
         val least = if (p.male) 1500 else 1200
-        val target = (everyday + walking + lifting - p.goalOn(date).deficit).roundToInt().coerceAtLeast(least)
-        return EnergyDay(everyday.roundToInt(), walking.roundToInt(), lifting.roundToInt(), eaten.roundToInt(), target)
+        val target = (everyday + walking + lifting + extra - p.goalOn(date).deficit).roundToInt().coerceAtLeast(least)
+        return EnergyDay(everyday.roundToInt(), walking.roundToInt(), lifting.roundToInt(), eaten.roundToInt(), target, extra)
     }
 
     /** Rough length of the workouts logged on [date], from the sets and rests of the exercises done. */
@@ -101,4 +104,4 @@ object Energy {
 
 /** The calories of [date], or null until the body details are filled in. */
 fun FoodState.energy(date: LocalDate, steps: StepHistory, log: LogState, plans: List<Plan>): EnergyDay? =
-    profile?.let { Energy.day(it, date, eaten(date).kcal, steps.on(date), Energy.workoutMinutes(log, plans, date)) }
+    profile?.let { Energy.day(it, date, eaten(date).kcal, steps.on(date), Energy.workoutMinutes(log, plans, date), cardioOn(date)) }

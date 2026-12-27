@@ -77,7 +77,8 @@ import com.gymfit.app.data.settings.ThemeMode
 import com.gymfit.app.data.settings.inputsFor
 import com.gymfit.app.ui.AppNavigator
 import com.gymfit.app.ui.coach.FreeCoachCard
-import com.gymfit.app.ui.components.BrandRow
+import androidx.compose.foundation.layout.navigationBarsPadding
+import com.gymfit.app.ui.components.GfTopBar
 import com.gymfit.app.ui.components.GfCard
 import com.gymfit.app.ui.components.GfSheet
 import com.gymfit.app.ui.components.GfSwitch
@@ -110,9 +111,8 @@ fun SettingsScreen(nav: AppNavigator) {
     val endpoints = s.settingsEndpoints()
     val activeEndpoint = s.activeEndpoint()
 
-    Column(Modifier.fillMaxSize().background(c.bg)) {
-        BrandRow()
-        Text("Settings", style = GymFitType.display, color = c.ink, modifier = Modifier.padding(start = 20.dp, top = 6.dp))
+    Column(Modifier.fillMaxSize().background(c.bg).navigationBarsPadding()) {
+        GfTopBar(onBack = nav::back, title = "Settings")
         LazyColumn(Modifier.imePadding(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 32.dp)) {
             item { SectionLabel("Your account") }
             item { GoogleAccountCard() }

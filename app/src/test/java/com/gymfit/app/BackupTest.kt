@@ -369,7 +369,7 @@ class BackupTest {
     fun filesThatCannotBeReadAreRefused() {
         assertThrows(DriveException::class.java) { Backup.decode("not json") }
         assertThrows(DriveException::class.java) { Backup.decode("""{"plans": 5}""") }
-        assertThrows(DriveException::class.java) { Backup.decode("""{"app":"GymFit","format":2}""") }
+        assertThrows(DriveException::class.java) { Backup.decode("""{"app":"GymFit","format":${Backup.FORMAT + 1}}""") }
     }
 
     /** Answers like Google Drive, with one app folder in memory. */

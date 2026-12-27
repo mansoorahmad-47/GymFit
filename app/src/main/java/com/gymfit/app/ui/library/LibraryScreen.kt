@@ -64,7 +64,7 @@ fun LibraryScreen(nav: AppNavigator, openMuscles: Boolean, consumed: () -> Unit)
     }
     val searching = query.isNotBlank()
     Column(Modifier.fillMaxSize().background(c.bg)) {
-        BrandRow()
+        BrandRow(nav::settings)
         Text("Exercises", style = GymFitType.display, color = c.ink, modifier = Modifier.padding(start = 20.dp, top = 8.dp))
         SearchField(query, { query = it }, "Search exercises, machines, muscles", Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp))
         // Typing searches every exercise whichever tab is open; clearing the box brings the tab back.

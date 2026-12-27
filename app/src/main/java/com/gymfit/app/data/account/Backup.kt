@@ -33,7 +33,11 @@ data class Backup(
     /** How often each phone has saved, to notice when one phone's save was overwritten or the file is a new one. */
     val saves: Map<String, Long> = emptyMap(),
 ) {
-    fun encode(): String = AppJson.encodeToString(serializer(), this)
+    fun encode(): String {
+        // Keep older installations compatible until there is data they could overwrite.
+        val version = if (food.cardio.isEmpty() && food.stepGoal == 10_000) 1 else FORMAT
+        return AppJson.encodeToString(serializer(), copy(format = version))
+    }
 
     /** The same data, whatever the order of the lists and who saved it. */
     fun sameAs(other: Backup): Boolean = sorted() == other.sorted()
@@ -41,14 +45,14 @@ data class Backup(
     private fun sorted() = copy(
         plans = plans.copy(plans = plans.plans.sortedBy { it.id }),
         log = LogState(log.days.map { it.copy(done = it.done.sorted()) }.sortedBy { it.key.toString() }),
-        food = food.copy(entries = food.entries.sortedBy { it.id }),
+        food = food.copy(entries = food.entries.sortedBy { it.id }, cardio = food.cardio.sortedBy { it.id }),
         chats = chats.sortedBy { it.id },
         saves = emptyMap(),
     )
 
     companion object {
         const val APP = "GymFit"
-        const val FORMAT = 1
+        const val FORMAT = 2
 
         /** Refuses a file it can't fully understand: saving over it would lose what is in there. */
         fun decode(text: String): Backup {
@@ -59,7 +63,7 @@ data class Backup(
                 throw DriveException("The copy in your Google Drive can’t be read.", e)
             }
             if (backup.format > FORMAT) throw DriveException("The copy in your Google Drive was made by a newer GymFit. Update the app.")
-            return backup
+            return backup.copy(format = FORMAT)
         }
 
         fun of(plans: PlansState, log: LogState, food: FoodState, steps: SavedSteps, chats: List<Conversation>) = Backup(
@@ -183,6 +187,10 @@ internal fun merge(base: Backup, mine: Backup, theirs: Backup): Backup {
         food = FoodState(
             pick(base.food.profile, mine.food.profile, theirs.food.profile),
             merge(base.food.entries, mine.food.entries, theirs.food.entries, { it.id }) { _, m, _ -> m }.sortedBy { it.date },
+            cardio = merge(base.food.cardio, mine.food.cardio, theirs.food.cardio, { it.id }) { _, a, b ->
+                latest(a, b) { it.updatedAt }.first
+            }.sortedBy { it.date },
+            stepGoal = pick(base.food.stepGoal, mine.food.stepGoal, theirs.food.stepGoal),
         ),
         steps = mergeSteps(base.steps, mine.steps, theirs.steps),
         chats = merge(base.chats, mine.chats, theirs.chats, { it.id }, ::mergeChat).sortedByDescending { it.updatedAt },

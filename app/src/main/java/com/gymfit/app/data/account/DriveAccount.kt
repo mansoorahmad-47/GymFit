@@ -288,6 +288,7 @@ class DriveAccount(
         val back = listOfNotNull(
             (merged.plans.plans.size - mine.plans.plans.size).takeIf { it > 0 }?.let { if (it == 1) "1 plan" else "$it plans" },
             (merged.log.days.size - mine.log.days.size).takeIf { it > 0 }?.let { if (it == 1) "1 workout" else "$it workouts" },
+            (merged.food.cardio.size - mine.food.cardio.size).takeIf { it > 0 }?.let { if (it == 1) "1 activity" else "$it activities" },
             (merged.food.entries.size - mine.food.entries.size).takeIf { it > 0 }?.let { if (it == 1) "1 meal" else "$it meals" },
             (merged.chats.size - mine.chats.size).takeIf { it > 0 }?.let { if (it == 1) "1 chat" else "$it chats" },
         )

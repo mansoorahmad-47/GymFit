@@ -133,7 +133,6 @@ import com.gymfit.app.ui.components.TextAction
 import com.gymfit.app.ui.components.TrainingCover
 import com.gymfit.app.ui.components.gfTextFieldColors
 import com.gymfit.app.ui.components.prettyReps
-import com.gymfit.app.ui.navigation.SettingsRoute
 import com.gymfit.app.ui.theme.GymFit
 import com.gymfit.app.ui.theme.GymFitType
 import kotlinx.coroutines.Dispatchers
@@ -156,7 +155,7 @@ private val LEVEL_NOTES = mapOf(
 )
 
 @Composable
-fun CoachScreen(nav: AppNavigator) {
+fun CoachScreen(nav: AppNavigator, buildPlan: Boolean, onHandled: () -> Unit) {
     val container = LocalAppContainer.current
     val c = GymFit.colors
     val vm: CoachViewModel = viewModel { CoachViewModel(container) }
@@ -165,6 +164,12 @@ fun CoachScreen(nav: AppNavigator) {
     val configured = s.configuredEndpoints()
     val endpoint = s.activeEndpoint()
     var mode by rememberSaveable { mutableIntStateOf(1) }
+    LaunchedEffect(buildPlan) {
+        if (buildPlan) {
+            mode = 0
+            onHandled()
+        }
+    }
     val drawer = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
     val focus = LocalFocusManager.current
@@ -180,7 +185,7 @@ fun CoachScreen(nav: AppNavigator) {
             keyboard?.hide()
         }
     }
-    BackHandler(drawer.isOpen || mode == 0) {
+    BackHandler(drawer.isOpen || (mode == 0 && endpoint != null)) {
         if (drawer.isOpen) closeDrawer() else mode = 1
     }
     var pickingModel by remember { mutableStateOf(false) }
@@ -205,7 +210,7 @@ fun CoachScreen(nav: AppNavigator) {
             ModalDrawerSheet(drawerContainerColor = c.bg) {
                 CoachHistory(vm, isOpen = drawer.isOpen, onDismiss = { mode = 1; closeDrawer() },
                     build = { mode = 0; closeDrawer() },
-                    settings = { closeDrawer(); nav.tab(SettingsRoute) })
+                    settings = { closeDrawer(); nav.settings() })
             }
         },
     ) {
@@ -217,6 +222,7 @@ fun CoachScreen(nav: AppNavigator) {
                 Text(if (mode == 0 && endpoint != null) "Build a plan" else "AI Coach",
                     style = GymFitType.title, color = c.ink,
                     modifier = Modifier.padding(start = 8.dp).weight(1f))
+                if (endpoint == null) com.gymfit.app.ui.components.SettingsAction(nav::settings)
                 if (endpoint != null && mode == 0) TextAction("Chat", onClick = { mode = 1 })
             }
             if (endpoint == null) {
@@ -225,12 +231,12 @@ fun CoachScreen(nav: AppNavigator) {
                     if (configured.isNotEmpty()) {
                         item { SecondaryButton("Choose a connected model", onClick = { pickingModel = true }, modifier = Modifier.fillMaxWidth()) }
                     }
-                    item { SecondaryButton("Use your own API key", onClick = { nav.tab(SettingsRoute) }, modifier = Modifier.fillMaxWidth()) }
+                    item { SecondaryButton("Use your own API key", onClick = { nav.settings() }, modifier = Modifier.fillMaxWidth()) }
                 }
                 return@Column
             }
             if (endpoint.provider == AiProvider.OPENROUTER_FREE) {
-                FreeQuotaLine(Modifier.padding(start = 24.dp, end = 8.dp), onReconnect = { nav.tab(SettingsRoute) })
+                FreeQuotaLine(Modifier.padding(start = 24.dp, end = 8.dp), onReconnect = { nav.settings() })
                 val fallbackNotice by container.coach.freeModelNotice.collectAsStateWithLifecycle()
                 fallbackNotice?.let {
                     Text(it, style = GymFitType.caption, color = c.inkMuted, modifier = Modifier.padding(horizontal = 24.dp))
@@ -255,7 +261,7 @@ fun CoachScreen(nav: AppNavigator) {
     }
 
     if (pickingModel) {
-        ModelPickerSheet(endpoints = configured, onDismiss = { pickingModel = false }, onConnectAnother = { nav.tab(SettingsRoute) })
+        ModelPickerSheet(endpoints = configured, onDismiss = { pickingModel = false }, onConnectAnother = { nav.settings() })
     }
 }
 

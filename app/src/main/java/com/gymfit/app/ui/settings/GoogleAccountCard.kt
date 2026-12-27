@@ -116,7 +116,7 @@ internal fun GoogleAccountCard() {
         if (!state.on) {
             Text("Keep your data in your Google account", style = GymFitType.titleSm, color = c.ink)
             Text(
-                "Sign in to save your plans, workouts, food diary, steps and coach chats in your own Google Drive. Sign in on a new phone and everything comes back.",
+                "Sign in to save your plans, workouts, food diary, steps, cardio and coach chats in your own Google Drive. Sign in on a new phone and everything comes back.",
                 style = GymFitType.body, color = c.inkMuted, modifier = Modifier.padding(top = 4.dp),
             )
         } else {

@@ -68,7 +68,20 @@ data class FoodState(
     val entries: List<FoodEntry> = emptyList(),
     /** The file was damaged and started again empty; the copy in Google Drive can fill it. */
     val lost: Boolean = false,
+    val cardio: List<CardioEntry> = emptyList(),
+    val stepGoal: Int = 10_000,
 ) {
+    fun cardioOn(date: LocalDate): List<CardioEntry> = date.toString().let { d -> cardio.filter { it.date == d } }
+
+    fun canFit(entry: CardioEntry): Boolean {
+        val used = cardio.filter { it.date == entry.date && it.id != entry.id }.sumOf { it.minutes }
+        return entry.minutes in 1..(1440 - used)
+    }
+
+    fun withCardio(entry: CardioEntry): FoodState {
+        require(canFit(entry))
+        return copy(cardio = cardio.filterNot { it.id == entry.id } + entry)
+    }
 
     fun on(date: LocalDate): List<FoodEntry> = date.toString().let { d -> entries.filter { it.date == d } }
 
@@ -120,6 +133,24 @@ class FoodRepository(context: Context) {
             if (s.entries.any { it.id == entry.id }) s.copy(entries = s.entries.map { if (it.id == entry.id) entry else it })
             else s.copy(entries = s.entries + entry)
         }
+    }
+
+    suspend fun setStepGoal(goal: Int) {
+        require(goal in 1..999_999)
+        store.updateData { it.copy(stepGoal = goal) }
+    }
+
+    /** A sync may have changed the day or removed the edited session while its sheet was open. */
+    suspend fun saveCardio(entry: CardioEntry, original: CardioEntry?): Boolean {
+        val saved = store.updateData { state ->
+            if (state.cardio.find { it.id == entry.id } != original || !state.canFit(entry)) state
+            else state.withCardio(entry)
+        }
+        return entry in saved.cardio
+    }
+
+    suspend fun deleteCardio(id: String) {
+        store.updateData { s -> s.copy(cardio = s.cardio.filterNot { it.id == id }) }
     }
 
     suspend fun delete(id: String) {

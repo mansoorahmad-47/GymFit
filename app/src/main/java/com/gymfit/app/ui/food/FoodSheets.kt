@@ -31,6 +31,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -336,7 +337,7 @@ internal fun StepsDialog(history: StepHistory, date: LocalDate, today: LocalDate
 }
 
 @Composable
-private fun NumberField(label: String, value: String, digits: Int, modifier: Modifier = Modifier, error: Boolean = false, onChange: (String) -> Unit) {
+internal fun NumberField(label: String, value: String, digits: Int, modifier: Modifier = Modifier, error: Boolean = false, onChange: (String) -> Unit) {
     OutlinedTextField(
         value, { t -> onChange(t.filter(Char::isDigit).take(digits)) }, label = { Text(label, maxLines = 1) }, singleLine = true, isError = error,
         modifier = modifier, colors = gfTextFieldColors(), shape = RoundedCornerShape(12.dp),
@@ -357,4 +358,15 @@ private fun FormDialog(
         confirmButton = { TextButton(enabled = ok, onClick = { onConfirm(); onDismiss() }) { Text(confirm, color = if (ok) c.accentText else c.inkSubtle) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel", color = c.ink) } },
     )
+}
+
+@Composable
+internal fun StepGoalDialog(current: Int, onSave: (Int) -> Unit, onDismiss: () -> Unit) {
+    var input by rememberSaveable { mutableStateOf(current.toString()) }
+    val goal = input.toIntOrNull()
+    FormDialog("Daily step goal", "Save", goal != null && goal > 0,
+        onConfirm = { goal?.takeIf { it > 0 }?.let(onSave) }, onDismiss) {
+        NumberField("Steps per day", input, 6, Modifier.fillMaxWidth()) { input = it }
+        Text("Changing your goal doesn’t change your steps or calories.", style = GymFitType.meta, color = GymFit.colors.inkMuted)
+    }
 }
