@@ -304,8 +304,9 @@ each change is listed under the reply with an **Undo** button.
 
 All exercises, animations and the body map are JSON files in `app/src/main/assets/`.
 
-- `exercises.json` holds name, equipment, primary and secondary muscles, the parts of them it
-  emphasises (`parts`, ids in `MusclePart`), movement
+- `exercises.json` holds name, equipment, primary and secondary muscles, the parts of the primary
+  ones it is mainly for (`parts`, ids in `MusclePart`, red on the body map), the parts that help
+  (`helping`, yellow), movement
   `pattern` (used for substitutes), `animation` id, typical sets/reps/rest,
   instructions, tips, mistakes and curated `substitutes`.
 - `animations.json` holds keyframes for a 2D figure: forward-kinematics angles or

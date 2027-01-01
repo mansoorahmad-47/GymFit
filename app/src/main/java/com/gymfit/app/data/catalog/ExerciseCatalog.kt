@@ -38,13 +38,10 @@ class ExerciseCatalog(private val context: Context) {
         return all.firstOrNull { normalize(it.name).contains(n) || n.contains(normalize(it.name)) }
     }
 
-    /** Exercises that train [muscle], or emphasise its [part]: primary movers first, then the ones that hit it secondarily. */
-    fun forMuscle(muscle: Muscle, part: MusclePart? = null): Pair<List<Exercise>, List<Exercise>> {
-        val offered = if (part == null) all else all.filter { part in it.parts }
-        val primary = offered.filter { muscle in it.primary }
-        val secondary = offered.filter { muscle !in it.primary && muscle in it.secondary }
-        return primary to secondary
-    }
+    /** Exercises that are mainly for [muscle], or for its [part], and then those where it helps. */
+    fun forMuscle(muscle: Muscle, part: MusclePart? = null): Pair<List<Exercise>, List<Exercise>> =
+        if (part != null) all.filter { part in it.parts } to all.filter { part in it.helpingParts }
+        else all.filter { muscle in it.primary } to all.filter { muscle !in it.primary && muscle in it.secondary }
 
     fun search(
         query: String = "",

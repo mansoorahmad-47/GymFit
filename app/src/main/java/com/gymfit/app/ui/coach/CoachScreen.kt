@@ -778,7 +778,7 @@ private fun ExerciseReference(text: String, open: (String) -> Unit) {
         Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(exercise.name, style = GymFitType.titleSm, color = c.ink)
-                Text(exercise.equipment.label + " · " + exercise.primary.joinToString { it.label },
+                Text(exercise.equipment.label + " · " + exercise.primary.joinToString { exercise.nameOf(it) },
                     style = GymFitType.meta, color = c.inkMuted)
             }
             Icon(Icons.Filled.ChevronRight, "Exercise guide", tint = c.ink)

@@ -7,8 +7,8 @@ import com.gymfit.app.data.model.MusclePart
  * Word-based exercise search. Every word of the query has to match the exercise name, one of
  * its muscles or their parts, its equipment or its category, in any order: "incline press" finds Incline
  * Dumbbell Press, "pullup" finds Pull-Up, "curls" finds every curl and "db" means dumbbell.
- * Exercises whose name matches come first, those found only through a muscle or the
- * equipment last; within a rank the catalog order stays.
+ * Exercises whose name matches come first, then those found through a main muscle or the equipment,
+ * and last those where the muscle only helps; within a rank the catalog order stays.
  */
 object ExerciseSearch {
 
@@ -33,14 +33,17 @@ object ExerciseSearch {
         // "upper chest" means that part: not a chest-supported row for the upper back.
         val meant = partNames.filterValues { words.containsAll(it) }.keys
         if (meant.isNotEmpty() && exercise.parts.none { it in meant } && !words.all { matches(name, it) }) return null
-        val other = exercise.allMuscles.map { normalize(it.label) } + partsIn(exercise, words) +
+        val main = exercise.primary.map { normalize(it.label) } + partsIn(exercise, words) +
             normalize(exercise.equipment.label) + normalize(exercise.category.label)
-        if (!words.all { w -> matches(name, w) || other.any { matches(it, w) } }) return null
+        val helping = exercise.secondary.map { normalize(it.label) }
+        fun found(fields: List<String>) = words.all { w -> matches(name, w) || fields.any { matches(it, w) } }
+        if (!found(main + helping)) return null
         return when {
             name.startsWith(q) || name.replace(" ", "").startsWith(q.replace(" ", "")) -> 0
             " $name".contains(" $q") -> 1
             words.all { matches(name, it) } -> 2
-            else -> 3
+            found(main) -> 3
+            else -> 4
         }
     }
 
@@ -55,7 +58,14 @@ object ExerciseSearch {
 
     private fun matches(field: String, word: String): Boolean {
         val joined = field.replace(" ", "")
-        return forms(word).any { f -> field.contains(f) || joined.contains(f.replace(" ", "")) }
+        return forms(word).any { f ->
+            when {
+                f.length > 3 -> field.contains(f) || joined.contains(f.replace(" ", ""))
+                // Short words are part of too many others: "lats" must find neither a plate nor a lateral raise.
+                f == word -> " $field".contains(" $f")
+                else -> " $field ".contains(" $f ")
+            }
+        }
     }
 
     /** The word itself, its alias and its singular ("presses" → "press", "curls" → "curl"). */

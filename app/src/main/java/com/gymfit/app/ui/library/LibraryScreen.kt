@@ -127,7 +127,7 @@ private fun AllExercises(nav: AppNavigator, query: String) {
     var category by rememberSaveable { mutableStateOf<Category?>(null) }
     var equipment by rememberSaveable { mutableStateOf<Equipment?>(null) }
     val ofMuscle = remember(query, category, equipment, muscle) {
-        catalog.search(query = query, categories = setOfNotNull(category), equipment = setOfNotNull(equipment)).filter { muscle == null || muscle in it.allMuscles }
+        catalog.search(query = query, categories = setOfNotNull(category), equipment = setOfNotNull(equipment)).filter { muscle == null || muscle in it.primary }
     }
     val results = remember(ofMuscle, part) { ofMuscle.filter { part == null || part in it.parts } }
     LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {

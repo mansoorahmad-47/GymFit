@@ -386,7 +386,7 @@ fun MuscleLine(exercise: Exercise, modifier: Modifier = Modifier, style: TextSty
         MuscleDot(true)
         Text(exercise.primary.joinToString { exercise.nameOf(it) }, style = style, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (exercise.secondary.isNotEmpty()) {
-            Text("· " + exercise.secondary.joinToString(" · ") { it.label }, style = style, color = c.inkMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text("· " + exercise.secondary.joinToString(" · ") { exercise.nameOf(it) }, style = style, color = c.inkMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

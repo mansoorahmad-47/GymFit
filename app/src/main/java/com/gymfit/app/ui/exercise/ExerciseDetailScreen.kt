@@ -63,6 +63,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.gymfit.app.LocalAppContainer
 import com.gymfit.app.bodymap.BodyMapPair
 import com.gymfit.app.bodymap.BodyView
+import com.gymfit.app.bodymap.MuscleColorDot
 import com.gymfit.app.data.model.Exercise
 import com.gymfit.app.data.plans.PlanExercise
 import com.gymfit.app.data.plans.PlansState
@@ -131,6 +132,7 @@ fun ExerciseDetailScreen(nav: AppNavigator, exerciseId: String) {
                     onSelect = { view = BodyView.entries[it] },
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
                 BodyMapPair(primary = exercise.primary.toSet(), secondary = exercise.secondary.toSet(),
+                    parts = exercise.parts.toSet(), helpingParts = exercise.helpingParts.toSet(),
                     onMuscleClick = { nav.muscle(it.id) }, showLegend = false, showLabels = false, view = view,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).wrapContentWidth()
                         .widthIn(max = if (view == BodyView.FULL) 268.dp else 458.dp))
@@ -270,13 +272,13 @@ private fun MediaPill(text: String, selected: Boolean, modifier: Modifier, icon:
 @Composable
 private fun MuscleTargets(ex: Exercise) {
     val c = GymFit.colors
-    listOf(ex.primary, ex.secondary).forEachIndexed { i, muscles ->
-        if (muscles.isNotEmpty()) {
+    listOf(ex.mainNames, ex.helpingNames).forEachIndexed { i, names ->
+        if (names.isNotEmpty()) {
             Hairline(Modifier.padding(horizontal = 20.dp))
             Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Box(Modifier.size(12.dp).background(if (i == 0) c.musclePrimary else c.muscleSecondary, CircleShape))
-                Text(muscles.joinToString(" · ") { ex.detailOf(it) }, style = GymFitType.bodyStrong,
+                MuscleColorDot(main = i == 0)
+                Text(names.joinToString(" · "), style = GymFitType.bodyStrong,
                     color = c.ink, modifier = Modifier.weight(1f))
                 Text(if (i == 0) "Primary" else "Secondary", style = GymFitType.meta, color = c.inkMuted)
             }

@@ -67,6 +67,7 @@ import com.gymfit.app.ui.components.Overline
 import com.gymfit.app.ui.components.PrimaryButton
 import com.gymfit.app.ui.components.SearchField
 import com.gymfit.app.ui.components.SecondaryButton
+import com.gymfit.app.ui.components.equipmentMeta
 import com.gymfit.app.ui.theme.GymFit
 import com.gymfit.app.ui.theme.GymFitType
 import kotlinx.coroutines.launch
@@ -264,7 +265,7 @@ private fun PickerRow(ex: Exercise, added: Boolean, replaceMode: Boolean, nav: A
             Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
                 Text(ex.name, style = GymFitType.bodyStrong, color = c.ink)
                 Text(
-                    ex.equipment.label + if (ex.secondary.isNotEmpty()) " · also " + ex.secondary.take(2).joinToString(", ") { it.label.lowercase() } else "",
+                    equipmentMeta(ex),
                     style = GymFitType.caption, color = c.inkMuted,
                 )
             }

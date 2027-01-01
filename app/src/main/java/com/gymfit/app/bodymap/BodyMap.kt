@@ -63,8 +63,9 @@ class BodyMap(
 ) {
     fun regions(side: BodySide) = if (side == BodySide.FRONT) front else back
 
-    fun areas(side: BodySide, part: MusclePart) =
-        (if (side == BodySide.FRONT) frontParts else backParts).filter { it.part == part }
+    private fun areas(side: BodySide) = if (side == BodySide.FRONT) frontParts else backParts
+
+    fun areas(side: BodySide, part: MusclePart) = areas(side).filter { it.part == part }
 
     /** Whether [p] is on [part]. */
     fun isOn(side: BodySide, part: MusclePart, p: Offset): Boolean = areas(side, part).any { area ->
@@ -72,9 +73,10 @@ class BodyMap(
             (area.free || regions(side).any { r -> r.muscle == part.muscle && r.halves.any { contains(it, p) } })
     }
 
-    /** Muscle under [p] (in map units), checking regions drawn last first. */
+    /** Muscle under [p] (in map units), checking regions drawn last first and then the parts beside them, such as the shins. */
     fun hitTest(side: BodySide, p: Offset): Muscle? =
         regions(side).asReversed().firstOrNull { r -> r.halves.any { contains(it, p) } }?.muscle
+            ?: areas(side).firstOrNull { a -> a.free && a.halves.any { contains(it, p) } }?.part?.muscle
 
     internal fun contains(poly: List<Offset>, p: Offset): Boolean {
         var inside = false
@@ -141,13 +143,32 @@ enum class BodyView(val top: Int, val bottom: Int) {
     }
 }
 
-/** Retain the original shading and muscle fibres, lifting the colour on darker areas. */
-private fun muscleTint(tone: Color) = ColorFilter.colorMatrix(ColorMatrix(floatArrayOf(
-    .72f, 0f, 0f, 0f, tone.red * 122f,
-    0f, .65f, 0f, 0f, tone.green * 110f - 22f,
-    0f, 0f, .62f, 0f, tone.blue * 100f - 25f,
-    0f, 0f, 0f, 1f, 0f,
-)))
+/** Retain the original shading and muscle fibres. Red and yellow stay far apart, as parts of one muscle lie side by side. */
+private fun muscleTint(tone: Color): ColorFilter {
+    fun scale(channel: Float) = .15f + .57f * channel
+    return ColorFilter.colorMatrix(ColorMatrix(floatArrayOf(
+        scale(tone.red), 0f, 0f, 0f, tone.red * 122f,
+        0f, scale(tone.green), 0f, 0f, tone.green * 122f - 8f,
+        0f, 0f, scale(tone.blue), 0f, tone.blue * 122f - 8f,
+        0f, 0f, 0f, 1f, 0f,
+    )))
+}
+
+// The artwork is the same in the light and the dark theme, so its colours are too.
+private val MainColor = Color(0xFFFF5A4A)
+private val HelpingColor = Color(0xFFFFD23F)
+private val MainTint = muscleTint(MainColor)
+private val HelpingTint = muscleTint(HelpingColor)
+
+/** Explains a colour of the body map. The thin edge keeps the yellow visible on a light background. */
+@Composable
+fun MuscleColorDot(main: Boolean, modifier: Modifier = Modifier) {
+    val edge = GymFit.colors.inkMuted
+    Canvas(modifier.size(12.dp)) {
+        drawCircle(if (main) MainColor else HelpingColor)
+        drawCircle(edge, radius = size.minDimension / 2 - .5.dp.toPx(), alpha = .5f, style = Stroke(1.dp.toPx()))
+    }
+}
 
 /** Closed Catmull-Rom spline through [pts]. */
 private fun smoothClosedPath(pts: List<Offset>): Path = Path().apply {
@@ -183,10 +204,10 @@ private fun BodyMap.partPaths(side: BodySide, part: MusclePart): List<Path> {
 }
 
 /**
- * Anatomical front or back view with [primary] muscles in red and [secondary] in amber.
+ * Anatomical front or back view with [primary] muscles in red and [secondary] in yellow.
  * With [onMuscleClick] set, tapping a muscle reports it and [selected] is outlined.
- * With [part] set, only that part of its muscle is coloured; without it, a [selected] muscle is shown with the
- * parts that lie beside its outline, such as the shins.
+ * [parts] are coloured like primary and [helpingParts] like secondary muscles; nothing else of their muscles is coloured.
+ * A [selected] muscle without any is shown with the parts that lie beside its outline, such as the shins.
  */
 @Composable
 fun MuscleBodyMap(
@@ -197,18 +218,18 @@ fun MuscleBodyMap(
     selected: Muscle? = null,
     onMuscleClick: ((Muscle) -> Unit)? = null,
     view: BodyView = BodyView.FULL,
-    part: MusclePart? = null,
+    parts: Set<MusclePart> = emptySet(),
+    helpingParts: Set<MusclePart> = emptySet(),
 ) {
     val repository = LocalAppContainer.current.bodyMap
     val map = repository.map ?: return
     val anatomy = repository.anatomy
     val tokens = GymFit.colors
-    val main = remember(tokens.musclePrimary) { muscleTint(tokens.musclePrimary) }
-    val helping = remember(tokens.muscleSecondary) { muscleTint(tokens.muscleSecondary) }
     val paths = remember(map, side) {
         map.regions(side).map { r -> r.muscle to r.halves.map(::smoothClosedPath) }
     }
-    val partPaths = remember(map, side, part) { part?.let { map.partPaths(side, it) }.orEmpty() }
+    // Main parts come last: the brachialis and the biceps heads share an edge, where the main one should win.
+    val partPaths = remember(map, side, parts, helpingParts) { (helpingParts + parts).map { it to map.partPaths(side, it) } }
     val besidePaths = remember(map, side, selected) {
         MusclePart.of(selected).flatMap { map.areas(side, it) }.filter { it.free }.flatMap { it.halves }.map(::smoothClosedPath)
     }
@@ -223,9 +244,11 @@ fun MuscleBodyMap(
             if (point.y >= view.top && point.y < view.bottom) map.hitTest(side, point)?.let { click?.invoke(it) }
         }
     }
-    val described = (primary + secondary)
-        .filter { m -> if (m == part?.muscle) partPaths.isNotEmpty() else paths.any { it.first == m } }
-        .joinToString { m -> part?.takeIf { it.muscle == m }?.fullName ?: m.label }
+    val byParts = (parts + helpingParts).map { it.muscle }.toSet()
+    fun described(muscles: Set<Muscle>, among: Set<MusclePart>) =
+        partPaths.filter { (part, areas) -> part in among && areas.isNotEmpty() }.map { it.first.fullName } +
+            (muscles - byParts).filter { m -> paths.any { it.first == m } }.map { it.label }
+    val highlighted = (described(primary, parts) + described(secondary, helpingParts)).joinToString()
     Canvas(
         modifier
             .aspectRatio(map.width / view.height)
@@ -233,7 +256,7 @@ fun MuscleBodyMap(
             .semantics {
                 contentDescription = buildString {
                     append(if (side == BodySide.FRONT) "Body front view" else "Body back view")
-                    if (described.isNotEmpty()) append(", highlighted: $described")
+                    if (highlighted.isNotEmpty()) append(", highlighted: $highlighted")
                 }
             },
     ) {
@@ -250,18 +273,16 @@ fun MuscleBodyMap(
             fun colour(path: Path, tint: ColorFilter) =
                 clipPath(path) { drawImage(anatomy, src, frame, destination, frame, colorFilter = tint) }
             fun tintOf(muscle: Muscle) = when (muscle) {
-                in primary -> main
-                in secondary -> helping
+                in byParts -> null
+                in primary -> MainTint
+                in secondary -> HelpingTint
                 else -> null
             }
-            if (part != null) tintOf(part.muscle)?.let { tint -> partPaths.forEach { colour(it, tint) } }
-            else selected?.let(::tintOf)?.let { tint -> besidePaths.forEach { colour(it, tint) } }
-            for ((muscle, halves) in paths) {
-                val tint = tintOf(muscle) ?: continue
-                halves.forEach { path ->
-                    if (muscle != part?.muscle) colour(path, tint)
-                    if (muscle == selected) drawPath(path, tokens.accent, style = Stroke(width = 5f))
-                }
+            for ((part, areas) in partPaths) areas.forEach { colour(it, if (part in parts) MainTint else HelpingTint) }
+            selected?.let(::tintOf)?.let { tint -> besidePaths.forEach { colour(it, tint) } }
+            for ((muscle, halves) in paths) halves.forEach { path ->
+                tintOf(muscle)?.let { colour(path, it) }
+                if (muscle == selected) drawPath(path, tokens.accent, style = Stroke(width = 5f))
             }
         }
     }
@@ -278,14 +299,15 @@ fun BodyMapPair(
     showLegend: Boolean = true,
     view: BodyView = BodyView.FULL,
     showLabels: Boolean = true,
-    part: MusclePart? = null,
+    parts: Set<MusclePart> = emptySet(),
+    helpingParts: Set<MusclePart> = emptySet(),
 ) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
             for (side in BodySide.entries) {
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                     val inset = if (showLabels) 8.dp else 3.dp
-                    MuscleBodyMap(side, Modifier.fillMaxWidth().padding(horizontal = inset), primary, secondary, selected, onMuscleClick, view, part)
+                    MuscleBodyMap(side, Modifier.fillMaxWidth().padding(horizontal = inset), primary, secondary, selected, onMuscleClick, view, parts, helpingParts)
                     if (showLabels) Text(
                         if (side == BodySide.FRONT) "Front" else "Back",
                         style = GymFitType.caption,
@@ -301,15 +323,15 @@ fun BodyMapPair(
 @Composable
 fun MuscleLegend(modifier: Modifier = Modifier) {
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-        LegendDot(GymFit.colors.musclePrimary, "Main")
-        LegendDot(GymFit.colors.muscleSecondary, "Helping")
+        LegendDot(main = true, "Main")
+        LegendDot(main = false, "Helping")
     }
 }
 
 @Composable
-private fun LegendDot(color: Color, label: String) {
+private fun LegendDot(main: Boolean, label: String) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        Canvas(Modifier.size(10.dp)) { drawCircle(color) }
+        MuscleColorDot(main)
         Text(label, style = GymFitType.caption, color = GymFit.colors.inkMuted)
     }
 }

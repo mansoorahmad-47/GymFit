@@ -303,12 +303,12 @@ fun MuscleFigure(primary: Set<Muscle>, secondary: Set<Muscle>, modifier: Modifie
         if (front) BodySide.FRONT else BodySide.BACK
     }
     val view = BodyView.forTargets(primary + secondary)
-    MuscleBodyMap(side, modifier.width(width), primary = primary, secondary = secondary, view = view, part = part)
+    MuscleBodyMap(side, modifier.width(width), primary = primary, secondary = secondary, view = view, parts = setOfNotNull(part))
 }
 
-/** "Barbell · also front delts, triceps" */
+/** "Barbell · also front delts, triceps outer heads" */
 fun equipmentMeta(ex: Exercise): String =
-    ex.equipment.label + if (ex.secondary.isNotEmpty()) " · also " + ex.secondary.take(2).joinToString(", ") { it.label.lowercase() } else ""
+    ex.equipment.label + if (ex.secondary.isNotEmpty()) " · also " + ex.secondary.take(2).joinToString(", ") { ex.nameOf(it).lowercase() } else ""
 
 /** Thumbnail, name and one meta line; the standard tappable exercise row. */
 @Composable

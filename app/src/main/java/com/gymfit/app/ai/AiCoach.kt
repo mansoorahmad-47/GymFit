@@ -251,8 +251,10 @@ class AiCoach(
     // ------------------------------------------------------------------ prompts
 
     private fun catalogLines(): String = catalog.all.joinToString("\n") { ex ->
-        "${ex.id} | ${ex.name} | ${ex.equipment.id} | primary: ${ex.primary.joinToString(",") { m -> m.id + ex.partsOf(m).joinToString("+") { it.label.lowercase() }.let { if (it.isEmpty()) "" else "($it)" } }}" +
-            if (ex.secondary.isNotEmpty()) " | secondary: ${ex.secondary.joinToString(",") { it.id }}" else ""
+        fun listed(muscles: List<Muscle>) =
+            muscles.joinToString(",") { m -> m.id + ex.partsOf(m).joinToString("+") { it.label.lowercase() }.let { if (it.isEmpty()) "" else "($it)" } }
+        "${ex.id} | ${ex.name} | ${ex.equipment.id} | primary: ${listed(ex.primary)}" +
+            if (ex.secondary.isNotEmpty()) " | secondary: ${listed(ex.secondary)}" else ""
     }
 
     private fun systemPrompt() = """
@@ -263,7 +265,8 @@ class AiCoach(
         ${catalogLines()}
 
         Muscle ids: ${Muscle.entries.joinToString { it.id }}.
-        In brackets after a muscle: the part the exercise works most. Over a week, cover the different parts of a muscle.
+        In brackets after a primary muscle: the part the exercise works most; after a secondary one: the part that helps.
+        Over a week, cover the different parts of a muscle with exercises that have it as their primary muscle.
         Rules: balance pushing and pulling, start each day with compound lifts, then isolation work.
         Pick sets 2-5, reps as a range like "6-8" or "10-15" (or seconds like "30-45s" for holds),
         rest in seconds (60-180). Respect the user's equipment, injuries and time.
@@ -297,7 +300,7 @@ class AiCoach(
         if (plan != null) appendLine(describePlan(plan))
         else appendLine("The user has no saved plan yet. If they want one, outline it and tell them to tap \"Create plan from this chat\".")
         appendLine()
-        appendLine("Exercise library (id | name | equipment | muscles, with the part worked most in brackets). Only these exist in the app:")
+        appendLine("Exercise library (id | name | equipment | muscles, with the part worked in brackets). Only these exist in the app:")
         appendLine(catalogLines())
         appendLine()
         append(CHAT_SCHEMA)

@@ -47,17 +47,20 @@ class AssetsTest {
     }
 
     @Test
-    fun exercisesForADividedMuscleNameTheirPart() {
+    fun everyDividedMuscleOfAnExerciseNamesItsParts() {
         val divided = MusclePart.entries.map { it.muscle }.toSet()
         for (dto in exercises) {
             val e = dto.toModel()
-            assertEquals("${e.id}: unknown or repeated parts ${dto.parts}", dto.parts.size, e.parts.toSet().size)
-            for (m in e.primary.filter { it in divided }) {
-                // Training every part the same says nothing about where an exercise is strong.
-                assertTrue("${e.id}: parts of ${m.id} ${e.partsOf(m)}", e.partsOf(m).size in 1 until MusclePart.of(m).size + if (MusclePart.of(m).size == 2) 1 else 0)
-            }
-            val foreign = e.parts.filter { it.muscle !in e.allMuscles }
-            assertTrue("${e.id}: parts of muscles it does not train $foreign", foreign.isEmpty())
+            assertEquals("${e.id}: unknown or repeated parts", dto.parts.size + dto.helping.size, (e.parts + e.helpingParts).toSet().size)
+            assertEquals("${e.id}: unknown or repeated muscles", dto.primary.size + dto.secondary.size, e.allMuscles.toSet().size)
+            // Without a part, the body map would colour the whole muscle.
+            assertEquals("${e.id}: main parts", e.primary.filter { it in divided }.toSet(), e.parts.map { it.muscle }.toSet())
+            val helped = e.helpingParts.map { it.muscle }.toSet()
+            assertTrue("${e.id}: secondary muscles without a part", helped.containsAll(e.secondary.filter { it in divided }))
+            assertTrue("${e.id}: helping parts of muscles it does not train", e.allMuscles.containsAll(helped))
+            // Holding still is all of the abs, so it leaves no other part to colour.
+            val abs = (e.parts + e.helpingParts).filter { it.muscle == Muscle.ABS }
+            assertTrue("${e.id}: $abs", MusclePart.ABS_STABILITY !in abs || abs.size == 1)
         }
         for (p in MusclePart.entries) assertTrue("${p.id} has no exercise", exercises.any { p.id in it.parts })
     }
@@ -143,6 +146,9 @@ class AssetsTest {
         checkPair(BodySide.BACK, 70, 453, 426, Muscle.TRICEPS)
         checkPair(BodySide.BACK, 174, 475, 322, Muscle.LATS)
         checkPair(BodySide.BACK, 119, 1156, 377, Muscle.CALVES)
+        // The lower calf and the shin lie beside the outline of the calves.
+        checkPair(BodySide.BACK, 148, 1270, 348, Muscle.CALVES)
+        checkPair(BodySide.FRONT, 145, 1200, 399, Muscle.CALVES)
         assertEquals(null, map.hitTest(BodySide.FRONT, Offset.Zero))
     }
 

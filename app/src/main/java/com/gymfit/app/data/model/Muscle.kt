@@ -17,13 +17,13 @@ enum class Muscle(
     val group: MuscleGroup,
 ) {
     CHEST("chest", "Chest", "Pectoralis major & minor", MuscleGroup.CHEST),
-    FRONT_DELTS("front_delts", "Front Delts", "Anterior deltoid", MuscleGroup.SHOULDERS),
-    SIDE_DELTS("side_delts", "Side Delts", "Lateral deltoid", MuscleGroup.SHOULDERS),
-    REAR_DELTS("rear_delts", "Rear Delts", "Posterior deltoid", MuscleGroup.SHOULDERS),
+    FRONT_DELTS("front_delts", "Front delts", "Anterior deltoid", MuscleGroup.SHOULDERS),
+    SIDE_DELTS("side_delts", "Side delts", "Lateral deltoid", MuscleGroup.SHOULDERS),
+    REAR_DELTS("rear_delts", "Rear delts", "Posterior deltoid", MuscleGroup.SHOULDERS),
     TRAPS("traps", "Traps", "Trapezius", MuscleGroup.BACK),
     LATS("lats", "Lats", "Latissimus dorsi", MuscleGroup.BACK),
-    UPPER_BACK("upper_back", "Upper Back", "Rhomboids, mid traps & teres", MuscleGroup.BACK),
-    LOWER_BACK("lower_back", "Lower Back", "Erector spinae", MuscleGroup.BACK),
+    UPPER_BACK("upper_back", "Upper back", "Rhomboids, teres & infraspinatus", MuscleGroup.BACK),
+    LOWER_BACK("lower_back", "Lower back", "Erector spinae", MuscleGroup.BACK),
     BICEPS("biceps", "Biceps", "Biceps brachii & brachialis", MuscleGroup.ARMS),
     TRICEPS("triceps", "Triceps", "Triceps brachii", MuscleGroup.ARMS),
     FOREARMS("forearms", "Forearms", "Wrist flexors & extensors", MuscleGroup.ARMS),
@@ -44,8 +44,8 @@ enum class Muscle(
 }
 
 /**
- * The part of a [muscle] an exercise emphasises. No exercise trains a part alone; the rest of the muscle helps.
- * [id] matches "parts" in exercises.json.
+ * The part of a [muscle] an exercise emphasises or works along with.
+ * [id] matches "parts" and "helping" in exercises.json and "parts" in bodymap.json.
  */
 enum class MusclePart(
     val id: String,
@@ -80,6 +80,9 @@ enum class MusclePart(
 
         /** The parts of [muscle]; empty for a muscle that is not divided. */
         fun of(muscle: Muscle?): List<MusclePart> = entries.filter { it.muscle == muscle }
+
+        /** The parts that make up [muscle]: holding still is another way to work all of the abs, and the shins work against the calves. */
+        fun wholeOf(muscle: Muscle): List<MusclePart> = of(muscle) - setOf(ABS_STABILITY, SHINS)
     }
 }
 

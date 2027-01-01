@@ -24,19 +24,34 @@ data class Exercise(
     val substituteIds: List<String>,
     /** One-based action shot from Steps. Null uses a dedicated still from the demo video. */
     val thumbnailStep: Int? = null,
-    /** What the exercise emphasises within its muscles. */
+    /** The parts of its [primary] muscles the exercise is mainly for. */
     val parts: List<MusclePart> = emptyList(),
+    /** The parts that help: of its [secondary] muscles, and the rest of a primary muscle as far as it works too. */
+    val helpingParts: List<MusclePart> = emptyList(),
 ) {
     val allMuscles: List<Muscle> get() = primary + secondary
 
-    fun partsOf(muscle: Muscle): List<MusclePart> = parts.filter { it.muscle == muscle }
+    /** The parts of [muscle] it is for, or that help when [muscle] is a secondary one. */
+    fun partsOf(muscle: Muscle): List<MusclePart> = (if (muscle in primary) parts else helpingParts).filter { it.muscle == muscle }
 
-    /** "Upper chest" when the exercise emphasises one part of [muscle], else "Chest". */
+    /** "Upper chest" when the exercise works one part of [muscle] the most, else "Chest". */
     fun nameOf(muscle: Muscle): String = partsOf(muscle).singleOrNull()?.fullName ?: muscle.label
 
-    /** Like [nameOf], with all parts when there are more: "Triceps (long head, outer heads)". */
-    fun detailOf(muscle: Muscle): String = partsOf(muscle).let { parts ->
-        if (parts.size > 1) "${muscle.label} (${parts.joinToString { it.label.lowercase() }})" else nameOf(muscle)
+    /** What the exercise is mainly for, as exact as known: "Upper chest" or "Triceps (long head, outer heads)". */
+    val mainNames: List<String> get() = primary.map { detail(it, parts) }
+
+    /** What helps: first the rest of the main muscles, then the secondary ones. */
+    val helpingNames: List<String>
+        get() = primary.filter { m -> helpingParts.any { it.muscle == m } }.map { detail(it, helpingParts) } +
+            secondary.map { detail(it, helpingParts) }
+
+    private fun detail(muscle: Muscle, among: List<MusclePart>): String {
+        val worked = among.filter { it.muscle == muscle }
+        return when {
+            worked.size == 1 -> worked.single().fullName
+            worked.isEmpty() || worked.containsAll(MusclePart.wholeOf(muscle)) -> muscle.label
+            else -> "${muscle.label} (${worked.joinToString { it.label.lowercase() }})"
+        }
     }
 }
 
@@ -57,6 +72,7 @@ data class ExerciseDto(
     val primary: List<String> = emptyList(),
     val secondary: List<String> = emptyList(),
     val parts: List<String> = emptyList(),
+    val helping: List<String> = emptyList(),
     val pattern: String = "",
     val animation: String = "",
     val sets: Int = 3,
@@ -90,5 +106,6 @@ data class ExerciseDto(
         substituteIds = substitutes,
         thumbnailStep = thumbnailStep,
         parts = parts.mapNotNull { MusclePart.fromId(it) },
+        helpingParts = helping.mapNotNull { MusclePart.fromId(it) },
     )
 }

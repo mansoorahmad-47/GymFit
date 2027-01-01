@@ -65,12 +65,30 @@ class ExerciseSearchTest {
         assertTrue(ExerciseSearch.filter(all, "lower back").all { Muscle.LOWER_BACK in it.allMuscles })
     }
 
+    /** "traps" has to start with shrugs, not with the presses that use them a little. */
+    @Test
+    fun exercisesForAMuscleComeBeforeThoseWhereItHelps() {
+        for (muscle in Muscle.entries) {
+            val found = ExerciseSearch.filter(all, muscle.label).filterNot { ExerciseSearch.normalize(muscle.label).split(' ').all { w -> w in ExerciseSearch.normalize(it.name) } }
+            val firstHelper = found.indexOfFirst { muscle !in it.primary }.let { if (it < 0) found.size else it }
+            val late = found.drop(firstHelper).filter { muscle in it.primary }.map { it.id }
+            assertTrue("$muscle: $late come after exercises where it only helps", late.isEmpty())
+        }
+        assertTrue(ids("lats").let { "plate_front_raise" !in it && "dumbbell_lateral_raise" !in it })
+    }
+
     @Test
     fun namesSayWhichPartIsTrained() {
         fun ex(id: String) = all.first { it.id == id }
         assertEquals("Upper chest", ex("incline_dumbbell_press").nameOf(Muscle.CHEST))
-        assertEquals("Triceps", ex("incline_dumbbell_press").nameOf(Muscle.TRICEPS))
-        assertEquals("Quads", ex("leg_extension").detailOf(Muscle.QUADS))
+        assertEquals("Triceps outer heads", ex("incline_dumbbell_press").nameOf(Muscle.TRICEPS))
+        assertEquals("Biceps", ex("pull_up").nameOf(Muscle.BICEPS))
+        assertEquals(listOf("Upper traps"), ex("dumbbell_shrug").mainNames)
+        assertEquals(listOf("Middle traps", "Forearms"), ex("dumbbell_shrug").helpingNames)
+        assertEquals(listOf("Quads"), ex("leg_extension").mainNames)
+        // The exercise page names exactly what the body map colours, the rest of the main muscle included.
+        assertEquals(listOf("Upper chest"), ex("incline_dumbbell_press").mainNames)
+        assertTrue("Middle chest" in ex("incline_dumbbell_press").helpingNames)
     }
 
     @Test

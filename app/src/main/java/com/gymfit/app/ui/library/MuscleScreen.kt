@@ -62,7 +62,7 @@ fun MuscleScreen(nav: AppNavigator, muscleId: String) {
                         modifier = Modifier.padding(top = 4.dp))
                 }
                 BodyMapPair(
-                    primary = target, secondary = emptySet(), selected = muscle, part = part,
+                    primary = target, secondary = emptySet(), selected = muscle, parts = setOfNotNull(part),
                     view = view, showLegend = false, showLabels = false,
                     onMuscleClick = { next ->
                         if (next != muscle) {
@@ -75,10 +75,8 @@ fun MuscleScreen(nav: AppNavigator, muscleId: String) {
                 )
             }
             item {
-                ChoiceChips(parts, part, { it.label }, count = { p -> catalog.forMuscle(muscle, p).let { it.first.size + it.second.size } },
+                ChoiceChips(parts, part, { it.label }, count = { p -> catalog.forMuscle(muscle, p).first.size },
                     choose = { part = it }, modifier = Modifier.padding(top = 16.dp))
-                if (part != null) Text("These work it the most. The rest of the muscle always helps.", style = GymFitType.caption,
-                    color = c.inkMuted, modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 6.dp))
             }
             if (primary.isNotEmpty()) item { Overline("Best for $name · ${primary.size}", Modifier.padding(start = 24.dp, top = 20.dp, bottom = 4.dp)) }
             items(primary, key = { "p" + it.id }) { ex -> ExerciseListRow(ex, muscleRowMeta(ex), onClick = { nav.exercise(ex.id) }) }
