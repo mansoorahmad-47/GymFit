@@ -62,7 +62,7 @@ fun MuscleScreen(nav: AppNavigator, muscleId: String) {
                         modifier = Modifier.padding(top = 4.dp))
                 }
                 BodyMapPair(
-                    primary = target, secondary = emptySet(), selected = muscle,
+                    primary = target, secondary = emptySet(), selected = muscle, part = part,
                     view = view, showLegend = false, showLabels = false,
                     onMuscleClick = { next ->
                         if (next != muscle) {

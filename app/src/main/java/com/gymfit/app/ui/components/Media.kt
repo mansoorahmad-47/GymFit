@@ -62,6 +62,7 @@ import com.gymfit.app.bodymap.BodyView
 import com.gymfit.app.bodymap.MuscleBodyMap
 import com.gymfit.app.data.model.Exercise
 import com.gymfit.app.data.model.Muscle
+import com.gymfit.app.data.model.MusclePart
 import com.gymfit.app.ui.theme.GymFit
 import com.gymfit.app.ui.theme.GymFitType
 
@@ -292,15 +293,17 @@ fun ExerciseThumb(exercise: Exercise, modifier: Modifier = Modifier, size: Dp = 
     MovementPhoto(exercise, modifier.size(width = size * 4 / 3, height = size))
 }
 
-/** Small anatomy figure showing [primary] (and [secondary]) on whichever side shows them. */
+/** Small anatomy figure showing [primary] (and [secondary]), or only [part] of it, on whichever side shows them. */
 @Composable
-fun MuscleFigure(primary: Set<Muscle>, secondary: Set<Muscle>, modifier: Modifier = Modifier, width: Dp = 40.dp) {
+fun MuscleFigure(primary: Set<Muscle>, secondary: Set<Muscle>, modifier: Modifier = Modifier, width: Dp = 40.dp, part: MusclePart? = null) {
     val map = LocalAppContainer.current.bodyMap.map ?: return
-    val side = remember(primary) {
-        if (map.front.any { it.muscle in primary }) BodySide.FRONT else BodySide.BACK
+    val side = remember(primary, part) {
+        // A part that shows on both sides shows best from the back.
+        val front = if (part != null) map.areas(BodySide.BACK, part).isEmpty() else map.front.any { it.muscle in primary }
+        if (front) BodySide.FRONT else BodySide.BACK
     }
     val view = BodyView.forTargets(primary + secondary)
-    MuscleBodyMap(side, modifier.width(width), primary = primary, secondary = secondary, view = view)
+    MuscleBodyMap(side, modifier.width(width), primary = primary, secondary = secondary, view = view, part = part)
 }
 
 /** "Barbell · also front delts, triceps" */

@@ -187,7 +187,7 @@ fun ExercisePickerScreen(nav: AppNavigator, planId: String, dayId: String, repla
                 GfCard(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp), padding = PaddingValues(horizontal = 14.dp, vertical = 10.dp), radius = 16.dp) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (current.muscles.isNotEmpty()) {
-                            MuscleFigure(shown, emptySet(), width = 34.dp)
+                            MuscleFigure(shown, emptySet(), width = 34.dp, part = part)
                             Spacer(Modifier.width(12.dp))
                         }
                         Text(

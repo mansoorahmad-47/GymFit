@@ -49,19 +49,68 @@ BACK = [
 ]
 
 
-def view(regions, origin, axis):
+# The parts of a muscle, in the same pixels: (part, points, free). An area is cut to the outline of its
+# muscle, so its points may reach past it (not past the midline) and only the edge towards the next
+# part has to follow the fibres. A free area is a muscle of its own beside that outline and is traced
+# like the muscles above.
+CHEST_1 = [(124,384),(133,371),(145,361),(162,353),(185,348),(222,347),(272,350)]
+CHEST_2 = [(124,386),(150,385),(180,388),(210,392),(240,397),(272,405)]
+BICEPS_HEADS = [(112,380),(107,405),(100,428),(94,455),(88,482),(81,520),(79,570)]
+NAVEL = [(180,558),(205,566),(232,572),(272,573)]
+TRAPS_1 = [(612,285),(662,296),(697,300),(727,292),(760,283)]
+TRAPS_2 = [(662,318),(694,324),(712,334),(732,346),(760,359)]
+TRICEPS_HEADS = [(609,360),(604,374),(597,400),(587,420),(578,440),(571,464),(562,490)]
+TRICEPS_END = [(562,522),(582,519),(600,515),(618,503),(642,490)]
+
+FRONT_PARTS = [
+    ("chest_upper", [(272,270),(90,270),(90,384)] + CHEST_1, False),
+    ("chest_middle", CHEST_1 + CHEST_2[::-1], False),
+    ("chest_lower", CHEST_2 + [(272,450),(100,450)], False),
+    ("biceps_long", BICEPS_HEADS + [(40,570),(40,380)], False),
+    ("biceps_short", BICEPS_HEADS + [(150,570),(150,380)], False),
+    ("biceps_brachialis", [(74,449),(78,468),(79,490),(80,512),(86,534),(97,552),(84,556),(72,551),
+                           (62,530),(56,505),(57,484),(65,462)], True),
+    ("triceps_outer", [(20,390),(90,390),(90,530),(20,530)], False),
+    ("abs_upper", NAVEL + [(272,400),(180,400)], False),
+    ("abs_lower", NAVEL + [(272,700),(180,700)], False),
+    ("abs_stability", [(180,400),(272,400),(272,700),(180,700)], False),
+    ("traps_upper", [(100,200),(260,200),(260,320),(100,320)], False),
+    ("calves_upper", [(90,1060),(240,1060),(240,1270),(90,1270)], False),
+    ("calves_front", [(144,1092),(155,1106),(164,1135),(167,1170),(164,1210),(160,1250),(155,1290),
+                      (149,1320),(140,1296),(131,1262),(126,1225),(125,1185),(132,1145),(141,1112)], True),
+]
+
+BACK_PARTS = [
+    ("traps_upper", TRAPS_1 + [(760,170),(612,170)], False),
+    ("traps_middle", TRAPS_1 + TRAPS_2[::-1] + [(612,318)], False),
+    ("traps_lower", TRAPS_2 + [(760,500),(662,500)], False),
+    ("triceps_long", TRICEPS_HEADS + TRICEPS_END + [(652,440),(652,350)], False),
+    ("triceps_outer", TRICEPS_HEADS + [(512,540),(512,350)], False),
+    ("triceps_outer", TRICEPS_END + [(642,580),(562,580)], False),
+    ("calves_upper", [(572,1030),(742,1030),(742,1260),(572,1260)], False),
+    ("calves_lower", [(660,1199),(672,1213),(685,1226),(692,1233),(690,1252),(684,1273),(677,1295),
+                      (670,1320),(663,1345),(656,1345),(651,1318),(643,1289),(633,1262),(625,1241),
+                      (630,1237),(643,1224)], True),
+]
+
+
+def view(regions, parts, origin, axis):
     return {
         "axis": axis - origin,
         "regions": [
             {"muscle": muscle, "pts": [[x - origin, y] for x, y in points]}
             for muscle, points in regions
         ],
+        "parts": [
+            {"part": part, "pts": [[x - origin, y] for x, y in points], "free": free}
+            for part, points, free in parts
+        ],
     }
 
 
 doc = {
-    "version": 3, "width": 512, "height": 1536,
-    "front": view(FRONT, 0, 272), "back": view(BACK, 512, 760),
+    "version": 4, "width": 512, "height": 1536,
+    "front": view(FRONT, FRONT_PARTS, 0, 272), "back": view(BACK, BACK_PARTS, 512, 760),
 }
 with open(sys.argv[1], "w", encoding="utf-8", newline="\n") as output:
     json.dump(doc, output, separators=(",", ":"))

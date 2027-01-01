@@ -146,6 +146,63 @@ class AssetsTest {
         assertEquals(null, map.hitTest(BodySide.FRONT, Offset.Zero))
     }
 
+    /** Every part can be shown, and the parts of a muscle share its outline without gaps or overlaps. */
+    @Test
+    fun musclePartsDivideTheirMuscleOnTheBodyMap() {
+        val map = parseBodyMap(asset("bodymap.json"))
+        val seen = mutableMapOf<MusclePart, Int>()
+        for (side in BodySide.entries) for (muscle in Muscle.entries.filter { MusclePart.of(it).isNotEmpty() }) {
+            // Stability is the whole of the abs, not a piece beside the others.
+            val parts = MusclePart.of(muscle) - MusclePart.ABS_STABILITY
+            var inside = 0
+            var missing = 0
+            for (x in 0 until map.width.toInt() step 2) for (y in 0 until map.height.toInt() step 2) {
+                val p = Offset(x + .5f, y + .5f)
+                val on = parts.filter { map.isOn(side, it, p) }
+                on.forEach { seen.merge(it, 1, Int::plus) }
+                if (map.isOn(side, MusclePart.ABS_STABILITY, p)) seen.merge(MusclePart.ABS_STABILITY, 1, Int::plus)
+                // The brachialis lies under the edge of the outlines around it.
+                assertTrue("$on overlap at $p", (on - MusclePart.BRACHIALIS).size <= 1)
+                if (map.regions(side).any { it.muscle == muscle && it.halves.any { half -> map.contains(half, p) } }) {
+                    inside++
+                    if (on.isEmpty()) missing++
+                }
+            }
+            assertTrue("$muscle has $missing of $inside points in no part on $side", missing * 100 <= inside)
+        }
+        for (part in MusclePart.entries) assertTrue("$part is hardly visible: ${seen[part]}", (seen[part] ?: 0) > 150)
+    }
+
+    @Test
+    fun chosenPartsLieWhereTheirNamesSay() {
+        val map = parseBodyMap(asset("bodymap.json"))
+        fun check(side: BodySide, x: Int, y: Int, part: MusclePart) {
+            val p = Offset(x.toFloat(), y.toFloat())
+            assertEquals(listOf(part), MusclePart.of(part.muscle).filter { it != MusclePart.ABS_STABILITY && map.isOn(side, it, p) })
+        }
+        check(BodySide.FRONT, 204, 325, MusclePart.CHEST_UPPER)
+        check(BodySide.FRONT, 340, 325, MusclePart.CHEST_UPPER)
+        check(BodySide.FRONT, 204, 368, MusclePart.CHEST_MIDDLE)
+        check(BodySide.FRONT, 204, 415, MusclePart.CHEST_LOWER)
+        check(BodySide.FRONT, 85, 470, MusclePart.BICEPS_LONG)
+        check(BodySide.FRONT, 60, 505, MusclePart.BRACHIALIS)
+        check(BodySide.FRONT, 112, 490, MusclePart.BICEPS_SHORT)
+        check(BodySide.FRONT, 240, 500, MusclePart.ABS_UPPER)
+        check(BodySide.FRONT, 240, 620, MusclePart.ABS_LOWER)
+        check(BodySide.FRONT, 145, 1200, MusclePart.SHINS)
+        check(BodySide.FRONT, 55, 460, MusclePart.TRICEPS_OUTER)
+        check(BodySide.FRONT, 200, 270, MusclePart.TRAPS_UPPER)
+        check(BodySide.FRONT, 197, 1180, MusclePart.CALVES_UPPER)
+        check(BodySide.BACK, 85, 535, MusclePart.TRICEPS_OUTER)
+        check(BodySide.BACK, 190, 265, MusclePart.TRAPS_UPPER)
+        check(BodySide.BACK, 215, 320, MusclePart.TRAPS_MIDDLE)
+        check(BodySide.BACK, 220, 400, MusclePart.TRAPS_LOWER)
+        check(BodySide.BACK, 90, 450, MusclePart.TRICEPS_LONG)
+        check(BodySide.BACK, 50, 430, MusclePart.TRICEPS_OUTER)
+        check(BodySide.BACK, 115, 1150, MusclePart.CALVES_UPPER)
+        check(BodySide.BACK, 148, 1270, MusclePart.CALVES_LOWER)
+    }
+
     @Test
     fun eachMuscleOpensInTheMatchingCloseUp() {
         val map = parseBodyMap(asset("bodymap.json"))
