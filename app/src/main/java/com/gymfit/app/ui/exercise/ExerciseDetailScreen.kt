@@ -276,7 +276,7 @@ private fun MuscleTargets(ex: Exercise) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Box(Modifier.size(12.dp).background(if (i == 0) c.musclePrimary else c.muscleSecondary, CircleShape))
-                Text(muscles.joinToString(" · ") { it.label }, style = GymFitType.bodyStrong,
+                Text(muscles.joinToString(" · ") { ex.detailOf(it) }, style = GymFitType.bodyStrong,
                     color = c.ink, modifier = Modifier.weight(1f))
                 Text(if (i == 0) "Primary" else "Secondary", style = GymFitType.meta, color = c.inkMuted)
             }

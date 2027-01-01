@@ -43,6 +43,46 @@ enum class Muscle(
     }
 }
 
+/**
+ * The part of a [muscle] an exercise emphasises. No exercise trains a part alone; the rest of the muscle helps.
+ * [id] matches "parts" in exercises.json.
+ */
+enum class MusclePart(
+    val id: String,
+    val muscle: Muscle,
+    /** Next to the muscle's name: "Upper". */
+    val label: String,
+    /** On its own: "Upper chest". */
+    val fullName: String,
+    val anatomical: String,
+) {
+    CHEST_UPPER("chest_upper", Muscle.CHEST, "Upper", "Upper chest", "Clavicular head, below the collarbone"),
+    CHEST_MIDDLE("chest_middle", Muscle.CHEST, "Middle", "Middle chest", "Sternal head, along the breastbone"),
+    CHEST_LOWER("chest_lower", Muscle.CHEST, "Lower", "Lower chest", "Lowest fibres, above the ribs"),
+    TRICEPS_LONG("triceps_long", Muscle.TRICEPS, "Long head", "Triceps long head", "Inner back of the arm, strongest with the arm overhead"),
+    TRICEPS_OUTER("triceps_outer", Muscle.TRICEPS, "Outer heads", "Triceps outer heads", "Lateral & medial heads, strongest with the arm at your side"),
+    BICEPS_LONG("biceps_long", Muscle.BICEPS, "Long head", "Biceps long head", "Outer side, strongest with the elbow behind you"),
+    BICEPS_SHORT("biceps_short", Muscle.BICEPS, "Short head", "Biceps short head", "Inner side, strongest with the elbow in front of you"),
+    BRACHIALIS("biceps_brachialis", Muscle.BICEPS, "Brachialis", "Brachialis", "Under the biceps, strongest with a neutral or overhand grip"),
+    ABS_UPPER("abs_upper", Muscle.ABS, "Upper", "Upper abs", "Curls the ribs toward the hips"),
+    ABS_LOWER("abs_lower", Muscle.ABS, "Lower", "Lower abs", "Curls the hips toward the ribs"),
+    ABS_STABILITY("abs_stability", Muscle.ABS, "Stability", "Abs stability", "Holds the trunk still, as in a plank"),
+    TRAPS_UPPER("traps_upper", Muscle.TRAPS, "Upper", "Upper traps", "Neck to shoulder, lifts the shoulders"),
+    TRAPS_MIDDLE("traps_middle", Muscle.TRAPS, "Middle", "Middle traps", "Between the shoulder blades, pulls them together"),
+    TRAPS_LOWER("traps_lower", Muscle.TRAPS, "Lower", "Lower traps", "Below the shoulder blades, pulls them down"),
+    CALVES_UPPER("calves_upper", Muscle.CALVES, "Upper", "Upper calves", "Gastrocnemius, strongest with straight knees"),
+    CALVES_LOWER("calves_lower", Muscle.CALVES, "Lower", "Lower calves", "Soleus, strongest with bent knees"),
+    SHINS("calves_front", Muscle.CALVES, "Shins", "Shins", "Tibialis anterior, lifts the foot");
+
+    companion object {
+        private val byId = entries.associateBy { it.id }
+        fun fromId(id: String?): MusclePart? = id?.let { byId[it.trim().lowercase()] }
+
+        /** The parts of [muscle]; empty for a muscle that is not divided. */
+        fun of(muscle: Muscle?): List<MusclePart> = entries.filter { it.muscle == muscle }
+    }
+}
+
 enum class Equipment(val id: String, val label: String) {
     BARBELL("barbell", "Barbell"),
     DUMBBELL("dumbbell", "Dumbbell"),

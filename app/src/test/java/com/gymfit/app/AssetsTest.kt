@@ -12,6 +12,7 @@ import com.gymfit.app.data.methods.WorkoutMethods
 import com.gymfit.app.data.model.ExerciseFile
 import com.gymfit.app.data.model.Muscle
 import com.gymfit.app.data.model.MuscleGroup
+import com.gymfit.app.data.model.MusclePart
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -43,6 +44,22 @@ class AssetsTest {
             assertTrue("${e.id}: needs instructions", e.instructions.size >= 3)
             assertTrue("${e.id}: animation '${e.animation}' missing", e.animation in animations)
         }
+    }
+
+    @Test
+    fun exercisesForADividedMuscleNameTheirPart() {
+        val divided = MusclePart.entries.map { it.muscle }.toSet()
+        for (dto in exercises) {
+            val e = dto.toModel()
+            assertEquals("${e.id}: unknown or repeated parts ${dto.parts}", dto.parts.size, e.parts.toSet().size)
+            for (m in e.primary.filter { it in divided }) {
+                // Training every part the same says nothing about where an exercise is strong.
+                assertTrue("${e.id}: parts of ${m.id} ${e.partsOf(m)}", e.partsOf(m).size in 1 until MusclePart.of(m).size + if (MusclePart.of(m).size == 2) 1 else 0)
+            }
+            val foreign = e.parts.filter { it.muscle !in e.allMuscles }
+            assertTrue("${e.id}: parts of muscles it does not train $foreign", foreign.isEmpty())
+        }
+        for (p in MusclePart.entries) assertTrue("${p.id} has no exercise", exercises.any { p.id in it.parts })
     }
 
     @Test

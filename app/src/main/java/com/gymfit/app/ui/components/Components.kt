@@ -22,6 +22,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -366,13 +368,23 @@ fun MuscleDot(primary: Boolean, modifier: Modifier = Modifier) {
     Box(modifier.size(8.dp).background(if (primary) GymFit.colors.musclePrimary else GymFit.colors.muscleSecondary, CircleShape))
 }
 
+/** One choice out of a few, with "All" first: the muscles of a group or the parts of a muscle. Nothing to choose, nothing shown. */
+@Composable
+fun <T : Any> ChoiceChips(options: List<T>, value: T?, label: (T) -> String, count: (T?) -> Int, choose: (T?) -> Unit, modifier: Modifier = Modifier) {
+    if (options.size < 2) return
+    LazyRow(modifier, contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        item { GfChip("All", selected = value == null, count = count(null), onClick = { choose(null) }, height = 44.dp) }
+        items(options) { o -> GfChip(label(o), selected = o == value, count = count(o), onClick = { choose(o) }, height = 44.dp) }
+    }
+}
+
 /** "● Chest · Front delts · Triceps" with the main muscle emphasised. */
 @Composable
 fun MuscleLine(exercise: Exercise, modifier: Modifier = Modifier, style: TextStyle = GymFitType.meta) {
     val c = GymFit.colors
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         MuscleDot(true)
-        Text(exercise.primary.joinToString { it.label }, style = style, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(exercise.primary.joinToString { exercise.nameOf(it) }, style = style, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (exercise.secondary.isNotEmpty()) {
             Text("· " + exercise.secondary.joinToString(" · ") { it.label }, style = style, color = c.inkMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }

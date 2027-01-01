@@ -15,6 +15,9 @@
         "front_delts",
         "triceps"
       ],
+      "parts": [
+        "chest_middle"
+      ],
       "pattern": "horizontal_press",
       "animation": "bench_press",
       "sets": 4,
@@ -61,6 +64,9 @@
         "front_delts",
         "triceps"
       ],
+      "parts": [
+        "chest_middle"
+      ],
       "pattern": "horizontal_press",
       "animation": "bench_press",
       "sets": 3,
@@ -105,6 +111,9 @@
       "secondary": [
         "front_delts",
         "triceps"
+      ],
+      "parts": [
+        "chest_upper"
       ],
       "pattern": "incline_press",
       "animation": "incline_press",
@@ -152,6 +161,9 @@
         "front_delts",
         "triceps"
       ],
+      "parts": [
+        "chest_upper"
+      ],
       "pattern": "incline_press",
       "animation": "incline_press",
       "sets": 3,
@@ -196,6 +208,9 @@
       "secondary": [
         "triceps",
         "front_delts"
+      ],
+      "parts": [
+        "chest_lower"
       ],
       "pattern": "decline_press",
       "animation": "decline_press",
@@ -244,6 +259,9 @@
         "triceps",
         "front_delts"
       ],
+      "parts": [
+        "chest_lower"
+      ],
       "pattern": "decline_press",
       "animation": "decline_press",
       "sets": 3,
@@ -289,6 +307,9 @@
         "front_delts",
         "triceps"
       ],
+      "parts": [
+        "chest_middle"
+      ],
       "pattern": "horizontal_press",
       "animation": "bench_press",
       "sets": 3,
@@ -333,6 +354,9 @@
       "secondary": [
         "front_delts",
         "triceps"
+      ],
+      "parts": [
+        "chest_upper"
       ],
       "pattern": "incline_press",
       "animation": "incline_press",
@@ -380,6 +404,9 @@
         "front_delts",
         "triceps"
       ],
+      "parts": [
+        "chest_middle"
+      ],
       "pattern": "horizontal_press",
       "animation": "chest_press_machine",
       "sets": 3,
@@ -424,6 +451,9 @@
       ],
       "secondary": [
         "front_delts"
+      ],
+      "parts": [
+        "chest_middle"
       ],
       "pattern": "chest_fly",
       "animation": "fly_lying",
@@ -472,6 +502,9 @@
       "secondary": [
         "front_delts"
       ],
+      "parts": [
+        "chest_lower"
+      ],
       "pattern": "chest_fly",
       "animation": "cable_fly",
       "sets": 3,
@@ -517,6 +550,9 @@
       ],
       "secondary": [
         "front_delts"
+      ],
+      "parts": [
+        "chest_middle"
       ],
       "pattern": "chest_fly",
       "animation": "pec_deck",
@@ -566,6 +602,9 @@
         "front_delts",
         "abs"
       ],
+      "parts": [
+        "chest_middle"
+      ],
       "pattern": "horizontal_press",
       "animation": "push_up",
       "sets": 3,
@@ -611,6 +650,9 @@
       "secondary": [
         "triceps",
         "front_delts"
+      ],
+      "parts": [
+        "chest_lower"
       ],
       "pattern": "dip",
       "animation": "dip",
@@ -658,6 +700,9 @@
         "front_delts",
         "triceps"
       ],
+      "parts": [
+        "chest_middle"
+      ],
       "pattern": "horizontal_press",
       "animation": "bench_press",
       "sets": 3,
@@ -704,6 +749,9 @@
         "front_delts",
         "triceps"
       ],
+      "parts": [
+        "chest_upper"
+      ],
       "pattern": "incline_press",
       "animation": "incline_press_machine",
       "sets": 3,
@@ -749,6 +797,9 @@
       "secondary": [
         "triceps",
         "front_delts"
+      ],
+      "parts": [
+        "chest_lower"
       ],
       "pattern": "decline_press",
       "animation": "decline_press",
@@ -797,6 +848,9 @@
         "triceps",
         "front_delts"
       ],
+      "parts": [
+        "chest_lower"
+      ],
       "pattern": "dip",
       "animation": "dip",
       "sets": 3,
@@ -840,6 +894,9 @@
       ],
       "secondary": [
         "front_delts"
+      ],
+      "parts": [
+        "chest_upper"
       ],
       "pattern": "chest_fly",
       "animation": "cable_fly_low",
@@ -888,6 +945,9 @@
         "front_delts",
         "triceps"
       ],
+      "parts": [
+        "chest_middle"
+      ],
       "pattern": "horizontal_press",
       "animation": "push_up",
       "sets": 3,
@@ -933,6 +993,9 @@
       "secondary": [
         "front_delts",
         "triceps"
+      ],
+      "parts": [
+        "chest_upper"
       ],
       "pattern": "incline_press",
       "animation": "decline_push_up",
@@ -980,6 +1043,9 @@
         "front_delts",
         "triceps"
       ],
+      "parts": [
+        "chest_lower"
+      ],
       "pattern": "horizontal_press",
       "animation": "incline_push_up",
       "sets": 3,
@@ -1025,6 +1091,9 @@
       "secondary": [
         "front_delts",
         "triceps"
+      ],
+      "parts": [
+        "chest_middle"
       ],
       "pattern": "horizontal_press",
       "animation": "knee_push_up",
@@ -1072,6 +1141,9 @@
         "triceps",
         "front_delts"
       ],
+      "parts": [
+        "chest_middle"
+      ],
       "pattern": "horizontal_press",
       "animation": "push_up",
       "sets": 3,
@@ -1118,6 +1190,9 @@
         "side_delts",
         "triceps",
         "traps"
+      ],
+      "parts": [
+        "traps_upper"
       ],
       "pattern": "vertical_press",
       "animation": "overhead_press",
@@ -1304,6 +1379,9 @@
         "front_delts",
         "traps"
       ],
+      "parts": [
+        "traps_upper"
+      ],
       "pattern": "lateral_raise",
       "animation": "lateral_raise",
       "sets": 3,
@@ -1352,6 +1430,9 @@
         "front_delts",
         "traps"
       ],
+      "parts": [
+        "traps_upper"
+      ],
       "pattern": "lateral_raise",
       "animation": "lateral_raise",
       "sets": 3,
@@ -1398,6 +1479,9 @@
       ],
       "secondary": [
         "traps"
+      ],
+      "parts": [
+        "traps_upper"
       ],
       "pattern": "lateral_raise",
       "animation": "lateral_raise",
@@ -1631,6 +1715,9 @@
         "front_delts",
         "biceps"
       ],
+      "parts": [
+        "traps_upper"
+      ],
       "pattern": "upright_row",
       "animation": "upright_row",
       "sets": 3,
@@ -1674,6 +1761,9 @@
       ],
       "secondary": [
         "forearms"
+      ],
+      "parts": [
+        "triceps_outer"
       ],
       "pattern": "elbow_extension",
       "animation": "pushdown",
@@ -1720,6 +1810,9 @@
       "secondary": [
         "forearms"
       ],
+      "parts": [
+        "triceps_outer"
+      ],
       "pattern": "elbow_extension",
       "animation": "pushdown",
       "sets": 3,
@@ -1764,6 +1857,9 @@
         "triceps"
       ],
       "secondary": [],
+      "parts": [
+        "triceps_long"
+      ],
       "pattern": "overhead_extension",
       "animation": "overhead_extension",
       "sets": 3,
@@ -1809,6 +1905,9 @@
         "triceps"
       ],
       "secondary": [],
+      "parts": [
+        "triceps_long"
+      ],
       "pattern": "overhead_extension",
       "animation": "overhead_extension",
       "sets": 3,
@@ -1853,6 +1952,9 @@
         "triceps"
       ],
       "secondary": [],
+      "parts": [
+        "triceps_long"
+      ],
       "pattern": "elbow_extension",
       "animation": "skull_crusher",
       "sets": 3,
@@ -1899,6 +2001,9 @@
       "secondary": [
         "chest",
         "front_delts"
+      ],
+      "parts": [
+        "triceps_outer"
       ],
       "pattern": "horizontal_press",
       "animation": "bench_press",
@@ -1947,6 +2052,9 @@
         "chest",
         "front_delts"
       ],
+      "parts": [
+        "triceps_outer"
+      ],
       "pattern": "dip",
       "animation": "dip_upright",
       "sets": 3,
@@ -1991,6 +2099,9 @@
       ],
       "secondary": [
         "rear_delts"
+      ],
+      "parts": [
+        "triceps_outer"
       ],
       "pattern": "elbow_extension",
       "animation": "kickback",
@@ -2039,6 +2150,9 @@
         "chest",
         "front_delts"
       ],
+      "parts": [
+        "triceps_outer"
+      ],
       "pattern": "dip",
       "animation": "seated_dip_machine",
       "sets": 3,
@@ -2082,6 +2196,10 @@
         "triceps"
       ],
       "secondary": [],
+      "parts": [
+        "triceps_long",
+        "triceps_outer"
+      ],
       "pattern": "elbow_extension",
       "animation": "triceps_extension_machine",
       "sets": 3,
@@ -2127,6 +2245,9 @@
       "secondary": [
         "chest",
         "front_delts"
+      ],
+      "parts": [
+        "triceps_outer"
       ],
       "pattern": "horizontal_press",
       "animation": "push_up",
@@ -2174,6 +2295,9 @@
       "secondary": [
         "chest",
         "front_delts"
+      ],
+      "parts": [
+        "triceps_outer"
       ],
       "pattern": "dip",
       "animation": "bench_dip",
@@ -2223,6 +2347,9 @@
         "lats",
         "quads",
         "forearms"
+      ],
+      "parts": [
+        "traps_upper"
       ],
       "pattern": "hip_hinge",
       "animation": "deadlift",
@@ -2317,6 +2444,9 @@
       ],
       "secondary": [
         "upper_back"
+      ],
+      "parts": [
+        "biceps_short"
       ],
       "pattern": "vertical_pull",
       "animation": "pull_up",
@@ -2984,6 +3114,10 @@
         "rear_delts",
         "traps"
       ],
+      "parts": [
+        "traps_middle",
+        "traps_lower"
+      ],
       "pattern": "rear_delt",
       "animation": "prone_ytw",
       "sets": 3,
@@ -3262,6 +3396,9 @@
         "upper_back",
         "traps"
       ],
+      "parts": [
+        "traps_middle"
+      ],
       "pattern": "rear_delt",
       "animation": "face_pull",
       "sets": 3,
@@ -3310,6 +3447,9 @@
       "secondary": [
         "upper_back",
         "traps"
+      ],
+      "parts": [
+        "traps_middle"
       ],
       "pattern": "rear_delt",
       "animation": "reverse_fly",
@@ -3447,6 +3587,9 @@
       "secondary": [
         "forearms"
       ],
+      "parts": [
+        "traps_upper"
+      ],
       "pattern": "shrug",
       "animation": "shrug",
       "sets": 3,
@@ -3494,6 +3637,9 @@
       "secondary": [
         "forearms"
       ],
+      "parts": [
+        "traps_upper"
+      ],
       "pattern": "shrug",
       "animation": "shrug",
       "sets": 3,
@@ -3538,6 +3684,9 @@
         "traps"
       ],
       "secondary": [],
+      "parts": [
+        "traps_upper"
+      ],
       "pattern": "shrug",
       "animation": "shrug",
       "sets": 3,
@@ -3768,6 +3917,10 @@
       "secondary": [
         "forearms"
       ],
+      "parts": [
+        "biceps_long",
+        "biceps_short"
+      ],
       "pattern": "elbow_flexion",
       "animation": "curl",
       "sets": 3,
@@ -3813,6 +3966,10 @@
       "secondary": [
         "forearms"
       ],
+      "parts": [
+        "biceps_long",
+        "biceps_short"
+      ],
       "pattern": "elbow_flexion",
       "animation": "curl",
       "sets": 3,
@@ -3857,6 +4014,9 @@
         "forearms"
       ],
       "secondary": [],
+      "parts": [
+        "biceps_brachialis"
+      ],
       "pattern": "elbow_flexion",
       "animation": "curl",
       "sets": 3,
@@ -3906,6 +4066,9 @@
       "secondary": [
         "forearms"
       ],
+      "parts": [
+        "biceps_short"
+      ],
       "pattern": "elbow_flexion",
       "animation": "preacher_curl",
       "sets": 3,
@@ -3951,6 +4114,9 @@
       ],
       "secondary": [
         "forearms"
+      ],
+      "parts": [
+        "biceps_long"
       ],
       "pattern": "elbow_flexion",
       "animation": "incline_curl",
@@ -3998,6 +4164,10 @@
         "forearms"
       ],
       "secondary": [],
+      "parts": [
+        "biceps_long",
+        "biceps_brachialis"
+      ],
       "pattern": "elbow_flexion",
       "animation": "incline_curl",
       "sets": 3,
@@ -4041,6 +4211,10 @@
       ],
       "secondary": [
         "forearms"
+      ],
+      "parts": [
+        "biceps_long",
+        "biceps_short"
       ],
       "pattern": "elbow_flexion",
       "animation": "curl",
@@ -4089,6 +4263,9 @@
       "secondary": [
         "forearms"
       ],
+      "parts": [
+        "biceps_short"
+      ],
       "pattern": "elbow_flexion",
       "animation": "preacher_curl",
       "sets": 3,
@@ -4134,6 +4311,9 @@
       "secondary": [
         "forearms"
       ],
+      "parts": [
+        "biceps_short"
+      ],
       "pattern": "elbow_flexion",
       "animation": "preacher_curl",
       "sets": 3,
@@ -4177,6 +4357,9 @@
         "forearms"
       ],
       "secondary": [],
+      "parts": [
+        "biceps_brachialis"
+      ],
       "pattern": "elbow_flexion",
       "animation": "curl",
       "sets": 3,
@@ -4223,6 +4406,10 @@
       ],
       "secondary": [
         "forearms"
+      ],
+      "parts": [
+        "biceps_long",
+        "biceps_short"
       ],
       "pattern": "elbow_flexion",
       "animation": "curl",
@@ -5151,6 +5338,9 @@
         "calves"
       ],
       "secondary": [],
+      "parts": [
+        "calves_upper"
+      ],
       "pattern": "calf_raise",
       "animation": "calf_raise",
       "sets": 4,
@@ -5194,6 +5384,9 @@
         "calves"
       ],
       "secondary": [],
+      "parts": [
+        "calves_lower"
+      ],
       "pattern": "calf_raise",
       "animation": "calf_raise_seated",
       "sets": 4,
@@ -5510,6 +5703,9 @@
         "obliques",
         "glutes"
       ],
+      "parts": [
+        "abs_stability"
+      ],
       "pattern": "anti_extension",
       "animation": "plank",
       "sets": 3,
@@ -5557,6 +5753,9 @@
       ],
       "secondary": [
         "obliques"
+      ],
+      "parts": [
+        "abs_upper"
       ],
       "pattern": "spinal_flexion",
       "animation": "crunch",
@@ -5606,6 +5805,9 @@
         "obliques",
         "forearms"
       ],
+      "parts": [
+        "abs_lower"
+      ],
       "pattern": "leg_raise",
       "animation": "hanging_leg_raise",
       "sets": 3,
@@ -5650,6 +5852,9 @@
       ],
       "secondary": [
         "obliques"
+      ],
+      "parts": [
+        "abs_upper"
       ],
       "pattern": "spinal_flexion",
       "animation": "cable_crunch",
@@ -5879,6 +6084,9 @@
       "secondary": [
         "obliques",
         "lats"
+      ],
+      "parts": [
+        "abs_stability"
       ],
       "pattern": "anti_extension",
       "animation": "ab_rollout",
@@ -6559,6 +6767,9 @@
         "calves"
       ],
       "secondary": [],
+      "parts": [
+        "calves_upper"
+      ],
       "pattern": "calf_raise",
       "animation": "calf_raise_bw",
       "sets": 3,
@@ -6600,6 +6811,9 @@
         "calves"
       ],
       "secondary": [],
+      "parts": [
+        "calves_upper"
+      ],
       "pattern": "calf_raise",
       "animation": "leg_press_calf_raise",
       "sets": 4,
@@ -6643,6 +6857,9 @@
         "calves"
       ],
       "secondary": [],
+      "parts": [
+        "calves_upper"
+      ],
       "pattern": "calf_raise",
       "animation": "calf_raise",
       "sets": 4,
@@ -6686,6 +6903,9 @@
         "calves"
       ],
       "secondary": [],
+      "parts": [
+        "calves_upper"
+      ],
       "pattern": "calf_raise",
       "animation": "calf_raise_bw",
       "sets": 3,
@@ -6733,6 +6953,9 @@
         "side_delts",
         "glutes",
         "abductors"
+      ],
+      "parts": [
+        "calves_upper"
       ],
       "pattern": "conditioning",
       "animation": "jumping_jack",
@@ -7287,6 +7510,9 @@
       "secondary": [
         "obliques"
       ],
+      "parts": [
+        "abs_lower"
+      ],
       "pattern": "leg_raise",
       "animation": "lying_leg_raise",
       "sets": 3,
@@ -7329,6 +7555,9 @@
       ],
       "secondary": [
         "obliques"
+      ],
+      "parts": [
+        "abs_lower"
       ],
       "pattern": "leg_raise",
       "animation": "lying_leg_raise",
@@ -7374,6 +7603,9 @@
       "secondary": [
         "obliques"
       ],
+      "parts": [
+        "abs_lower"
+      ],
       "pattern": "leg_raise",
       "animation": "reverse_crunch",
       "sets": 3,
@@ -7417,6 +7649,10 @@
         "obliques"
       ],
       "secondary": [],
+      "parts": [
+        "abs_upper",
+        "abs_lower"
+      ],
       "pattern": "rotation",
       "animation": "bicycle_crunch",
       "sets": 3,
@@ -7463,6 +7699,10 @@
         "front_delts",
         "quads"
       ],
+      "parts": [
+        "abs_lower",
+        "abs_stability"
+      ],
       "pattern": "anti_extension",
       "animation": "mountain_climber",
       "sets": 3,
@@ -7506,6 +7746,9 @@
       "secondary": [
         "obliques"
       ],
+      "parts": [
+        "abs_stability"
+      ],
       "pattern": "anti_extension",
       "animation": "dead_bug",
       "sets": 3,
@@ -7548,6 +7791,9 @@
       "secondary": [
         "obliques"
       ],
+      "parts": [
+        "abs_lower"
+      ],
       "pattern": "leg_raise",
       "animation": "flutter_kicks",
       "sets": 3,
@@ -7589,6 +7835,9 @@
       ],
       "secondary": [
         "obliques"
+      ],
+      "parts": [
+        "abs_stability"
       ],
       "pattern": "anti_extension",
       "animation": "hollow_hold",
@@ -7633,6 +7882,9 @@
       "secondary": [
         "obliques"
       ],
+      "parts": [
+        "abs_upper"
+      ],
       "pattern": "spinal_flexion",
       "animation": "sit_up",
       "sets": 3,
@@ -7674,6 +7926,9 @@
       ],
       "secondary": [
         "obliques"
+      ],
+      "parts": [
+        "abs_upper"
       ],
       "pattern": "spinal_flexion",
       "animation": "seated_crunch_machine",
@@ -7718,6 +7973,9 @@
         "abs"
       ],
       "secondary": [],
+      "parts": [
+        "abs_lower"
+      ],
       "pattern": "leg_raise",
       "animation": "captains_chair",
       "sets": 3,
@@ -7763,6 +8021,9 @@
       "secondary": [
         "front_delts",
         "quads"
+      ],
+      "parts": [
+        "abs_stability"
       ],
       "pattern": "conditioning",
       "animation": "bear_crawl",
@@ -7811,6 +8072,9 @@
         "front_delts",
         "chest"
       ],
+      "parts": [
+        "abs_stability"
+      ],
       "pattern": "conditioning",
       "animation": "inchworm",
       "sets": 3,
@@ -7854,6 +8118,10 @@
         "abs"
       ],
       "secondary": [],
+      "parts": [
+        "abs_upper",
+        "abs_lower"
+      ],
       "pattern": "spinal_flexion",
       "animation": "v_up",
       "sets": 3,
@@ -7899,6 +8167,9 @@
         "abs"
       ],
       "secondary": [],
+      "parts": [
+        "abs_upper"
+      ],
       "pattern": "spinal_flexion",
       "animation": "toe_touch",
       "sets": 3,
@@ -7944,6 +8215,9 @@
       "secondary": [
         "obliques",
         "front_delts"
+      ],
+      "parts": [
+        "abs_stability"
       ],
       "pattern": "anti_rotation",
       "animation": "shoulder_taps",
@@ -7992,6 +8266,9 @@
         "abductors",
         "front_delts"
       ],
+      "parts": [
+        "abs_stability"
+      ],
       "pattern": "conditioning",
       "animation": "plank",
       "sets": 3,
@@ -8035,6 +8312,9 @@
         "abs"
       ],
       "secondary": [],
+      "parts": [
+        "abs_lower"
+      ],
       "pattern": "leg_raise",
       "animation": "flutter_kicks",
       "sets": 3,
@@ -8078,6 +8358,9 @@
       ],
       "secondary": [
         "front_delts"
+      ],
+      "parts": [
+        "chest_middle"
       ],
       "pattern": "chest_fly",
       "animation": "cable_fly",
@@ -8124,6 +8407,9 @@
       "secondary": [
         "front_delts"
       ],
+      "parts": [
+        "chest_upper"
+      ],
       "pattern": "chest_fly",
       "animation": "fly_lying",
       "sets": 3,
@@ -8167,6 +8453,9 @@
       ],
       "secondary": [
         "front_delts"
+      ],
+      "parts": [
+        "chest_lower"
       ],
       "pattern": "chest_fly",
       "animation": "fly_lying",
@@ -8213,6 +8502,9 @@
       ],
       "secondary": [
         "triceps"
+      ],
+      "parts": [
+        "chest_lower"
       ],
       "pattern": "shoulder_extension",
       "animation": "skull_crusher",
@@ -8305,6 +8597,9 @@
       "secondary": [
         "traps"
       ],
+      "parts": [
+        "traps_upper"
+      ],
       "pattern": "lateral_raise",
       "animation": "lateral_raise",
       "sets": 3,
@@ -8348,6 +8643,9 @@
       ],
       "secondary": [
         "traps"
+      ],
+      "parts": [
+        "traps_upper"
       ],
       "pattern": "lateral_raise",
       "animation": "lateral_raise",
@@ -8394,6 +8692,9 @@
         "side_delts",
         "traps"
       ],
+      "parts": [
+        "traps_upper"
+      ],
       "pattern": "front_raise",
       "animation": "front_raise",
       "sets": 3,
@@ -8438,6 +8739,9 @@
       "secondary": [
         "forearms"
       ],
+      "parts": [
+        "triceps_outer"
+      ],
       "pattern": "elbow_extension",
       "animation": "pushdown",
       "sets": 3,
@@ -8480,6 +8784,9 @@
         "triceps"
       ],
       "secondary": [],
+      "parts": [
+        "triceps_outer"
+      ],
       "pattern": "elbow_extension",
       "animation": "pushdown",
       "sets": 3,
@@ -8523,6 +8830,9 @@
         "triceps"
       ],
       "secondary": [],
+      "parts": [
+        "triceps_long"
+      ],
       "pattern": "overhead_extension",
       "animation": "overhead_extension",
       "sets": 3,
@@ -8565,6 +8875,9 @@
         "triceps"
       ],
       "secondary": [],
+      "parts": [
+        "triceps_long"
+      ],
       "pattern": "elbow_extension",
       "animation": "skull_crusher",
       "sets": 3,
@@ -8610,6 +8923,9 @@
       "secondary": [
         "rear_delts"
       ],
+      "parts": [
+        "triceps_outer"
+      ],
       "pattern": "elbow_extension",
       "animation": "kickback",
       "sets": 3,
@@ -8654,6 +8970,10 @@
       ],
       "secondary": [
         "front_delts"
+      ],
+      "parts": [
+        "chest_middle",
+        "triceps_outer"
       ],
       "pattern": "horizontal_press",
       "animation": "chest_press_machine",
@@ -8701,6 +9021,10 @@
       "secondary": [
         "front_delts",
         "abs"
+      ],
+      "parts": [
+        "chest_middle",
+        "triceps_outer"
       ],
       "pattern": "horizontal_press",
       "animation": "push_up",
@@ -9071,6 +9395,9 @@
         "rear_delts",
         "traps"
       ],
+      "parts": [
+        "traps_middle"
+      ],
       "pattern": "horizontal_pull",
       "animation": "face_pull",
       "sets": 3,
@@ -9117,6 +9444,9 @@
         "upper_back",
         "traps"
       ],
+      "parts": [
+        "traps_middle"
+      ],
       "pattern": "rear_delt",
       "animation": "bent_over_row",
       "sets": 3,
@@ -9162,6 +9492,9 @@
       "secondary": [
         "upper_back",
         "traps"
+      ],
+      "parts": [
+        "traps_middle"
       ],
       "pattern": "rear_delt",
       "animation": "face_pull",
@@ -9299,6 +9632,9 @@
         "side_delts",
         "rear_delts"
       ],
+      "parts": [
+        "traps_lower"
+      ],
       "pattern": "rear_delt",
       "animation": "lateral_raise",
       "sets": 3,
@@ -9343,6 +9679,9 @@
       ],
       "secondary": [
         "forearms"
+      ],
+      "parts": [
+        "traps_upper"
       ],
       "pattern": "shrug",
       "animation": "shrug",
@@ -9391,6 +9730,9 @@
         "abs",
         "glutes"
       ],
+      "parts": [
+        "traps_upper"
+      ],
       "pattern": "shrug",
       "animation": "shrug",
       "sets": 3,
@@ -9435,6 +9777,9 @@
       ],
       "secondary": [
         "upper_back"
+      ],
+      "parts": [
+        "traps_lower"
       ],
       "pattern": "vertical_pull",
       "animation": "lat_pulldown",
@@ -9482,6 +9827,9 @@
         "upper_back",
         "forearms"
       ],
+      "parts": [
+        "traps_lower"
+      ],
       "pattern": "vertical_pull",
       "animation": "pull_up",
       "sets": 3,
@@ -9526,6 +9874,9 @@
       ],
       "secondary": [
         "forearms"
+      ],
+      "parts": [
+        "biceps_long"
       ],
       "pattern": "elbow_flexion",
       "animation": "curl",
@@ -9572,6 +9923,9 @@
       "secondary": [
         "forearms"
       ],
+      "parts": [
+        "biceps_short"
+      ],
       "pattern": "elbow_flexion",
       "animation": "preacher_curl",
       "sets": 3,
@@ -9617,6 +9971,9 @@
       "secondary": [
         "forearms"
       ],
+      "parts": [
+        "biceps_short"
+      ],
       "pattern": "elbow_flexion",
       "animation": "preacher_curl",
       "sets": 3,
@@ -9660,6 +10017,9 @@
         "biceps"
       ],
       "secondary": [],
+      "parts": [
+        "biceps_short"
+      ],
       "pattern": "elbow_flexion",
       "animation": "curl",
       "sets": 3,
@@ -9705,6 +10065,9 @@
       "secondary": [
         "forearms"
       ],
+      "parts": [
+        "biceps_long"
+      ],
       "pattern": "elbow_flexion",
       "animation": "curl",
       "sets": 3,
@@ -9749,6 +10112,9 @@
         "forearms"
       ],
       "secondary": [],
+      "parts": [
+        "biceps_brachialis"
+      ],
       "pattern": "elbow_flexion",
       "animation": "curl",
       "sets": 3,
@@ -9793,6 +10159,9 @@
         "forearms"
       ],
       "secondary": [],
+      "parts": [
+        "biceps_brachialis"
+      ],
       "pattern": "elbow_flexion",
       "animation": "curl",
       "sets": 3,
@@ -9837,6 +10206,9 @@
         "biceps"
       ],
       "secondary": [],
+      "parts": [
+        "biceps_brachialis"
+      ],
       "pattern": "elbow_flexion",
       "animation": "curl",
       "sets": 3,
@@ -10594,6 +10966,9 @@
         "calves"
       ],
       "secondary": [],
+      "parts": [
+        "calves_lower"
+      ],
       "pattern": "calf_raise",
       "animation": "calf_raise_bw",
       "sets": 3,
@@ -10635,6 +11010,9 @@
         "calves"
       ],
       "secondary": [],
+      "parts": [
+        "calves_front"
+      ],
       "pattern": "calf_raise",
       "animation": "calf_raise_bw",
       "sets": 3,
@@ -10676,6 +11054,9 @@
         "abs"
       ],
       "secondary": [],
+      "parts": [
+        "abs_upper"
+      ],
       "pattern": "spinal_flexion",
       "animation": "crunch",
       "sets": 3,
@@ -10719,6 +11100,9 @@
         "abs"
       ],
       "secondary": [],
+      "parts": [
+        "abs_upper"
+      ],
       "pattern": "spinal_flexion",
       "animation": "crunch",
       "sets": 3,
@@ -10762,6 +11146,10 @@
         "abs"
       ],
       "secondary": [],
+      "parts": [
+        "abs_upper",
+        "abs_lower"
+      ],
       "pattern": "spinal_flexion",
       "animation": "v_up",
       "sets": 3,
@@ -10805,6 +11193,9 @@
         "abs"
       ],
       "secondary": [],
+      "parts": [
+        "abs_lower"
+      ],
       "pattern": "leg_raise",
       "animation": "reverse_crunch",
       "sets": 3,
@@ -10848,6 +11239,10 @@
         "abs"
       ],
       "secondary": [],
+      "parts": [
+        "abs_upper",
+        "abs_lower"
+      ],
       "pattern": "leg_raise",
       "animation": "v_up",
       "sets": 3,
@@ -11074,6 +11469,9 @@
         "front_delts",
         "triceps"
       ],
+      "parts": [
+        "abs_stability"
+      ],
       "pattern": "anti_extension",
       "animation": "plank",
       "sets": 3,
@@ -11119,6 +11517,9 @@
       "secondary": [
         "front_delts",
         "quads"
+      ],
+      "parts": [
+        "abs_stability"
       ],
       "pattern": "anti_extension",
       "animation": "bear_crawl",
@@ -11166,6 +11567,9 @@
         "triceps",
         "front_delts"
       ],
+      "parts": [
+        "abs_stability"
+      ],
       "pattern": "anti_rotation",
       "animation": "push_up",
       "sets": 3,
@@ -11210,6 +11614,9 @@
       ],
       "secondary": [
         "glutes"
+      ],
+      "parts": [
+        "abs_stability"
       ],
       "pattern": "anti_extension",
       "animation": "plank",

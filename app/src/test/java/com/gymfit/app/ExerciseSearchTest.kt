@@ -4,6 +4,7 @@ import com.gymfit.app.core.AppJson
 import com.gymfit.app.data.catalog.ExerciseSearch
 import com.gymfit.app.data.model.ExerciseFile
 import com.gymfit.app.data.model.Muscle
+import com.gymfit.app.data.model.MusclePart
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -49,6 +50,27 @@ class ExerciseSearchTest {
         val found = ExerciseSearch.filter(all, "biceps")
         assertTrue(found.isNotEmpty())
         assertTrue(found.all { Muscle.BICEPS in it.allMuscles || it.name.contains("Biceps", ignoreCase = true) })
+    }
+
+    @Test
+    fun partsOfAMuscleAreFound() {
+        val upper = ExerciseSearch.filter(all, "upper chest")
+        assertTrue("incline_dumbbell_press" in upper.map { it.id })
+        assertTrue(upper.map { it.id }.toString(), upper.all { MusclePart.CHEST_UPPER in it.parts })
+        assertTrue(ids("dumbbell upper chest").let { "incline_dumbbell_press" in it && "incline_barbell_bench_press" !in it })
+        assertTrue("overhead_cable_tricep_extension" in ids("long head"))
+        assertTrue(ExerciseSearch.filter(all, "triceps long head").all { MusclePart.TRICEPS_LONG in it.parts })
+        assertTrue("push_up" in ids("push up chest"))
+        // Words of different muscles are not mixed.
+        assertTrue(ExerciseSearch.filter(all, "lower back").all { Muscle.LOWER_BACK in it.allMuscles })
+    }
+
+    @Test
+    fun namesSayWhichPartIsTrained() {
+        fun ex(id: String) = all.first { it.id == id }
+        assertEquals("Upper chest", ex("incline_dumbbell_press").nameOf(Muscle.CHEST))
+        assertEquals("Triceps", ex("incline_dumbbell_press").nameOf(Muscle.TRICEPS))
+        assertEquals("Quads", ex("leg_extension").detailOf(Muscle.QUADS))
     }
 
     @Test

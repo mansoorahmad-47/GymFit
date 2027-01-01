@@ -52,9 +52,11 @@ import com.gymfit.app.data.model.Equipment
 import com.gymfit.app.data.model.Exercise
 import com.gymfit.app.data.model.Muscle
 import com.gymfit.app.data.model.MuscleGroup
+import com.gymfit.app.data.model.MusclePart
 import com.gymfit.app.data.plans.PlanExercise
 import com.gymfit.app.ui.AppNavigator
 import com.gymfit.app.ui.components.BottomActionBar
+import com.gymfit.app.ui.components.ChoiceChips
 import com.gymfit.app.ui.components.ExerciseThumb
 import com.gymfit.app.ui.components.GfCard
 import com.gymfit.app.ui.components.GfTopBar
@@ -103,14 +105,21 @@ fun ExercisePickerScreen(nav: AppNavigator, planId: String, dayId: String, repla
     val focus = day?.focus?.mapNotNull { Muscle.fromId(it) }.orEmpty()
     val tabs = remember(focus) { tabsFor(focus) }
     var tab by rememberSaveable { mutableIntStateOf(0) }
+    /** One muscle of the open tab, and one part of that muscle. */
+    var muscle by rememberSaveable { mutableStateOf<Muscle?>(null) }
+    var part by rememberSaveable { mutableStateOf<MusclePart?>(null) }
     var equipment by rememberSaveable { mutableStateOf<Equipment?>(null) }
     var query by rememberSaveable { mutableStateOf("") }
     var equipMenu by remember { mutableStateOf(false) }
 
     val current = tabs.getOrElse(tab) { tabs.first() }
     val all = container.catalog.all
-    val inTab = remember(current, equipment) {
-        all.filter { e -> (current.muscles.isEmpty() || e.primary.any { it in current.muscles }) && (equipment == null || e.equipment == equipment) }
+    // A tab with one muscle needs no second choice of the muscle.
+    val chosen = muscle ?: current.muscles.singleOrNull()
+    val shown = chosen?.let { setOf(it) } ?: current.muscles
+    fun trains(e: Exercise, muscles: Set<Muscle>) = muscles.isEmpty() || e.primary.any { it in muscles }
+    val inTab = remember(current, equipment, muscle, part) {
+        all.filter { e -> trains(e, shown) && (part == null || part in e.parts) && (equipment == null || e.equipment == equipment) }
     }
     val searchResults = remember(query) { if (query.isBlank()) emptyList() else container.catalog.search(query = query) }
     val inDay = day?.exercises?.map { it.exerciseId }?.toSet().orEmpty()
@@ -157,19 +166,36 @@ fun ExercisePickerScreen(nav: AppNavigator, planId: String, dayId: String, repla
                 LazyRow(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     itemsIndexed(tabs) { i, t ->
                         val count = if (t.muscles.isEmpty()) all.size else all.count { e -> e.primary.any { it in t.muscles } }
-                        MuscleTabButton(t.label, count, i == tab) { tab = i }
+                        MuscleTabButton(t.label, count, i == tab) { tab = i; muscle = null; part = null }
                     }
                 }
+            }
+            item {
+                ChoiceChips(
+                    remember(current) { Muscle.entries.filter { it in current.muscles } }, muscle, { it.label },
+                    count = { m -> all.count { trains(it, if (m == null) current.muscles else setOf(m)) } },
+                    choose = { muscle = it; part = null },
+                )
+                // Parts that no exercise trains as its main muscle are not offered here.
+                ChoiceChips(
+                    remember(chosen) { MusclePart.of(chosen).filter { p -> all.any { p.muscle in it.primary && p in it.parts } } }, part, { it.label },
+                    count = { p -> all.count { e -> trains(e, shown) && (p == null || p in e.parts) } },
+                    choose = { part = it },
+                )
             }
             item {
                 GfCard(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp), padding = PaddingValues(horizontal = 14.dp, vertical = 10.dp), radius = 16.dp) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (current.muscles.isNotEmpty()) {
-                            MuscleFigure(current.muscles, emptySet(), width = 34.dp)
+                            MuscleFigure(shown, emptySet(), width = 34.dp)
                             Spacer(Modifier.width(12.dp))
                         }
                         Text(
-                            if (current.muscles.isEmpty()) "${inTab.size} exercises" else "${inTab.size} exercises train ${current.label.lowercase()} as the main muscle",
+                            (if (inTab.size == 1) "1 exercise" else "${inTab.size} exercises") + when {
+                                current.muscles.isEmpty() -> ""
+                                part != null -> " for the ${part?.fullName?.lowercase()}"
+                                else -> " with ${(muscle?.label ?: current.label).lowercase()} as the main muscle"
+                            },
                             style = GymFitType.meta, color = c.inkMuted, modifier = Modifier.weight(1f),
                         )
                         Box {

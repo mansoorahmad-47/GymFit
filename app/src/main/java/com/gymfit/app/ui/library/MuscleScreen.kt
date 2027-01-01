@@ -25,7 +25,9 @@ import com.gymfit.app.LocalAppContainer
 import com.gymfit.app.bodymap.BodyMapPair
 import com.gymfit.app.bodymap.BodyView
 import com.gymfit.app.data.model.Muscle
+import com.gymfit.app.data.model.MusclePart
 import com.gymfit.app.ui.AppNavigator
+import com.gymfit.app.ui.components.ChoiceChips
 import com.gymfit.app.ui.components.ExerciseListRow
 import com.gymfit.app.ui.components.GfTopBar
 import com.gymfit.app.ui.components.Overline
@@ -42,7 +44,10 @@ fun MuscleScreen(nav: AppNavigator, muscleId: String) {
     val muscle = Muscle.fromId(shownId) ?: return
     val c = GymFit.colors
     val catalog = LocalAppContainer.current.catalog
-    val (primary, secondary) = remember(muscle) { catalog.forMuscle(muscle) }
+    var part by rememberSaveable(shownId) { mutableStateOf<MusclePart?>(null) }
+    val (primary, secondary) = remember(muscle, part) { catalog.forMuscle(muscle, part) }
+    val parts = remember(muscle) { MusclePart.of(muscle) }
+    val name = part?.fullName ?: muscle.label
     val list = rememberLazyListState()
     val target = setOf(muscle)
     val view = BodyView.forTargets(target)
@@ -52,8 +57,8 @@ fun MuscleScreen(nav: AppNavigator, muscleId: String) {
         LazyColumn(state = list, contentPadding = PaddingValues(bottom = 24.dp)) {
             item {
                 Column(Modifier.padding(horizontal = 20.dp)) {
-                    Text(muscle.label, style = GymFitType.heading, color = c.ink)
-                    Text(muscle.anatomical, style = GymFitType.meta, color = c.inkMuted,
+                    Text(name, style = GymFitType.heading, color = c.ink)
+                    Text(part?.anatomical ?: muscle.anatomical, style = GymFitType.meta, color = c.inkMuted,
                         modifier = Modifier.padding(top = 4.dp))
                 }
                 BodyMapPair(
@@ -69,12 +74,18 @@ fun MuscleScreen(nav: AppNavigator, muscleId: String) {
                         .wrapContentWidth().widthIn(max = if (view == BodyView.LOWER) 372.dp else 416.dp),
                 )
             }
-            item { Overline("Best for ${muscle.label} · ${primary.size}", Modifier.padding(start = 24.dp, top = 24.dp, bottom = 4.dp)) }
+            item {
+                ChoiceChips(parts, part, { it.label }, count = { p -> catalog.forMuscle(muscle, p).let { it.first.size + it.second.size } },
+                    choose = { part = it }, modifier = Modifier.padding(top = 16.dp))
+                if (part != null) Text("These work it the most. The rest of the muscle always helps.", style = GymFitType.caption,
+                    color = c.inkMuted, modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 6.dp))
+            }
+            if (primary.isNotEmpty()) item { Overline("Best for $name · ${primary.size}", Modifier.padding(start = 24.dp, top = 20.dp, bottom = 4.dp)) }
             items(primary, key = { "p" + it.id }) { ex -> ExerciseListRow(ex, muscleRowMeta(ex), onClick = { nav.exercise(ex.id) }) }
             if (secondary.isNotEmpty()) {
                 item { Overline("Also works it · ${secondary.size}", Modifier.padding(start = 24.dp, top = 24.dp, bottom = 4.dp)) }
                 items(secondary, key = { "s" + it.id }) { ex ->
-                    ExerciseListRow(ex, ex.primary.joinToString(" · ") { it.label } + " first · " + ex.equipment.label, onClick = { nav.exercise(ex.id) })
+                    ExerciseListRow(ex, ex.primary.joinToString(" · ") { ex.nameOf(it) } + " first · " + ex.equipment.label, onClick = { nav.exercise(ex.id) })
                 }
             }
         }

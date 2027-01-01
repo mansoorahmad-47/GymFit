@@ -24,8 +24,20 @@ data class Exercise(
     val substituteIds: List<String>,
     /** One-based action shot from Steps. Null uses a dedicated still from the demo video. */
     val thumbnailStep: Int? = null,
+    /** What the exercise emphasises within its muscles. */
+    val parts: List<MusclePart> = emptyList(),
 ) {
     val allMuscles: List<Muscle> get() = primary + secondary
+
+    fun partsOf(muscle: Muscle): List<MusclePart> = parts.filter { it.muscle == muscle }
+
+    /** "Upper chest" when the exercise emphasises one part of [muscle], else "Chest". */
+    fun nameOf(muscle: Muscle): String = partsOf(muscle).singleOrNull()?.fullName ?: muscle.label
+
+    /** Like [nameOf], with all parts when there are more: "Triceps (long head, outer heads)". */
+    fun detailOf(muscle: Muscle): String = partsOf(muscle).let { parts ->
+        if (parts.size > 1) "${muscle.label} (${parts.joinToString { it.label.lowercase() }})" else nameOf(muscle)
+    }
 }
 
 @Serializable
@@ -44,6 +56,7 @@ data class ExerciseDto(
     val level: String = "beginner",
     val primary: List<String> = emptyList(),
     val secondary: List<String> = emptyList(),
+    val parts: List<String> = emptyList(),
     val pattern: String = "",
     val animation: String = "",
     val sets: Int = 3,
@@ -76,5 +89,6 @@ data class ExerciseDto(
         mistakes = mistakes,
         substituteIds = substitutes,
         thumbnailStep = thumbnailStep,
+        parts = parts.mapNotNull { MusclePart.fromId(it) },
     )
 }

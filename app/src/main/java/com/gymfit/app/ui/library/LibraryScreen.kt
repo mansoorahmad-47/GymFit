@@ -37,8 +37,10 @@ import com.gymfit.app.data.model.Category
 import com.gymfit.app.data.model.Equipment
 import com.gymfit.app.data.model.Muscle
 import com.gymfit.app.data.model.MuscleGroup
+import com.gymfit.app.data.model.MusclePart
 import com.gymfit.app.ui.AppNavigator
 import com.gymfit.app.ui.components.BrandRow
+import com.gymfit.app.ui.components.ChoiceChips
 import com.gymfit.app.ui.components.ExerciseListRow
 import com.gymfit.app.ui.components.GfCard
 import com.gymfit.app.ui.components.GfChip
@@ -104,6 +106,8 @@ private fun MuscleExplorer(nav: AppNavigator) {
                         Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
                             Text(m.label, style = GymFitType.bodyStrong, color = c.ink)
                             Text(m.anatomical, style = GymFitType.caption, color = c.inkMuted)
+                            val parts = MusclePart.of(m)
+                            if (parts.isNotEmpty()) Text(parts.joinToString(" · ") { it.label }, style = GymFitType.caption, color = c.accentText)
                         }
                         Text("${counts[m]}", style = GymFitType.meta, color = c.inkMuted, modifier = Modifier.padding(end = 4.dp))
                         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = c.inkSubtle)
@@ -119,22 +123,27 @@ private fun AllExercises(nav: AppNavigator, query: String) {
     val c = GymFit.colors
     val catalog = LocalAppContainer.current.catalog
     var muscle by rememberSaveable { mutableStateOf<Muscle?>(null) }
+    var part by rememberSaveable { mutableStateOf<MusclePart?>(null) }
     var category by rememberSaveable { mutableStateOf<Category?>(null) }
     var equipment by rememberSaveable { mutableStateOf<Equipment?>(null) }
-    val results = remember(query, category, equipment, muscle) {
+    val ofMuscle = remember(query, category, equipment, muscle) {
         catalog.search(query = query, categories = setOfNotNull(category), equipment = setOfNotNull(equipment)).filter { muscle == null || muscle in it.allMuscles }
     }
+    val results = remember(ofMuscle, part) { ofMuscle.filter { part == null || part in it.parts } }
     LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
         item {
             LazyRow(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                item { LibraryFilter("Muscle", Muscle.entries, muscle, { it.label }) { muscle = it } }
+                item { LibraryFilter("Muscle", Muscle.entries, muscle, { it.label }) { muscle = it; part = null } }
                 item { LibraryFilter("Group", Category.entries, category, { it.label }) { category = it } }
                 item { LibraryFilter("Equipment", Equipment.entries, equipment, { it.label }) { equipment = it } }
             }
         }
+        item {
+            ChoiceChips(MusclePart.of(muscle), part, { it.label }, count = { p -> if (p == null) ofMuscle.size else ofMuscle.count { p in it.parts } }, choose = { part = it })
+        }
         item { Overline(if (results.size == 1) "1 exercise" else "${results.size} exercises", Modifier.padding(start = 24.dp, top = 18.dp, bottom = 4.dp)) }
         items(results, key = { it.id }) { ex ->
-            ExerciseListRow(ex, ex.primary.joinToString(" · ") { it.label } + " · " + ex.equipment.label, onClick = { nav.exercise(ex.id) })
+            ExerciseListRow(ex, ex.primary.joinToString(" · ") { ex.nameOf(it) } + " · " + ex.equipment.label, onClick = { nav.exercise(ex.id) })
         }
         if (results.isEmpty()) {
             item {

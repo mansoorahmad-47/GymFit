@@ -7,6 +7,7 @@ import com.gymfit.app.data.model.Equipment
 import com.gymfit.app.data.model.Exercise
 import com.gymfit.app.data.model.ExerciseFile
 import com.gymfit.app.data.model.Muscle
+import com.gymfit.app.data.model.MusclePart
 
 /** A suggested replacement with a human readable reason ("Same movement · Dumbbell"). */
 data class Substitute(val exercise: Exercise, val score: Int, val reason: String)
@@ -37,10 +38,11 @@ class ExerciseCatalog(private val context: Context) {
         return all.firstOrNull { normalize(it.name).contains(n) || n.contains(normalize(it.name)) }
     }
 
-    /** Exercises that train [muscle]: primary movers first, then the ones that hit it secondarily. */
-    fun forMuscle(muscle: Muscle): Pair<List<Exercise>, List<Exercise>> {
-        val primary = all.filter { muscle in it.primary }
-        val secondary = all.filter { muscle !in it.primary && muscle in it.secondary }
+    /** Exercises that train [muscle], or emphasise its [part]: primary movers first, then the ones that hit it secondarily. */
+    fun forMuscle(muscle: Muscle, part: MusclePart? = null): Pair<List<Exercise>, List<Exercise>> {
+        val offered = if (part == null) all else all.filter { part in it.parts }
+        val primary = offered.filter { muscle in it.primary }
+        val secondary = offered.filter { muscle !in it.primary && muscle in it.secondary }
         return primary to secondary
     }
 

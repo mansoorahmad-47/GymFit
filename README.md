@@ -49,7 +49,8 @@ Gemini design a plan for you.
   secondary muscles in amber.
 - **Muscle maps:** muscular, human-proportioned front and back anatomy views that
   highlight the targeted muscles. You
-  can also tap any muscle to see every exercise that trains it.
+  can also tap any muscle to see every exercise that trains it. Chest, triceps, biceps, abs, traps and calves
+  are divided further (upper, middle, lower chest; long and outer heads of the triceps…), also when adding to a plan.
 - **Substitutes:** "can be replaced by" suggestions for every exercise, ranked by
   movement pattern and shared muscles. One tap swaps an exercise in your plan.
 - **AI coach.** The plan builder takes your goal, level, equipment, time, priorities and
@@ -303,7 +304,8 @@ each change is listed under the reply with an **Undo** button.
 
 All exercises, animations and the body map are JSON files in `app/src/main/assets/`.
 
-- `exercises.json` holds name, equipment, primary and secondary muscles, movement
+- `exercises.json` holds name, equipment, primary and secondary muscles, the parts of them it
+  emphasises (`parts`, ids in `MusclePart`), movement
   `pattern` (used for substitutes), `animation` id, typical sets/reps/rest,
   instructions, tips, mistakes and curated `substitutes`.
 - `animations.json` holds keyframes for a 2D figure: forward-kinematics angles or
